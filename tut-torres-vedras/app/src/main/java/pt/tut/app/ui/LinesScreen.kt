@@ -1,0 +1,95 @@
+package pt.tut.app.ui
+
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.StarBorder
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import pt.tut.app.TutViewModel
+import pt.tut.core.*
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun LinesScreen(vm: TutViewModel, modifier: Modifier = Modifier) {
+    val data by vm.transit.collectAsStateWithLifecycle()
+    val user by vm.user.collectAsStateWithLifecycle()
+    val d = data ?: return
+    val ctx = LocalContext.current
+    var selectedLine by remember { mutableStateOf<String?>(null) }
+    var selectedStop by remember { mutableStateOf<String?>(null) }
+    var dayType by remember { mutableStateOf(vm.dayType()) }
+    val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) vm.importData(uri) { msg -> Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show() }
+    }
+
+    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp)) {
+        SampleDataBanner(d)
+        Text("Linhas", style = MaterialTheme.typography.titleLarge)
+        d.lines.values.sortedBy { it.shortName }.forEach { line ->
+            ListItem(
+                modifier = Modifier.clickable { selectedLine = if (selectedLine == line.id) null else line.id; selectedStop = null },
+                leadingContent = { LineBadge(line) },
+                headlineContent = { Text(line.name) },
+            )
+            if (selectedLine == line.id) {
+                Row(Modifier.padding(start = 16.dp)) {
+                    listOf(DayType.WEEKDAY to "Úteis", DayType.SATURDAY to "Sábado", DayType.SUNDAY_HOLIDAY to "Dom./Feriado").forEach { (t, l) ->
+                        FilterChip(selected = dayType == t, onClick = { dayType = t }, label = { Text(l) }, modifier = Modifier.padding(end = 6.dp))
+                    }
+                }
+                // Paragens de cada sentido
+                val trips = d.trips.filter { it.lineId == line.id }
+                trips.groupBy { it.headsign }.forEach { (headsign, ts) ->
+                    Text("Direção $headsign", fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 16.dp, top = 8.dp))
+                    val stopsSeq = ts.first().stopTimes.map { it.stopId }
+                    stopsSeq.distinct().forEach { sid ->
+                        val key = "$headsign|$sid"
+                        Row(
+                            Modifier.fillMaxWidth().clickable { selectedStop = if (selectedStop == key) null else key }
+                                .padding(start = 24.dp, top = 6.dp, bottom = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text("• ${d.stops[sid]?.name ?: sid}", Modifier.weight(1f))
+                            val fav = sid in user.favoriteStopIds
+                            IconButton(onClick = { vm.toggleFavorite(sid) }) {
+                                Icon(if (fav) Icons.Filled.Star else Icons.Filled.StarBorder, "Favorito")
+                            }
+                        }
+                        if (selectedStop == key) {
+                            val times = ts.filter { it.dayType == dayType }
+                                .flatMap { t -> t.stopTimes.filterIndexed { i, st -> st.stopId == sid && i < t.stopTimes.lastIndex } }
+                                .map { it.time }.distinct().sorted()
+                            if (times.isEmpty()) Text("Sem serviço neste dia.", Modifier.padding(start = 32.dp))
+                            FlowRow(Modifier.padding(start = 32.dp, end = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                times.forEach { Text(formatTime(it), style = MaterialTheme.typography.bodyMedium) }
+                            }
+                        }
+                    }
+                }
+            }
+            HorizontalDivider()
+        }
+
+        Text("Dados", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 24.dp))
+        Text("Versão: ${d.version}", style = MaterialTheme.typography.bodySmall)
+        if (d.source.isNotBlank()) Text(d.source, style = MaterialTheme.typography.bodySmall)
+        Row(Modifier.padding(top = 8.dp)) {
+            Button(onClick = { importer.launch(arrayOf("application/json", "text/plain", "*/*")) }) { Text("Importar horários") }
+            Spacer(Modifier.width(8.dp))
+            OutlinedButton(onClick = { vm.resetData() }) { Text("Repor originais") }
+        }
+    }
+}

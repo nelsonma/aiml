@@ -1,0 +1,30 @@
+name: TUT Torres Vedras – Android
+
+on:
+  push:
+    paths: ["tut-torres-vedras/**", ".github/workflows/tut-android.yml"]
+  pull_request:
+    paths: ["tut-torres-vedras/**", ".github/workflows/tut-android.yml"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tut-torres-vedras
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Testes da lógica (core)
+        run: ./gradlew :core:test
+      - name: Compilar APK de debug
+        run: ./gradlew :app:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tut-torres-vedras-debug-apk
+          path: tut-torres-vedras/app/build/outputs/apk/debug/*.apk

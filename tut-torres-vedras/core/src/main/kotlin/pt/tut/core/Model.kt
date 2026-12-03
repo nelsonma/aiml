@@ -1,0 +1,93 @@
+package pt.tut.core
+
+import kotlinx.serialization.Serializable
+
+/** Tipo de dia para efeitos de horário. Feriados usam o horário de domingo. */
+enum class DayType { WEEKDAY, SATURDAY, SUNDAY_HOLIDAY }
+
+data class Stop(val id: String, val name: String, val lat: Double, val lon: Double)
+
+data class Line(val id: String, val shortName: String, val name: String, val color: String)
+
+data class StopTime(val stopId: String, val time: Int) // minutos desde a meia-noite
+
+data class Trip(
+    val id: String,
+    val lineId: String,
+    val headsign: String,
+    val dayType: DayType,
+    val stopTimes: List<StopTime>,
+)
+
+/** Um troço feito dentro de um único autocarro. */
+data class Leg(
+    val trip: Trip,
+    val fromStopId: String,
+    val toStopId: String,
+    val departure: Int,
+    val arrival: Int,
+)
+
+/**
+ * Uma viagem completa: caminhar até à paragem, uma ou mais [legs] e caminhar até ao destino.
+ * [leaveAt] é a hora a que é preciso sair (do sítio atual) e [arriveAt] a hora de chegada ao destino final.
+ */
+data class Journey(
+    val legs: List<Leg>,
+    val walkToStopMin: Int,
+    val walkFromStopMin: Int,
+) {
+    val boardingStopId get() = legs.first().fromStopId
+    val alightingStopId get() = legs.last().toStopId
+    val departure get() = legs.first().departure
+    val arrival get() = legs.last().arrival
+    val leaveAt get() = departure - walkToStopMin
+    val arriveAt get() = arrival + walkFromStopMin
+    val transfers get() = legs.size - 1
+}
+
+/** Ponto de partida/chegada candidato: uma paragem e os minutos a pé até lá. */
+data class StopAccess(val stopId: String, val walkMin: Int)
+
+// ----- Dados do utilizador -----
+
+@Serializable
+data class SavedPlace(
+    val id: String,
+    val name: String,              // "Casa", "Escola", ...
+    val stopId: String,            // paragem associada
+    val lat: Double? = null,       // coordenadas opcionais do sítio real
+    val lon: Double? = null,
+    val aliases: List<String> = emptyList(),
+)
+
+@Serializable
+enum class RoutineMode { NEXT, ARRIVE_BY, DEPART_AT }
+
+@Serializable
+data class Routine(
+    val id: String,
+    val name: String,                  // ex.: "Ir para a escola"
+    val originStopId: String? = null,  // null = usar a localização atual
+    val destinationPlaceId: String? = null,
+    val destinationStopId: String? = null,
+    val mode: RoutineMode = RoutineMode.NEXT,
+    val time: Int? = null,             // minutos desde a meia-noite (ARRIVE_BY / DEPART_AT)
+)
+
+@Serializable
+data class UserData(
+    val favoriteStopIds: List<String> = emptyList(),
+    val places: List<SavedPlace> = emptyList(),
+    val routines: List<Routine> = emptyList(),
+)
+
+fun formatTime(min: Int): String {
+    val m = ((min % 1440) + 1440) % 1440
+    return "%02d:%02d".format(m / 60, m % 60)
+}
+
+fun parseTime(hhmm: String): Int {
+    val (h, m) = hhmm.trim().split(":").map { it.toInt() }
+    return h * 60 + m
+}

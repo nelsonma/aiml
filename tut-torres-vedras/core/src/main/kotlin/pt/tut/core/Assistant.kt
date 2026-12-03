@@ -1,0 +1,188 @@
+package pt.tut.core
+
+/** Referência a um sítio mencionado numa pergunta. */
+sealed interface PlaceRef {
+    data class Place(val place: SavedPlace) : PlaceRef
+    data class StopRef(val stop: Stop) : PlaceRef
+}
+
+enum class Intent { NEXT, ARRIVE_BY, DEPART_AT }
+
+data class ParsedQuestion(
+    val intent: Intent,
+    val time: Int?,
+    val origin: PlaceRef?,
+    val destination: PlaceRef?,
+)
+
+/**
+ * Interpretação simples (por regras) de perguntas em português, por exemplo:
+ *  - "Tenho de estar na escola às 14h, a que horas tenho de estar na estação?"
+ *  - "Para casa, quando passa o próximo?"
+ *  - "Do hospital para o terminal às 9:30"
+ */
+class QuestionParser(private val data: TransitData, private val places: List<SavedPlace>) {
+
+    private data class Candidate(val key: String, val ref: PlaceRef)
+
+    private val candidates: List<Candidate> by lazy {
+        val c = mutableListOf<Candidate>()
+        for (p in places) {
+            (listOf(p.name) + p.aliases).forEach { c += Candidate(TextNorm.normalize(it), PlaceRef.Place(p)) }
+        }
+        for (s in data.stops.values) {
+            c += Candidate(TextNorm.normalize(s.name), PlaceRef.StopRef(s))
+            // também o nome sem prefixos comuns ("Escola Secundária X" -> "X")
+            val short = TextNorm.normalize(s.name)
+                .replace(Regex("^(paragem|escola secundaria|escola basica|escola|bairro|rua|avenida|av|largo|praca) "), "")
+            if (short.length >= 4) c += Candidate(short, PlaceRef.StopRef(s))
+        }
+        c.filter { it.key.isNotBlank() }.sortedByDescending { it.key.length }
+    }
+
+    fun parse(question: String): ParsedQuestion {
+        var text = " " + TextNorm.normalize(question) + " "
+        // Remove a parte que descreve a pergunta em si ("a que horas tenho de estar na estação/paragem")
+        text = text.replace(
+            Regex(" (a )?que horas (e que )?(tenho de|tenho que|devo|preciso de) (estar|ir|sair|apanhar)( o autocarro)?( (na|a|para a|ate a|pela) (estacao|paragem))?"),
+            " ",
+        )
+        val time = parseTimeIn(text)
+        val intent = when {
+            Regex(" (estar|chegar|chego|ate as|antes das|antes da|entrar|entro) ").containsMatchIn(text) && time != null -> Intent.ARRIVE_BY
+            Regex(" (sair|saio|partir|parto|depois das|a partir das|apanhar) ").containsMatchIn(text) && time != null -> Intent.DEPART_AT
+            time != null -> Intent.ARRIVE_BY.takeIf { Regex(" (as|ate) ").containsMatchIn(text) && !Regex(" (sair|partir) ").containsMatchIn(text) } ?: Intent.DEPART_AT
+            else -> Intent.NEXT
+        }
+
+        // Encontrar sítios mencionados (o nome mais longo ganha; sem sobreposições)
+        val used = BooleanArray(text.length)
+        val found = mutableListOf<Triple<Int, Candidate, String>>() // posição, candidato, preposição antes
+        for (c in candidates) {
+            var idx = text.indexOf(" ${c.key} ")
+            while (idx >= 0) {
+                val start = idx + 1; val end = start + c.key.length
+                if ((start until end).none { used[it] }) {
+                    (start until end).forEach { used[it] = true }
+                    val before = text.substring(0, start).trim().split(" ").takeLast(2)
+                    found += Triple(start, c, before.joinToString(" "))
+                }
+                idx = text.indexOf(" ${c.key} ", idx + 1)
+            }
+        }
+        found.sortBy { it.first }
+        val originWords = setOf("de", "do", "da", "desde", "partir do", "partir da", "sair de", "sair do", "sair da", "estou no", "estou na", "estou em")
+        fun isOrigin(prep: String) = prep in originWords || prep.split(" ").last() in setOf("de", "do", "da", "desde")
+        var origin: PlaceRef? = null
+        var destination: PlaceRef? = null
+        for ((_, c, prep) in found) {
+            if (origin == null && isOrigin(prep) && found.size > 1) origin = c.ref
+            else if (destination == null) destination = c.ref
+        }
+        return ParsedQuestion(intent, time, origin, destination)
+    }
+
+    companion object {
+        fun parseTimeIn(normalizedText: String): Int? {
+            val t = " $normalizedText "
+            if (" meio dia " in t) return 12 * 60
+            if (" meia noite " in t) return 0
+            val m = Regex(" (?:as |a |ate as |antes das |pelas |para as |depois das )?(\\d{1,2})(?: ?(?:h|:|horas?) ?(\\d{2})?| ?h)(?:m|min)? ")
+                .find(t)
+                ?: Regex(" (?:as|pelas|antes das|depois das|ate as) (\\d{1,2}) ").find(t)
+                ?: return null
+            val h = m.groupValues[1].toInt()
+            val min = m.groupValues.getOrNull(2)?.takeIf { it.isNotEmpty() }?.toInt() ?: 0
+            if (h > 23 || min > 59) return null
+            return h * 60 + min
+        }
+    }
+}
+
+data class Answer(val summary: String, val journeys: List<Journey>, val question: ParsedQuestion?)
+
+/** Junta o intérprete de perguntas, o planeador e os dados do utilizador. */
+class Assistant(private val data: TransitData, private val planner: Planner = Planner(data)) {
+
+    fun stopName(id: String) = data.stops[id]?.name ?: id
+
+    fun answer(
+        question: String,
+        user: UserData,
+        currentLat: Double?, currentLon: Double?,
+        dayType: DayType, now: Int,
+    ): Answer {
+        val q = QuestionParser(data, user.places).parse(question)
+        val dest = q.destination
+            ?: return Answer("Não percebi para onde quer ir. Experimente: \"Tenho de estar na escola às 14h\" ou \"Quando passa o próximo para casa?\"", emptyList(), q)
+        val origins = when (val o = q.origin) {
+            null -> if (currentLat != null && currentLon != null) planner.accessFromPoint(currentLat, currentLon)
+                    else return Answer("Preciso da sua localização (ou diga de onde parte: \"de casa para a escola\").", emptyList(), q)
+            else -> accessFor(o)
+        }
+        return plan(q.intent, q.time, origins, accessFor(dest), destName(dest), dayType, now, q)
+    }
+
+    fun runRoutine(r: Routine, user: UserData, currentLat: Double?, currentLon: Double?, dayType: DayType, now: Int): Answer {
+        val destRef: PlaceRef = r.destinationPlaceId?.let { id -> user.places.find { it.id == id }?.let { PlaceRef.Place(it) } }
+            ?: r.destinationStopId?.let { data.stops[it] }?.let { PlaceRef.StopRef(it) }
+            ?: return Answer("O destino deste habitual já não existe.", emptyList(), null)
+        val origins = r.originStopId?.let { listOf(StopAccess(it, 0)) }
+            ?: if (currentLat != null && currentLon != null) planner.accessFromPoint(currentLat, currentLon)
+            else return Answer("Preciso da sua localização para este habitual.", emptyList(), null)
+        val intent = when (r.mode) { RoutineMode.NEXT -> Intent.NEXT; RoutineMode.ARRIVE_BY -> Intent.ARRIVE_BY; RoutineMode.DEPART_AT -> Intent.DEPART_AT }
+        return plan(intent, r.time, origins, accessFor(destRef), destName(destRef), dayType, now, null)
+    }
+
+    fun plan(
+        intent: Intent, time: Int?, origins: List<StopAccess>, dests: List<StopAccess>, destName: String,
+        dayType: DayType, now: Int, q: ParsedQuestion?,
+    ): Answer {
+        if (origins.any { o -> dests.any { it.stopId == o.stopId } }) {
+            return Answer("Já está junto de $destName.", emptyList(), q)
+        }
+        return when (intent) {
+            Intent.ARRIVE_BY -> {
+                val deadline = time ?: now
+                val js = planner.arriveBy(origins, dests, dayType, deadline)
+                if (js.isEmpty()) Answer("Não encontrei autocarros que cheguem a $destName até às ${formatTime(deadline)}.", js, q)
+                else {
+                    val j = js.first()
+                    val alt = js.drop(1).joinToString(" ou ") { "${formatTime(it.departure)} (${stopName(it.boardingStopId)})" }
+                    Answer(
+                        "Para estar em $destName às ${formatTime(deadline)}, esteja na paragem ${stopName(j.boardingStopId)} às " +
+                            "${formatTime(j.departure)} (sair às ${formatTime(j.leaveAt)}, chega às ${formatTime(j.arriveAt)})." +
+                            if (alt.isNotEmpty()) " Alternativas mais cedo: $alt." else "",
+                        js, q,
+                    )
+                }
+            }
+            Intent.DEPART_AT, Intent.NEXT -> {
+                val from = if (intent == Intent.NEXT) now else time ?: now
+                val js = planner.departAfter(origins, dests, dayType, from)
+                if (js.isEmpty()) Answer("Não há mais autocarros hoje para $destName depois das ${formatTime(from)}.", js, q)
+                else {
+                    val j = js.first()
+                    val wait = j.departure - now
+                    val waitTxt = if (intent == Intent.NEXT && wait >= 0) " (daqui a $wait min)" else ""
+                    Answer(
+                        "O próximo para $destName passa em ${stopName(j.boardingStopId)} às ${formatTime(j.departure)}$waitTxt" +
+                            " e chega às ${formatTime(j.arriveAt)}." +
+                            js.drop(1).takeIf { it.isNotEmpty() }?.let { r -> " Seguintes: " + r.joinToString(", ") { formatTime(it.departure) } + "." }.orEmpty(),
+                        js, q,
+                    )
+                }
+            }
+        }
+    }
+
+    fun accessFor(ref: PlaceRef): List<StopAccess> = when (ref) {
+        is PlaceRef.Place -> planner.accessForPlace(ref.place)
+        is PlaceRef.StopRef -> listOf(StopAccess(ref.stop.id, 0))
+    }
+
+    fun destName(ref: PlaceRef) = when (ref) {
+        is PlaceRef.Place -> ref.place.name
+        is PlaceRef.StopRef -> ref.stop.name
+    }
+}

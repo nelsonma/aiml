@@ -1,0 +1,641 @@
+{
+ "version": "exemplo-2026-12",
+ "source": "Dados de exemplo gerados por tools/make_sample_data.py – NÃO são os horários oficiais TUT.",
+ "isSample": true,
+ "stops": [
+  {
+   "id": "TERM",
+   "name": "Terminal Rodoviário",
+   "lat": 39.0925,
+   "lon": -9.2615
+  },
+  {
+   "id": "CP",
+   "name": "Estação Ferroviária",
+   "lat": 39.0948,
+   "lon": -9.2648
+  },
+  {
+   "id": "P25A",
+   "name": "Praça 25 de Abril",
+   "lat": 39.0911,
+   "lon": -9.2592
+  },
+  {
+   "id": "CAST",
+   "name": "Castelo",
+   "lat": 39.0933,
+   "lon": -9.2575
+  },
+  {
+   "id": "MERC",
+   "name": "Mercado Municipal",
+   "lat": 39.09,
+   "lon": -9.262
+  },
+  {
+   "id": "HOSP",
+   "name": "Hospital",
+   "lat": 39.0858,
+   "lon": -9.264
+  },
+  {
+   "id": "ESHN",
+   "name": "Escola Secundária Henriques Nogueira",
+   "lat": 39.096,
+   "lon": -9.2555
+  },
+  {
+   "id": "ESMT",
+   "name": "Escola Secundária Madeira Torres",
+   "lat": 39.0835,
+   "lon": -9.269
+  },
+  {
+   "id": "ARENA",
+   "name": "Arena Shopping",
+   "lat": 39.1,
+   "lon": -9.2665
+  },
+  {
+   "id": "FORTE",
+   "name": "Forte de São Vicente",
+   "lat": 39.101,
+   "lon": -9.256
+  },
+  {
+   "id": "SPED",
+   "name": "São Pedro",
+   "lat": 39.0975,
+   "lon": -9.25
+  },
+  {
+   "id": "VARA",
+   "name": "Varatojo",
+   "lat": 39.0985,
+   "lon": -9.241
+  },
+  {
+   "id": "CHOUP",
+   "name": "Choupal",
+   "lat": 39.089,
+   "lon": -9.254
+  },
+  {
+   "id": "ARNE",
+   "name": "Arneiros",
+   "lat": 39.079,
+   "lon": -9.256
+  },
+  {
+   "id": "CATE",
+   "name": "Catefica",
+   "lat": 39.082,
+   "lon": -9.247
+  },
+  {
+   "id": "PISC",
+   "name": "Piscinas Municipais",
+   "lat": 39.087,
+   "lon": -9.27
+  },
+  {
+   "id": "EXPO",
+   "name": "Expotorres",
+   "lat": 39.0815,
+   "lon": -9.262
+  }
+ ],
+ "lines": [
+  {
+   "id": "L1",
+   "shortName": "1",
+   "name": "Circular Centro (exemplo)",
+   "color": "#E53935",
+   "patterns": [
+    {
+     "id": "L1-c",
+     "headsign": "Circular",
+     "stops": [
+      {
+       "stop": "TERM",
+       "offset": 0
+      },
+      {
+       "stop": "P25A",
+       "offset": 3
+      },
+      {
+       "stop": "CAST",
+       "offset": 5
+      },
+      {
+       "stop": "FORTE",
+       "offset": 9
+      },
+      {
+       "stop": "ESHN",
+       "offset": 12
+      },
+      {
+       "stop": "SPED",
+       "offset": 15
+      },
+      {
+       "stop": "CHOUP",
+       "offset": 20
+      },
+      {
+       "stop": "MERC",
+       "offset": 24
+      },
+      {
+       "stop": "TERM",
+       "offset": 27
+      }
+     ],
+     "schedules": [
+      {
+       "days": [
+        "WEEKDAY"
+       ],
+       "every": {
+        "from": "07:00",
+        "to": "20:00",
+        "minutes": 20
+       }
+      },
+      {
+       "days": [
+        "SATURDAY"
+       ],
+       "every": {
+        "from": "08:00",
+        "to": "14:00",
+        "minutes": 40
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "L2",
+   "shortName": "2",
+   "name": "Terminal – Expotorres (exemplo)",
+   "color": "#1E88E5",
+   "patterns": [
+    {
+     "id": "L2-ida",
+     "headsign": "Expotorres",
+     "stops": [
+      {
+       "stop": "TERM",
+       "offset": 0
+      },
+      {
+       "stop": "MERC",
+       "offset": 2
+      },
+      {
+       "stop": "HOSP",
+       "offset": 6
+      },
+      {
+       "stop": "ESMT",
+       "offset": 10
+      },
+      {
+       "stop": "PISC",
+       "offset": 13
+      },
+      {
+       "stop": "EXPO",
+       "offset": 17
+      }
+     ],
+     "schedules": [
+      {
+       "days": [
+        "WEEKDAY"
+       ],
+       "every": {
+        "from": "07:10",
+        "to": "19:40",
+        "minutes": 30
+       }
+      },
+      {
+       "days": [
+        "SATURDAY"
+       ],
+       "every": {
+        "from": "08:10",
+        "to": "13:10",
+        "minutes": 60
+       }
+      }
+     ]
+    },
+    {
+     "id": "L2-volta",
+     "headsign": "Terminal",
+     "stops": [
+      {
+       "stop": "EXPO",
+       "offset": 0
+      },
+      {
+       "stop": "PISC",
+       "offset": 4
+      },
+      {
+       "stop": "ESMT",
+       "offset": 7
+      },
+      {
+       "stop": "HOSP",
+       "offset": 11
+      },
+      {
+       "stop": "MERC",
+       "offset": 15
+      },
+      {
+       "stop": "TERM",
+       "offset": 17
+      }
+     ],
+     "schedules": [
+      {
+       "days": [
+        "WEEKDAY"
+       ],
+       "every": {
+        "from": "07:30",
+        "to": "20:00",
+        "minutes": 30
+       }
+      },
+      {
+       "days": [
+        "SATURDAY"
+       ],
+       "every": {
+        "from": "08:30",
+        "to": "13:30",
+        "minutes": 60
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "L3",
+   "shortName": "3",
+   "name": "Estação – Varatojo (exemplo)",
+   "color": "#43A047",
+   "patterns": [
+    {
+     "id": "L3-ida",
+     "headsign": "Varatojo",
+     "stops": [
+      {
+       "stop": "CP",
+       "offset": 0
+      },
+      {
+       "stop": "TERM",
+       "offset": 3
+      },
+      {
+       "stop": "P25A",
+       "offset": 6
+      },
+      {
+       "stop": "ESHN",
+       "offset": 10
+      },
+      {
+       "stop": "SPED",
+       "offset": 13
+      },
+      {
+       "stop": "VARA",
+       "offset": 18
+      }
+     ],
+     "schedules": [
+      {
+       "days": [
+        "WEEKDAY"
+       ],
+       "every": {
+        "from": "07:05",
+        "to": "19:35",
+        "minutes": 30
+       }
+      },
+      {
+       "days": [
+        "SATURDAY"
+       ],
+       "every": {
+        "from": "08:05",
+        "to": "13:05",
+        "minutes": 60
+       }
+      },
+      {
+       "days": [
+        "SUNDAY",
+        "HOLIDAY"
+       ],
+       "every": {
+        "from": "09:05",
+        "to": "12:05",
+        "minutes": 120
+       }
+      }
+     ]
+    },
+    {
+     "id": "L3-volta",
+     "headsign": "Estação",
+     "stops": [
+      {
+       "stop": "VARA",
+       "offset": 0
+      },
+      {
+       "stop": "SPED",
+       "offset": 5
+      },
+      {
+       "stop": "ESHN",
+       "offset": 8
+      },
+      {
+       "stop": "P25A",
+       "offset": 12
+      },
+      {
+       "stop": "TERM",
+       "offset": 15
+      },
+      {
+       "stop": "CP",
+       "offset": 18
+      }
+     ],
+     "schedules": [
+      {
+       "days": [
+        "WEEKDAY"
+       ],
+       "every": {
+        "from": "07:25",
+        "to": "19:55",
+        "minutes": 30
+       }
+      },
+      {
+       "days": [
+        "SATURDAY"
+       ],
+       "every": {
+        "from": "08:25",
+        "to": "13:25",
+        "minutes": 60
+       }
+      },
+      {
+       "days": [
+        "SUNDAY",
+        "HOLIDAY"
+       ],
+       "every": {
+        "from": "09:25",
+        "to": "12:25",
+        "minutes": 120
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "L4",
+   "shortName": "4",
+   "name": "Terminal – Catefica (exemplo)",
+   "color": "#FB8C00",
+   "patterns": [
+    {
+     "id": "L4-ida",
+     "headsign": "Catefica",
+     "stops": [
+      {
+       "stop": "TERM",
+       "offset": 0
+      },
+      {
+       "stop": "MERC",
+       "offset": 2
+      },
+      {
+       "stop": "CHOUP",
+       "offset": 6
+      },
+      {
+       "stop": "ARNE",
+       "offset": 11
+      },
+      {
+       "stop": "CATE",
+       "offset": 15
+      }
+     ],
+     "schedules": [
+      {
+       "days": [
+        "WEEKDAY"
+       ],
+       "every": {
+        "from": "07:15",
+        "to": "19:15",
+        "minutes": 45
+       }
+      },
+      {
+       "days": [
+        "SATURDAY"
+       ],
+       "every": {
+        "from": "09:15",
+        "to": "12:15",
+        "minutes": 90
+       }
+      }
+     ]
+    },
+    {
+     "id": "L4-volta",
+     "headsign": "Terminal",
+     "stops": [
+      {
+       "stop": "CATE",
+       "offset": 0
+      },
+      {
+       "stop": "ARNE",
+       "offset": 4
+      },
+      {
+       "stop": "CHOUP",
+       "offset": 9
+      },
+      {
+       "stop": "MERC",
+       "offset": 13
+      },
+      {
+       "stop": "TERM",
+       "offset": 15
+      }
+     ],
+     "schedules": [
+      {
+       "days": [
+        "WEEKDAY"
+       ],
+       "every": {
+        "from": "07:35",
+        "to": "19:35",
+        "minutes": 45
+       }
+      },
+      {
+       "days": [
+        "SATURDAY"
+       ],
+       "every": {
+        "from": "09:35",
+        "to": "12:35",
+        "minutes": 90
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "L5",
+   "shortName": "5",
+   "name": "Estação – Madeira Torres (exemplo)",
+   "color": "#8E24AA",
+   "patterns": [
+    {
+     "id": "L5-ida",
+     "headsign": "Madeira Torres",
+     "stops": [
+      {
+       "stop": "CP",
+       "offset": 0
+      },
+      {
+       "stop": "ARENA",
+       "offset": 4
+      },
+      {
+       "stop": "FORTE",
+       "offset": 8
+      },
+      {
+       "stop": "ESHN",
+       "offset": 11
+      },
+      {
+       "stop": "CAST",
+       "offset": 14
+      },
+      {
+       "stop": "P25A",
+       "offset": 16
+      },
+      {
+       "stop": "HOSP",
+       "offset": 21
+      },
+      {
+       "stop": "ESMT",
+       "offset": 25
+      }
+     ],
+     "schedules": [
+      {
+       "days": [
+        "WEEKDAY"
+       ],
+       "every": {
+        "from": "07:20",
+        "to": "19:20",
+        "minutes": 40
+       }
+      }
+     ]
+    },
+    {
+     "id": "L5-volta",
+     "headsign": "Estação",
+     "stops": [
+      {
+       "stop": "ESMT",
+       "offset": 0
+      },
+      {
+       "stop": "HOSP",
+       "offset": 4
+      },
+      {
+       "stop": "P25A",
+       "offset": 9
+      },
+      {
+       "stop": "CAST",
+       "offset": 11
+      },
+      {
+       "stop": "ESHN",
+       "offset": 14
+      },
+      {
+       "stop": "FORTE",
+       "offset": 17
+      },
+      {
+       "stop": "ARENA",
+       "offset": 21
+      },
+      {
+       "stop": "CP",
+       "offset": 25
+      }
+     ],
+     "schedules": [
+      {
+       "days": [
+        "WEEKDAY"
+       ],
+       "every": {
+        "from": "07:45",
+        "to": "19:45",
+        "minutes": 40
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
