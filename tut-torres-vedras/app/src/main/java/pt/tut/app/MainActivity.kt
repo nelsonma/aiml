@@ -102,6 +102,23 @@ fun TutApp(vm: TutViewModel) {
         }
     }
 
+    val update by vm.update.collectAsState()
+    update?.let { u ->
+        AlertDialog(
+            onDismissRequest = vm::dismissUpdate,
+            title = { Text("Nova versão ${u.versionName}") },
+            text = { Text((u.notes.ifBlank { "Há uma versão nova da app." }) +
+                "\n\nInstala por cima: o teu XP e conquistas mantêm-se.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    vm.dismissUpdate()
+                    runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(u.apkUrl))) }
+                }) { Text("Atualizar") }
+            },
+            dismissButton = { TextButton(onClick = vm::dismissUpdate) { Text("Mais tarde") } },
+        )
+    }
+
     if (!profile.onboarded) ProfileDialog(profile, onSave = { vm.saveProfile(it) }, onDismiss = null)
     outcome?.let { MissionCompleteDialog(it, vm::dismissOutcome) }
     if (showBirthday) BirthdayDialog(profile, now.toLocalDate()) { showBirthday = false; vm.birthdayShown() }

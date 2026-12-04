@@ -33,6 +33,10 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
     /** Resultado da última missão concluída (para o ecrã "Missão cumprida"). */
     val outcome: StateFlow<MissionOutcome?> = _outcome.asStateFlow()
 
+    private val _update = MutableStateFlow<RemoteVersion?>(null)
+    /** Versão nova da app disponível (para mostrar o aviso). */
+    val update: StateFlow<RemoteVersion?> = _update.asStateFlow()
+
     private val _toast = MutableStateFlow<String?>(null)
     val toast: StateFlow<String?> = _toast.asStateFlow()
 
@@ -59,7 +63,7 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
     private var suggester: Suggester? = null
 
     init {
-        viewModelScope.launch { loadData() }
+        viewModelScope.launch { loadData(); checkUpdates(silent = true) }
         viewModelScope.launch {
             while (true) { delay(30_000); _now.value = LocalDateTime.now() }
         }
@@ -116,6 +120,20 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
         TransitRepository.reset(getApplication())
         loadData()
     }
+
+    /** Procura app e horários novos. */
+    fun checkUpdates(silent: Boolean = false) = viewModelScope.launch {
+        val r = UpdateChecker.fetch()
+        if (r == null) { if (!silent) _toast.value = "Não foi possível procurar atualizações (sem internet?)."; return@launch }
+        if (UpdateChecker.updateData(getApplication(), r, _transit.value?.version)) {
+            loadData()
+            _toast.value = "Horários atualizados (${r.dataVersion.take(40)})."
+        }
+        if (UpdateChecker.isNewerApp(r)) _update.value = r
+        else if (!silent) _toast.value = "Tem a versão mais recente (${BuildConfig.VERSION_NAME})."
+    }
+
+    fun dismissUpdate() { _update.value = null }
 
     fun refreshLocation() {
         _now.value = LocalDateTime.now()

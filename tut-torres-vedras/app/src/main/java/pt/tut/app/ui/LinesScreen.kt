@@ -86,13 +86,14 @@ fun LinesScreen(vm: TutViewModel, modifier: Modifier = Modifier) {
         }
 
         Text("Dados", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 24.dp))
-        Text("Versão: ${d.version}", style = MaterialTheme.typography.bodySmall)
+        Text("App ${pt.tut.app.BuildConfig.VERSION_NAME} · horários ${d.version}", style = MaterialTheme.typography.bodySmall)
         if (d.source.isNotBlank()) Text(d.source, style = MaterialTheme.typography.bodySmall)
         Row(Modifier.padding(top = 8.dp)) {
             Button(onClick = { importer.launch(arrayOf("application/json", "text/plain", "*/*")) }) { Text("Importar horários") }
             Spacer(Modifier.width(8.dp))
             OutlinedButton(onClick = { vm.resetData() }) { Text("Repor originais") }
         }
+        OutlinedButton(onClick = { vm.checkUpdates() }, modifier = Modifier.padding(top = 8.dp)) { Text("Procurar atualizações") }
 
         Text("Sugestões inteligentes", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 24.dp))
         Text(

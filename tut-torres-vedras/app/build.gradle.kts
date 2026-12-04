@@ -16,6 +16,8 @@ android {
         // Cada compilação no GitHub Actions tem um número maior, para as atualizações instalarem por cima
         versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
         versionName = "1.0." + (System.getenv("GITHUB_RUN_NUMBER") ?: "0")
+        // Onde a app procura versões novas (APK e horários)
+        buildConfigField("String", "UPDATE_URL", "\"https://raw.githubusercontent.com/nelsonma/aiml/tut-apk/version.json\"")
     }
 
     // Chave de depuração fixa (não é secreta): assim as atualizações instalam por cima da versão
@@ -40,7 +42,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
-    buildFeatures { compose = true }
+    buildFeatures { compose = true; buildConfig = true }
 }
 
 dependencies {
