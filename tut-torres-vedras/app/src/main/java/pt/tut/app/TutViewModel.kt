@@ -118,8 +118,9 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
         val loc = _location.value
         val ans = a.answer(question, user.value, loc?.latitude, loc?.longitude, dayType(), minutesNow())
         val q = ans.question
-        if (q?.destination != null && ans.journeys.isNotEmpty()) {
-            record(originStopFor(q.origin), q.destination, q.intent.toMode(), q.time, ans)
+        val dest = q?.destination
+        if (q != null && dest != null && ans.journeys.isNotEmpty()) {
+            record(originStopFor(q.origin), dest, q.intent.toMode(), q.time, ans)
         }
         return ans
     }
