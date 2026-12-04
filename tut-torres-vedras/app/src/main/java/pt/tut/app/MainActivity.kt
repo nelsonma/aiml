@@ -157,6 +157,8 @@ fun TutApp(vm: TutViewModel) {
                         is AppUpdater.State.Failed -> Text(st.message, color = MaterialTheme.colorScheme.error)
                         AppUpdater.State.Idle -> Text("O teu XP e conquistas mantêm-se.")
                     }
+                    Text("Cernio Labs", style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 12.dp))
                 }
             },
             confirmButton = {

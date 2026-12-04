@@ -94,6 +94,8 @@ fun LinesScreen(vm: TutViewModel, modifier: Modifier = Modifier) {
             OutlinedButton(onClick = { vm.resetData() }) { Text("Repor originais") }
         }
         OutlinedButton(onClick = { vm.checkUpdates() }, modifier = Modifier.padding(top = 8.dp)) { Text("Procurar atualizações") }
+        Text("Feito por Cernio Labs", style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
 
         Text("Sugestões inteligentes", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 24.dp))
         Text(

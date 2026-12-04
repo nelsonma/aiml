@@ -1,9 +1,9 @@
 # Estado do projeto (para retomar o trabalho)
 
-Atualizado em 2026-12-04, versão **2.7** publicada.
+Atualizado em 2026-12-04, versão **2.7.1** publicada.
 
 ## Publicado
-* **2.7 (código 13)** em `dist/`: mapa satélite, percursos a pé pelas ruas (`walk_graph.bin`), missões com
+* **2.7.1 (código 14)** em `dist/` (assinatura "Cernio Labs" em Linhas › Dados e no aviso de nova versão): mapa satélite, percursos a pé pelas ruas (`walk_graph.bin`), missões com
   deteção automática de entrada/saída (`core/.../RideDetector.kt`), atualizações instaladas pela própria app
   (`AppUpdater.kt`).
 * Publicar: `tools/publish_apk.sh "notas" <versão>` → commit + push de `dist/` e `gradle.properties`
