@@ -42,7 +42,7 @@ val LocalStartMission = staticCompositionLocalOf<((Journey, String, Int?) -> Uni
 /** Mostrar uma viagem no mapa. */
 val LocalShowOnMap = staticCompositionLocalOf<((Journey) -> Unit)?> { null }
 
-private val GameTitle = TextStyle(fontWeight = FontWeight.Black, fontStyle = FontStyle.Italic)
+internal val GameTitle = TextStyle(fontWeight = FontWeight.Black, fontStyle = FontStyle.Italic)
 
 /** Cabeçalho com gradiente de pôr do sol, nome do jogador e nível. */
 @Composable

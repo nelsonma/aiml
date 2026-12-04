@@ -204,6 +204,38 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
         return CatchPlanner.plan(d, p, l.latitude, l.longitude, stopId, busTime, minutesNow(), dayType())
     }
 
+    /** Opções para ir da minha posição até uma paragem ou ponto do mapa. [dayOffset] 0 = hoje, 1 = amanhã. */
+    fun planTrip(toLat: Double, toLon: Double, toStopId: String?, arriveBy: Int?, dayOffset: Int): TripResult? {
+        val d = _transit.value ?: return null
+        val p = planner ?: return null
+        val l = _location.value ?: return null
+        _now.value = LocalDateTime.now()
+        val date = _now.value.toLocalDate().plusDays(dayOffset.toLong())
+        val notBefore = if (dayOffset == 0) minutesNow() else 0
+        return MapTrip.plan(d, p, l.latitude, l.longitude, toLat, toLon, toStopId,
+            arriveBy, ServiceCalendar.dayType(date), notBefore)
+    }
+
+    /** Autocarros em circulação agora, na posição prevista pelo horário. */
+    fun predictedBuses(): List<BusPosition> {
+        val d = _transit.value ?: return emptyList()
+        val n = LocalDateTime.now()
+        return BusPositions.predict(d, ServiceCalendar.dayType(n.toLocalDate()), n.toLocalTime().toSecondOfDay())
+    }
+
+    /** Aviso 2 min antes de sair para uma opção planeada no mapa. */
+    fun remindTrip(o: TripOption, destName: String, dayOffset: Int) {
+        val d = _transit.value
+        val at = _now.value.toLocalDate().plusDays(dayOffset.toLong()).atStartOfDay().plusMinutes((o.leaveAt - 2).toLong())
+        val j = o.journey
+        val text = if (j == null) "A pé: ${o.walkOnlyMin} min até $destName, chega às ${formatTime(o.arriveAt)}."
+            else "Linha ${d?.lines?.get(j.legs.first().trip.lineId)?.shortName} às ${formatTime(j.departure)} em " +
+                "${d?.stops?.get(j.boardingStopId)?.name} · chega às ${formatTime(o.arriveAt)}."
+        _toast.value = if (ReminderWorker.schedule(getApplication(), at, "Saia agora para $destName", text))
+            "Aviso marcado para as ${formatTime(o.leaveAt - 2)}" + (if (dayOffset == 1) " de amanhã." else ".")
+        else "Já está na hora de sair!"
+    }
+
     /** Avisa 2 min antes da hora de sair. */
     fun remindToLeave(plan: CatchPlan) {
         val leave = plan.leaveBy ?: return

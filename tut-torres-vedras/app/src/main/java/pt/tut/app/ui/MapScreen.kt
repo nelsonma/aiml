@@ -1,5 +1,6 @@
 package pt.tut.app.ui
 
+import android.annotation.SuppressLint
 import android.graphics.Canvas
 import android.graphics.DashPathEffect
 import android.graphics.Paint
@@ -8,82 +9,152 @@ import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.view.MotionEvent
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.delay
 import org.osmdroid.config.Configuration
+import org.osmdroid.events.MapEventsReceiver
+import org.osmdroid.tileprovider.MapTileProviderBasic
+import org.osmdroid.tileprovider.tilesource.OnlineTileSourceBase
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.BoundingBox
 import org.osmdroid.util.GeoPoint
+import org.osmdroid.util.MapTileIndex
 import org.osmdroid.views.CustomZoomButtonsController
 import org.osmdroid.views.MapView
+import org.osmdroid.views.overlay.MapEventsOverlay
 import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.Overlay
 import org.osmdroid.views.overlay.Polyline
+import org.osmdroid.views.overlay.TilesOverlay
+import pt.tut.app.LocationHelper
 import pt.tut.app.TutViewModel
 import pt.tut.core.*
 import kotlin.math.hypot
 
 /** Centro de Torres Vedras. */
 private val CENTER = GeoPoint(39.0915, -9.2600)
-private val AREA = BoundingBox(39.13, -9.20, 39.05, -9.31)
+
+/** Imagens de satélite (Esri World Imagery): URL z/y/x. */
+private class EsriSource(name: String, path: String, ext: String, maxZoom: Int) : OnlineTileSourceBase(
+    name, 1, maxZoom, 256, ext,
+    arrayOf("https://server.arcgisonline.com/ArcGIS/rest/services/$path/MapServer/tile/"),
+    "Imagens © Esri, Maxar, Earthstar Geographics",
+) {
+    override fun getTileURLString(idx: Long): String =
+        baseUrl + "${MapTileIndex.getZoom(idx)}/${MapTileIndex.getY(idx)}/${MapTileIndex.getX(idx)}"
+}
+
+private val SATELLITE = EsriSource("EsriWorldImagery", "World_Imagery", ".jpg", 19)
+private val ROAD_LABELS = EsriSource("EsriTransportation", "Reference/World_Transportation", ".png", 19)
+private val PLACE_LABELS = EsriSource("EsriPlaces", "Reference/World_Boundaries_and_Places", ".png", 19)
+
+/** Destino tocado no mapa: uma paragem ou um ponto qualquer. */
+private data class MapTarget(val lat: Double, val lon: Double, val stopId: String?)
 
 /**
- * Mapa (OpenStreetMap) com todas as paragens e os percursos reais das linhas.
- * Paragens: círculos grandes com as cores das linhas que lá passam e o nome por cima
- * (a partir de zoom 15). Tocar numa paragem abre as próximas partidas.
- * Viagem escolhida: troços de autocarro pelas ruas, com a cor da linha; a pé a tracejado.
+ * Ecrã principal: mapa (satélite ou ruas) centrado na posição atual.
+ * Tocar numa paragem ou em qualquer sítio mostra as 3 opções mais rápidas para lá chegar,
+ * ou as que chegam a tempo de uma hora escolhida (hoje ou amanhã).
+ * Os autocarros aparecem na posição prevista pelo horário.
  */
+@SuppressLint("ClickableViewAccessibility")
 @Composable
-fun StopsMap(vm: TutViewModel, data: TransitData, modifier: Modifier = Modifier) {
+fun MapHome(vm: TutViewModel, data: TransitData, requestLocation: () -> Unit, onOpenMissions: () -> Unit, modifier: Modifier = Modifier) {
     val ctx = LocalContext.current
     val density = ctx.resources.displayMetrics.density
     val loc by vm.location.collectAsStateWithLifecycle()
     val journey by vm.mapJourney.collectAsStateWithLifecycle()
-    val walkPlan by vm.mapWalk.collectAsStateWithLifecycle()
     val user by vm.user.collectAsStateWithLifecycle()
-    vm.now.collectAsStateWithLifecycle().value // atualiza as partidas a cada minuto
-    var centeredOnUser by remember { mutableStateOf(false) }
-    var lastJourney by remember { mutableStateOf<Journey?>(null) }
-    var lastWalk by remember { mutableStateOf<CatchPlan?>(null) }
-    var selected by remember { mutableStateOf<String?>(null) }
-    var lineFilter by remember { mutableStateOf<String?>(null) }
+    val now by vm.now.collectAsStateWithLifecycle()
+    val nowMin = now.hour * 60 + now.minute
+
+    var satellite by rememberSaveable { mutableStateOf(true) }
+    var showBuses by rememberSaveable { mutableStateOf(true) }
+    var follow by remember { mutableStateOf(true) }
+    var target by remember { mutableStateOf<MapTarget?>(null) }
+    var arriveBy by remember { mutableStateOf<Int?>(null) }
+    var dayOffset by remember { mutableIntStateOf(0) }
+    var selectedIdx by remember { mutableIntStateOf(0) }
+    var busInfo by remember { mutableStateOf<BusPosition?>(null) }
+    var buses by remember { mutableStateOf<List<BusPosition>>(emptyList()) }
+    var lastFramed by remember { mutableStateOf<Any?>(null) }
+
+    val hasLoc = loc != null
+    val result: TripResult? = remember(target, arriveBy, dayOffset, hasLoc, data) {
+        target?.let { t -> vm.planTrip(t.lat, t.lon, t.stopId, arriveBy, dayOffset) }
+    }
+    LaunchedEffect(result) { selectedIdx = 0 }
+    val selected = result?.options?.getOrNull(selectedIdx)
+
+    // autocarros previstos: atualiza a cada 5 s
+    LaunchedEffect(showBuses, data) {
+        while (showBuses) { buses = vm.predictedBuses(); delay(5_000) }
+        buses = emptyList()
+    }
 
     val stopLines = remember(data) { data.stops.keys.associateWith { data.linesAtStop(it) } }
     val stopsOverlay = remember { StopsOverlay(density) }
-    stopsOverlay.onTap = { selected = it }
+    val busOverlay = remember { BusOverlay(density) }
+    stopsOverlay.onTap = { id -> data.stops[id]?.let { s -> target = MapTarget(s.lat, s.lon, s.id); busInfo = null } }
+    busOverlay.onTap = { busInfo = it }
 
     val map = remember {
         Configuration.getInstance().userAgentValue = ctx.packageName
         Configuration.getInstance().osmdroidBasePath = ctx.cacheDir.resolve("osmdroid")
         Configuration.getInstance().osmdroidTileCache = ctx.cacheDir.resolve("osmdroid/tiles")
         MapView(ctx).apply {
-            setTileSource(TileSourceFactory.MAPNIK)
             setMultiTouchControls(true)
             isTilesScaledToDpi = true
-            zoomController.setVisibility(CustomZoomButtonsController.Visibility.SHOW_AND_FADEOUT)
-            controller.setZoom(15.0)
+            zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
+            controller.setZoom(16.0)
             controller.setCenter(CENTER)
             minZoomLevel = 12.0
-            maxZoomLevel = 19.5
-            addMapListener(object : org.osmdroid.events.MapListener {
-                override fun onScroll(event: org.osmdroid.events.ScrollEvent?) = false
-                override fun onZoom(event: org.osmdroid.events.ZoomEvent?) = false.also { invalidate() }
-            })
+            maxZoomLevel = 19.0
         }
+    }
+    val labels = remember {
+        listOf(ROAD_LABELS, PLACE_LABELS).map { src ->
+            TilesOverlay(MapTileProviderBasic(ctx, src), ctx).apply {
+                loadingBackgroundColor = android.graphics.Color.TRANSPARENT
+                loadingLineColor = android.graphics.Color.TRANSPARENT
+            }
+        }
+    }
+    val tapOverlay = remember {
+        MapEventsOverlay(object : MapEventsReceiver {
+            override fun singleTapConfirmedHelper(p: GeoPoint): Boolean {
+                target = MapTarget(p.latitude, p.longitude, null); busInfo = null; return true
+            }
+            override fun longPressHelper(p: GeoPoint) = false
+        })
+    }
+    // arrastar o mapa deixa de seguir a posição
+    DisposableEffect(map) {
+        map.setOnTouchListener { _, ev -> if (ev.action == MotionEvent.ACTION_MOVE && ev.pointerCount >= 1) follow = false; false }
+        onDispose { map.setOnTouchListener(null) }
     }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(lifecycle) {
@@ -92,92 +163,71 @@ fun StopsMap(vm: TutViewModel, data: TransitData, modifier: Modifier = Modifier)
         }
         lifecycle.addObserver(obs)
         map.onResume()
-        onDispose { lifecycle.removeObserver(obs); map.onPause(); map.onDetach() }
+        onDispose { lifecycle.removeObserver(obs); map.onPause(); labels.forEach { it.onDetach(map) }; map.onDetach() }
+    }
+    LaunchedEffect(satellite) {
+        map.setTileSource(if (satellite) SATELLITE else TileSourceFactory.MAPNIK)
+    }
+    // fixa a posição: segue o utilizador enquanto não arrastar o mapa nem escolher destino
+    LaunchedEffect(loc, follow) {
+        val l = loc ?: return@LaunchedEffect
+        if (follow && target == null) {
+            val here = GeoPoint(l.latitude, l.longitude)
+            map.controller.animateTo(here)
+        }
     }
 
     Box(modifier) {
         AndroidView(factory = { map }, modifier = Modifier.fillMaxSize(), update = { mv ->
             mv.overlays.clear()
-            val j = journey
-            val onRoute = j?.legs?.flatMap { data.legStops(it) }?.toSet().orEmpty()
+            if (satellite) mv.overlays.addAll(labels)
+            mv.overlays.add(tapOverlay)
+            val j = journey.takeIf { target == null }
+            val opt = selected
+            val optJourney = opt?.journey
+            val drawJourney = optJourney ?: j
+            val onRoute = drawJourney?.legs?.flatMap { data.legStops(it) }?.toSet().orEmpty()
 
-            // Percursos das linhas (por baixo de tudo)
-            for ((pid, shape) in data.shapes) {
-                if (lineFilter != null && shape.lineId != lineFilter) continue
+            // percursos das linhas (discretos)
+            for ((_, shape) in data.shapes) {
                 val color = parseColor(data.lines[shape.lineId]?.color ?: "#888888").toArgbInt()
-                mv.overlays.add(Polyline(mv).apply {
-                    setPoints(shape.points.map { GeoPoint(it.first, it.second) })
-                    outlinePaint.color = withAlpha(color, if (j != null) 70 else if (lineFilter != null) 230 else 150)
-                    outlinePaint.strokeWidth = (if (lineFilter != null) 6f else 4f) * density
-                    outlinePaint.strokeCap = Paint.Cap.ROUND
-                    outlinePaint.strokeJoin = Paint.Join.ROUND
-                    id = pid
-                    infoWindow = null
-                })
+                mv.overlays.add(polyline(mv, shape.points.map { GeoPoint(it.first, it.second) },
+                    withAlpha(color, if (drawJourney != null || opt != null) 60 else 140), 3.5f * density))
             }
 
-            // Viagem
-            if (j != null) {
-                val walkPaint = { p: Polyline ->
-                    p.outlinePaint.apply {
-                        color = android.graphics.Color.WHITE; strokeWidth = 4f * density
-                        pathEffect = DashPathEffect(floatArrayOf(6f * density, 5f * density), 0f)
-                        strokeCap = Paint.Cap.ROUND
-                    }
-                    p.infoWindow = null
-                }
-                loc?.let { l ->
-                    data.stops[j.boardingStopId]?.let { s ->
-                        mv.overlays.add(Polyline(mv).apply { setPoints(listOf(GeoPoint(l.latitude, l.longitude), gp(s))); walkPaint(this) })
-                    }
-                }
-                j.legs.forEachIndexed { i, leg ->
-                    if (i > 0 && j.legs[i - 1].toStopId != leg.fromStopId) {
-                        val a = data.stops[j.legs[i - 1].toStopId]; val b = data.stops[leg.fromStopId]
-                        if (a != null && b != null) mv.overlays.add(Polyline(mv).apply { setPoints(listOf(gp(a), gp(b))); walkPaint(this) })
+            // opção escolhida / viagem
+            val me = loc?.let { GeoPoint(it.latitude, it.longitude) }
+            val t = target
+            val tPoint = t?.let { GeoPoint(it.lat, it.lon) }
+            if (opt != null && opt.isWalk && me != null && tPoint != null) {
+                mv.overlays.add(walkLine(mv, listOf(me, tPoint), density))
+            }
+            drawJourney?.let { jj ->
+                if (me != null) data.stops[jj.boardingStopId]?.let { mv.overlays.add(walkLine(mv, listOf(me, gp(it)), density)) }
+                jj.legs.forEachIndexed { i, leg ->
+                    if (i > 0 && jj.legs[i - 1].toStopId != leg.fromStopId) {
+                        val a = data.stops[jj.legs[i - 1].toStopId]; val b = data.stops[leg.fromStopId]
+                        if (a != null && b != null) mv.overlays.add(walkLine(mv, listOf(gp(a), gp(b)), density))
                     }
                     val color = parseColor(data.lines[leg.trip.lineId]?.color ?: "#1565C0").toArgbInt()
                     val pts = data.legPath(leg).map { GeoPoint(it.first, it.second) }
-                    // contorno escuro para se ver bem sobre o mapa
-                    mv.overlays.add(Polyline(mv).apply {
-                        setPoints(pts); infoWindow = null
-                        outlinePaint.color = 0xCC000000.toInt(); outlinePaint.strokeWidth = 10f * density
-                        outlinePaint.strokeCap = Paint.Cap.ROUND; outlinePaint.strokeJoin = Paint.Join.ROUND
-                    })
-                    mv.overlays.add(Polyline(mv).apply {
-                        setPoints(pts); infoWindow = null
-                        outlinePaint.color = color; outlinePaint.strokeWidth = 7f * density
-                        outlinePaint.strokeCap = Paint.Cap.ROUND; outlinePaint.strokeJoin = Paint.Join.ROUND
-                    })
+                    mv.overlays.add(polyline(mv, pts, 0xDD000000.toInt(), 11f * density))
+                    mv.overlays.add(polyline(mv, pts, color, 7f * density))
+                }
+                if (optJourney != null && tPoint != null && t.stopId == null) {
+                    data.stops[jj.alightingStopId]?.let { mv.overlays.add(walkLine(mv, listOf(gp(it), tPoint), density)) }
                 }
             }
 
-            // A pé até uma paragem (para apanhar um autocarro)
-            val w = walkPlan
-            if (w != null) loc?.let { l ->
-                data.stops[w.stopId]?.let { s ->
-                    mv.overlays.add(Polyline(mv).apply {
-                        setPoints(listOf(GeoPoint(l.latitude, l.longitude), gp(s)))
-                        infoWindow = null
-                        outlinePaint.apply {
-                            color = android.graphics.Color.WHITE; strokeWidth = 5f * density
-                            pathEffect = DashPathEffect(floatArrayOf(7f * density, 6f * density), 0f)
-                            strokeCap = Paint.Cap.ROUND
-                        }
-                    })
-                }
-            }
-
-            // Paragens
-            stopsOverlay.items = data.stops.values.mapNotNull { s ->
+            // paragens
+            stopsOverlay.items = data.stops.values.map { s ->
                 val lines = stopLines[s.id].orEmpty()
-                if (lineFilter != null && lines.none { it.id == lineFilter }) return@mapNotNull null
                 StopDraw(
                     stop = s,
                     colors = lines.map { parseColor(it.color).toArgbInt() }.ifEmpty { listOf(0xFF888888.toInt()) },
                     emphasis = when {
-                        s.id == selected || s.id == walkPlan?.stopId -> 3
-                        j != null && (s.id == j.boardingStopId || s.id == j.alightingStopId) -> 3
+                        s.id == t?.stopId -> 3
+                        drawJourney != null && (s.id == drawJourney.boardingStopId || s.id == drawJourney.alightingStopId) -> 3
                         s.id in onRoute -> 2
                         s.id in user.favoriteStopIds -> 1
                         else -> 0
@@ -186,177 +236,244 @@ fun StopsMap(vm: TutViewModel, data: TransitData, modifier: Modifier = Modifier)
                     big = s.id == "TERM",
                 )
             }.sortedBy { it.emphasis }
-            stopsOverlay.dimOthers = j != null
+            stopsOverlay.dimOthers = drawJourney != null
             mv.overlays.add(stopsOverlay)
 
-            // Eu
-            loc?.let { l ->
+            // destino num ponto qualquer
+            if (t != null && t.stopId == null && tPoint != null) {
                 mv.overlays.add(Marker(mv).apply {
-                    position = GeoPoint(l.latitude, l.longitude)
+                    position = tPoint
                     setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
-                    icon = dot(0xFF00E5FF.toInt(), (20 * density).toInt(), android.graphics.Color.WHITE, (3 * density).toInt())
-                    title = "Estou aqui"
-                    snippet = "Precisão ${l.accuracy.toInt()} m"
+                    icon = dot(0xFFFF3D7F.toInt(), (22 * density).toInt(), android.graphics.Color.WHITE, (3 * density).toInt())
+                    setOnMarkerClickListener { _, _ -> true }
                 })
             }
 
-            // Enquadramento
-            if (j != null && j != lastJourney) {
-                lastJourney = j
-                val pts = j.legs.flatMap { data.legPath(it) }.map { GeoPoint(it.first, it.second) } +
-                    listOfNotNull(loc?.let { GeoPoint(it.latitude, it.longitude) })
-                if (pts.size >= 2) mv.post { mv.zoomToBoundingBox(BoundingBox.fromGeoPoints(pts).increaseByScale(1.3f), true) }
-            } else if (j == null && walkPlan != null && walkPlan != lastWalk) {
-                lastWalk = walkPlan
-                val s = data.stops[walkPlan!!.stopId]
-                val pts = listOfNotNull(s?.let(::gp), loc?.let { GeoPoint(it.latitude, it.longitude) })
-                if (pts.size >= 2) mv.post { mv.zoomToBoundingBox(BoundingBox.fromGeoPoints(pts).increaseByScale(1.5f), true) }
-            } else if (j == null && !centeredOnUser && loc != null) {
-                centeredOnUser = true
-                val here = GeoPoint(loc!!.latitude, loc!!.longitude)
-                if (AREA.contains(here)) mv.controller.animateTo(here)
+            // autocarros (previstos)
+            busOverlay.items = if (showBuses) buses.map { b ->
+                BusDraw(b, data.lines[b.trip.lineId]?.shortName ?: "?", parseColor(data.lines[b.trip.lineId]?.color ?: "#888").toArgbInt())
+            } else emptyList()
+            mv.overlays.add(busOverlay)
+
+            // eu
+            me?.let { p ->
+                mv.overlays.add(Marker(mv).apply {
+                    position = p
+                    setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+                    icon = dot(0xFF00E5FF.toInt(), (20 * density).toInt(), android.graphics.Color.WHITE, (3 * density).toInt())
+                    setOnMarkerClickListener { _, _ -> true }
+                })
             }
+
+            // enquadrar a opção escolhida
+            val frameKey: Any? = opt ?: j
+            if (frameKey != null && frameKey != lastFramed) {
+                lastFramed = frameKey
+                val pts = buildList {
+                    drawJourney?.legs?.forEach { leg -> data.legPath(leg).forEach { add(GeoPoint(it.first, it.second)) } }
+                    me?.let(::add); tPoint?.let(::add)
+                }
+                if (pts.size >= 2) mv.post { mv.zoomToBoundingBox(BoundingBox.fromGeoPoints(pts).increaseByScale(1.5f), true) }
+            } else if (frameKey == null) lastFramed = null
             mv.invalidate()
         })
 
-        Column(Modifier.align(Alignment.TopCenter).fillMaxWidth()) {
-            journey?.let { j ->
-                Card(Modifier.padding(start = 10.dp, end = 10.dp, top = 10.dp).fillMaxWidth()) {
+        // ---- topo: nível + camadas ----
+        Row(Modifier.align(Alignment.TopCenter).fillMaxWidth().statusBarsPadding().padding(10.dp),
+            verticalAlignment = Alignment.Top) {
+            LevelPill(vm, onOpenMissions)
+            Spacer(Modifier.weight(1f))
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                MapToggle(if (satellite) "🗺 Mapa" else "🛰 Satélite") { satellite = !satellite }
+                MapToggle(if (showBuses) "🚌 Autocarros ✓" else "🚌 Autocarros") { showBuses = !showBuses; busInfo = null }
+            }
+        }
+
+        // ---- baixo: centrar + painel ----
+        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.Bottom) {
+                Text("Imagens © Esri · Mapa © OpenStreetMap" + if (showBuses) " · 🚌 posição prevista pelo horário" else "",
+                    Modifier.weight(1f).background(Color.Black.copy(alpha = 0.45f), RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 2.dp),
+                    style = MaterialTheme.typography.labelSmall, color = Color.White)
+                FloatingActionButton(
+                    onClick = {
+                        follow = true
+                        loc?.let { map.controller.animateTo(GeoPoint(it.latitude, it.longitude), 16.5, 600L) } ?: vm.refreshLocation()
+                    },
+                    containerColor = if (follow) Neon.Cyan else MaterialTheme.colorScheme.surface,
+                    modifier = Modifier.padding(start = 8.dp),
+                ) { Text("◎", fontSize = 26.sp, color = if (follow) Neon.Night else Neon.Cyan) }
+            }
+            when {
+                busInfo != null -> BusCard(data, busInfo!!, nowMin) { busInfo = null }
+                target != null -> TripPanel(
+                    vm, data, target!!, result, selectedIdx, { selectedIdx = it },
+                    arriveBy, { arriveBy = it }, dayOffset, { dayOffset = it },
+                    favorite = target!!.stopId in user.favoriteStopIds, hasLocation = hasLoc,
+                    requestLocation = requestLocation, nowMin = nowMin,
+                    onClose = { target = null; arriveBy = null; dayOffset = 0; follow = true },
+                )
+                journey != null -> Card(Modifier.padding(10.dp).fillMaxWidth()) {
+                    val jj = journey!!
                     Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        j.legs.forEach { LineBadge(data.lines[it.trip.lineId], Modifier.padding(end = 6.dp)) }
-                        Text("${formatTime(j.departure)} ${data.stops[j.boardingStopId]?.name} → ${formatTime(j.arrival)}",
+                        jj.legs.forEach { LineBadge(data.lines[it.trip.lineId], Modifier.padding(end = 6.dp)) }
+                        Text("${formatTime(jj.departure)} ${data.stops[jj.boardingStopId]?.name} → ${formatTime(jj.arrival)}",
                             Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, maxLines = 2)
                         TextButton(onClick = { vm.showOnMap(null) }) { Text("Limpar") }
                     }
                 }
-            }
-            walkPlan?.let { w ->
-                Card(Modifier.padding(start = 10.dp, end = 10.dp, top = 10.dp).fillMaxWidth()) {
-                    Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("🚶 ${w.walkMin} min até ${data.stops[w.stopId]?.name} · autocarro às ${formatTime(w.busTime)}" +
-                            (w.leaveBy?.let { "\nSair até às ${formatTime(it)}" } ?: ""),
-                            Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                        TextButton(onClick = { vm.showWalkOnMap(null) }) { Text("Limpar") }
+                !LocationHelper.hasPermission(ctx) || loc == null -> Card(Modifier.padding(10.dp).fillMaxWidth()) {
+                    Column(Modifier.padding(14.dp)) {
+                        Text(if (!LocationHelper.hasPermission(ctx)) "Para mostrar onde está e como chegar aos sítios, a app precisa da localização."
+                            else "A procurar a sua localização…", style = MaterialTheme.typography.bodyMedium)
+                        if (!LocationHelper.hasPermission(ctx)) Button(onClick = requestLocation, Modifier.padding(top = 8.dp)) { Text("Permitir localização") }
                     }
                 }
-            }
-            // Filtro por linha
-            Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                FilterChip(selected = lineFilter == null, onClick = { lineFilter = null }, label = { Text("Todas") },
-                    colors = FilterChipDefaults.filterChipColors(containerColor = MaterialTheme.colorScheme.surface))
-                data.lines.values.sortedBy { it.shortName }.forEach { line ->
-                    FilterChip(
-                        selected = lineFilter == line.id,
-                        onClick = { lineFilter = if (lineFilter == line.id) null else line.id },
-                        label = { Text(line.shortName, fontWeight = FontWeight.Bold) },
-                        leadingIcon = { Box(Modifier.size(12.dp).padding(0.dp)) { LineDot(line) } },
-                        colors = FilterChipDefaults.filterChipColors(containerColor = MaterialTheme.colorScheme.surface),
-                    )
+                else -> Card(Modifier.padding(10.dp).fillMaxWidth()) {
+                    Text("👆 Toque numa paragem ou em qualquer sítio do mapa para ver como lá chegar.",
+                        Modifier.padding(14.dp), style = MaterialTheme.typography.bodyMedium)
                 }
             }
         }
-
-        // Centrar em mim
-        if (loc != null) {
-            SmallFloatingActionButton(
-                onClick = { loc?.let { map.controller.animateTo(GeoPoint(it.latitude, it.longitude), 16.5, 600L) } },
-                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = if (selected != null) 210.dp else 40.dp),
-            ) { Text("◎", style = MaterialTheme.typography.titleLarge) }
-        }
-
-        selected?.let { sid -> data.stops[sid]?.let { s ->
-            StopSheet(vm, data, s, stopLines[sid].orEmpty(), sid in user.favoriteStopIds,
-                onClose = { selected = null }, modifier = Modifier.align(Alignment.BottomCenter))
-        } }
-
-        Text("Mapa e paragens © contribuidores OpenStreetMap",
-            Modifier.align(Alignment.BottomStart).padding(6.dp), style = MaterialTheme.typography.labelSmall)
     }
 }
 
 @Composable
-private fun LineDot(line: Line) {
-    val c = parseColor(line.color)
-    Surface(shape = androidx.compose.foundation.shape.CircleShape, color = c, modifier = Modifier.fillMaxSize()) {}
+private fun LevelPill(vm: TutViewModel, onClick: () -> Unit) {
+    val game by vm.game.collectAsStateWithLifecycle()
+    val lvl = Game.level(game.xp)
+    Row(Modifier.clip(RoundedCornerShape(20.dp)).background(Neon.Sunset).clickable(onClick = onClick)
+        .padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text("NÍVEL ${lvl.level}", style = GameTitle.copy(fontSize = 14.sp), color = Color.White)
+        Spacer(Modifier.width(8.dp))
+        Box(Modifier.width(54.dp).height(5.dp).clip(RoundedCornerShape(3.dp)).background(Color.White.copy(alpha = 0.3f))) {
+            Box(Modifier.fillMaxHeight().fillMaxWidth(lvl.progress).background(Color.White))
+        }
+    }
 }
 
-/** Cartão da paragem tocada no mapa: distância, próximas partidas e "Ir" para apanhar uma delas. */
 @Composable
-private fun StopSheet(
-    vm: TutViewModel, data: TransitData, s: Stop, lines: List<Line>, favorite: Boolean,
-    onClose: () -> Unit, modifier: Modifier,
+private fun MapToggle(label: String, onClick: () -> Unit) {
+    Text(label, Modifier.clip(RoundedCornerShape(18.dp)).background(Color.Black.copy(alpha = 0.65f))
+        .border(1.dp, Color.White.copy(alpha = 0.5f), RoundedCornerShape(18.dp)).clickable(onClick = onClick)
+        .padding(horizontal = 12.dp, vertical = 7.dp), color = Color.White, style = MaterialTheme.typography.labelLarge)
+}
+
+@Composable
+private fun BusCard(data: TransitData, b: BusPosition, nowMin: Int, onClose: () -> Unit) {
+    Card(Modifier.padding(10.dp).fillMaxWidth()) {
+        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            LineBadge(data.lines[b.trip.lineId], Modifier.padding(end = 8.dp))
+            Column(Modifier.weight(1f)) {
+                Text("Próxima paragem: ${data.stops[b.nextStopId]?.name} às ${formatTime(b.nextTime)}" +
+                    " (daqui a ${(b.nextTime - nowMin).coerceAtLeast(0)} min)", style = MaterialTheme.typography.bodyMedium)
+                Text("Posição prevista pelo horário, não é GPS: o autocarro pode vir atrasado.",
+                    style = MaterialTheme.typography.labelSmall)
+            }
+            TextButton(onClick = onClose) { Text("✕") }
+        }
+    }
+}
+
+/** Painel do destino: as 3 opções, "Sair agora" / "Chegar às…", hoje ou amanhã. */
+@Composable
+private fun TripPanel(
+    vm: TutViewModel, data: TransitData, target: MapTarget, result: TripResult?,
+    selectedIdx: Int, onSelect: (Int) -> Unit,
+    arriveBy: Int?, setArriveBy: (Int?) -> Unit, dayOffset: Int, setDayOffset: (Int) -> Unit,
+    favorite: Boolean, hasLocation: Boolean, requestLocation: () -> Unit, nowMin: Int, onClose: () -> Unit,
 ) {
-    val nowMin = vm.minutesNow()
-    val loc by vm.location.collectAsStateWithLifecycle()
+    var pickTime by remember { mutableStateOf(false) }
+    var showDeps by remember(target) { mutableStateOf(false) }
     val start = LocalStartMission.current
-    var plan by remember(s.id) { mutableStateOf<CatchPlan?>(null) }
-    var noLocation by remember(s.id) { mutableStateOf(false) }
-    Card(modifier.padding(10.dp).fillMaxWidth()) {
-        Column(Modifier.padding(14.dp).heightIn(max = 460.dp).verticalScroll(rememberScrollState())) {
+    val stop = target.stopId?.let { data.stops[it] }
+    val near = result?.destStopId?.let { data.stops[it] }
+    val title = stop?.name ?: near?.let { "Perto de ${it.name}" } ?: "Ponto no mapa"
+    val destName = stop?.name ?: near?.name ?: "destino"
+
+    Card(Modifier.padding(start = 8.dp, end = 8.dp, bottom = 8.dp).fillMaxWidth()) {
+        Column(Modifier.padding(12.dp).heightIn(max = 430.dp).verticalScroll(rememberScrollState())) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(s.name, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                TextButton(onClick = { vm.toggleFavorite(s.id) }) { Text(if (favorite) "★" else "☆", style = MaterialTheme.typography.titleLarge) }
+                Text("📍 $title", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 2)
+                if (stop != null) TextButton(onClick = { vm.toggleFavorite(stop.id) }) {
+                    Text(if (favorite) "★" else "☆", style = MaterialTheme.typography.titleLarge)
+                }
                 TextButton(onClick = onClose) { Text("✕") }
             }
-            Row(Modifier.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                lines.forEach { LineBadge(it, Modifier.padding(end = 6.dp)) }
-                loc?.let { l ->
-                    val m = Geo.distanceMeters(l.latitude, l.longitude, s.lat, s.lon)
-                    Text(
-                        if (m < CatchPlanner.AT_STOP_M) "Está aqui" else "${distText(m)} · ${Geo.walkMinutes(m)} min a pé",
-                        style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(start = 4.dp),
-                    )
-                }
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                FilterChip(selected = arriveBy == null, onClick = { setArriveBy(null); setDayOffset(0) }, label = { Text("Sair agora") })
+                FilterChip(selected = arriveBy != null, onClick = { pickTime = true },
+                    label = { Text(arriveBy?.let { "Chegar às ${formatTime(it)}" } ?: "⏰ Chegar às…") })
             }
-            Text("Próximos autocarros", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp, bottom = 2.dp))
-            val deps = vm.nextDepartures(s.id, 4)
-            if (deps.isEmpty()) Text("Sem mais partidas hoje.", style = MaterialTheme.typography.bodyMedium)
-            deps.forEach { d ->
-                val selected = plan?.busTime == d.time
-                Row(Modifier.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.width(62.dp)) {
-                        Text(formatTime(d.time), fontWeight = FontWeight.Bold)
-                        Text("${d.time - nowMin} min", style = MaterialTheme.typography.labelSmall)
-                    }
-                    LineBadge(data.lines[d.trip.lineId], Modifier.padding(end = 6.dp))
-                    Text("→ ${direction(data, d)}", Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, maxLines = 2)
-                    if (selected) OutlinedButton(onClick = { plan = null }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text("Ir") }
-                    else Button(onClick = {
-                        val p = vm.catchPlan(s.id, d.time)
-                        noLocation = p == null
-                        plan = p
-                    }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text("Ir") }
-                }
+            if (arriveBy != null) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FilterChip(selected = dayOffset == 0, onClick = { setDayOffset(0) }, label = { Text("Hoje") })
+                FilterChip(selected = dayOffset == 1, onClick = { setDayOffset(1) }, label = { Text("Amanhã") })
             }
-            if (noLocation) Text("Ative a localização para saber como chegar a esta paragem.",
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 6.dp))
-            plan?.let { p ->
-                Card(Modifier.padding(top = 8.dp).fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
-                    Column(Modifier.padding(10.dp)) {
-                        Text(when (p.kind) {
-                            CatchPlan.Kind.AT_STOP -> "✅ Já está na paragem"
-                            CatchPlan.Kind.WALK -> "🚶 Ir a pé"
-                            CatchPlan.Kind.BUS -> "🚌 Ir de autocarro"
-                            CatchPlan.Kind.TOO_LATE -> "⏱ Já não dá"
-                        }, fontWeight = FontWeight.Bold)
-                        Text(p.summary, style = MaterialTheme.typography.bodyMedium)
-                        Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            when (p.kind) {
-                                CatchPlan.Kind.WALK -> TextButton(onClick = { vm.showWalkOnMap(p) }) { Text("Ver no mapa") }
-                                CatchPlan.Kind.BUS -> p.journey?.let { j ->
-                                    TextButton(onClick = { vm.showOnMap(j) }) { Text("Ver no mapa") }
-                                    if (start != null) TextButton(onClick = { start(j, s.name, p.busTime) }) { Text("▶ Missão") }
-                                }
-                                else -> {}
-                            }
-                            val leave = p.leaveBy
-                            if (leave != null && leave - 2 > nowMin) TextButton(onClick = { vm.remindToLeave(p) }) { Text("🔔 Avisar") }
+            if (!hasLocation) {
+                Text("Preciso da sua localização para calcular o caminho.", style = MaterialTheme.typography.bodyMedium)
+                Button(onClick = requestLocation) { Text("Permitir localização") }
+            }
+            result?.message?.let { Text(it, Modifier.padding(vertical = 6.dp), style = MaterialTheme.typography.bodyMedium) }
+            result?.options?.forEachIndexed { i, o ->
+                OptionRow(data, o, i == selectedIdx, nowMin.takeIf { dayOffset == 0 }) { onSelect(i) }
+            }
+            val sel = result?.options?.getOrNull(selectedIdx)
+            if (sel != null) Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                val j = sel.journey
+                if (j != null && start != null && dayOffset == 0) Button(onClick = { start(j, destName, arriveBy) }) { Text("▶ Missão") }
+                if (dayOffset == 1 || sel.leaveAt - 2 > nowMin) OutlinedButton(onClick = { vm.remindTrip(sel, destName, dayOffset) }) { Text("🔔 Avisar para sair") }
+            }
+            if (stop != null) {
+                TextButton(onClick = { showDeps = !showDeps }) { Text(if (showDeps) "Esconder horários ▴" else "Próximos autocarros nesta paragem ▾") }
+                if (showDeps) {
+                    val deps = vm.nextDepartures(stop.id, 4)
+                    if (deps.isEmpty()) Text("Sem mais partidas hoje.", style = MaterialTheme.typography.bodySmall)
+                    deps.forEach { d ->
+                        Row(Modifier.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(formatTime(d.time), fontWeight = FontWeight.Bold, modifier = Modifier.width(52.dp))
+                            LineBadge(data.lines[d.trip.lineId], Modifier.padding(end = 6.dp))
+                            Text("→ ${direction(data, d)} · ${d.time - nowMin} min", style = MaterialTheme.typography.bodySmall, maxLines = 1)
                         }
                     }
                 }
             }
+        }
+    }
+    if (pickTime) TimePickerDialog(arriveBy ?: ((nowMin + 60) / 15 * 15).coerceAtMost(23 * 60 + 45),
+        onPick = { setArriveBy(it); if (dayOffset == 0 && it <= nowMin) setDayOffset(1); pickTime = false },
+        onDismiss = { pickTime = false })
+}
+
+@Composable
+private fun OptionRow(data: TransitData, o: TripOption, selected: Boolean, nowMin: Int?, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(12.dp)
+    Column(Modifier.padding(vertical = 3.dp).fillMaxWidth().clip(shape)
+        .background(if (selected) Neon.Cyan.copy(alpha = 0.16f) else Color.Transparent)
+        .border(if (selected) 2.dp else 1.dp, if (selected) Neon.Cyan else Color.White.copy(alpha = 0.15f), shape)
+        .clickable(onClick = onClick).padding(10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            val j = o.journey
+            if (j == null) Text("🚶 A pé", fontWeight = FontWeight.Bold, modifier = Modifier.padding(end = 8.dp))
+            else j.legs.forEachIndexed { i, leg ->
+                if (i > 0) Text(" › ", fontWeight = FontWeight.Bold)
+                LineBadge(data.lines[leg.trip.lineId])
+            }
+            Spacer(Modifier.width(10.dp))
+            Text("${formatTime(o.leaveAt)} → ${formatTime(o.arriveAt)}", fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Text("${o.durationMin} min", style = MaterialTheme.typography.titleSmall, color = Neon.Cyan)
+        }
+        val j = o.journey
+        val sub = if (j == null) "${o.walkOnlyMin} min a pé"
+        else buildString {
+            append("Apanhar em ").append(data.stops[j.boardingStopId]?.name).append(" às ").append(formatTime(j.departure))
+            if (j.transfers > 0) append(" · mudar em ").append(data.stops[j.legs[1].fromStopId]?.name)
+            append(" · 🚶 ").append(j.totalWalkMin).append(" min")
+        }
+        Text(sub, style = MaterialTheme.typography.bodySmall, maxLines = 2)
+        if (nowMin != null) {
+            val wait = o.leaveAt - nowMin
+            Text(if (wait <= 0) "Sair já!" else "Sair daqui a $wait min", style = MaterialTheme.typography.labelSmall,
+                color = if (wait <= 3) Neon.Pink else Color.White.copy(alpha = 0.7f))
         }
     }
 }
@@ -367,24 +484,41 @@ private fun direction(data: TransitData, d: Departure): String {
     val first = data.stops[sts.first().stopId] ?: return shortHeadsign(d.trip.headsign)
     val far = sts.indices.maxByOrNull { i -> data.stops[sts[i].stopId]?.let { Geo.distanceMeters(first.lat, first.lon, it.lat, it.lon) } ?: 0.0 } ?: 0
     val loop = sts.first().stopId == sts.last().stopId
-    return if (loop && d.index >= far) "${data.stops[sts.last().stopId]?.name ?: "Terminal"}"
-    else shortHeadsign(d.trip.headsign)
+    return if (loop && d.index >= far) data.stops[sts.last().stopId]?.name ?: "Terminal" else shortHeadsign(d.trip.headsign)
 }
 
 private fun shortHeadsign(h: String) = h.replace(Regex("\\s*\\(circular, volta ao Terminal\\)"), "").ifBlank { h }
 
-private fun distText(m: Double) = if (m < 1000) "${(m / 10).toInt() * 10} m" else String.format(java.util.Locale("pt", "PT"), "%.1f km", m / 1000)
+private fun polyline(mv: MapView, pts: List<GeoPoint>, color: Int, width: Float) = Polyline(mv).apply {
+    setPoints(pts)
+    infoWindow = null
+    outlinePaint.color = color; outlinePaint.strokeWidth = width
+    outlinePaint.strokeCap = Paint.Cap.ROUND; outlinePaint.strokeJoin = Paint.Join.ROUND
+    setOnClickListener { _, _, _ -> false }
+}
+
+private fun walkLine(mv: MapView, pts: List<GeoPoint>, density: Float) = Polyline(mv).apply {
+    setPoints(pts)
+    infoWindow = null
+    outlinePaint.apply {
+        color = android.graphics.Color.WHITE; strokeWidth = 5f * density
+        pathEffect = DashPathEffect(floatArrayOf(7f * density, 6f * density), 0f)
+        strokeCap = Paint.Cap.ROUND
+        setShadowLayer(3f * density, 0f, 0f, android.graphics.Color.BLACK)
+    }
+    setOnClickListener { _, _, _ -> false }
+}
 
 private data class StopDraw(val stop: Stop, val colors: List<Int>, val emphasis: Int, val favorite: Boolean, val big: Boolean)
 
 /**
  * Desenha as paragens diretamente no mapa: círculo dividido pelas cores das linhas,
- * contorno branco e nome com contorno escuro (legível sobre qualquer fundo).
+ * contorno branco e nome com contorno escuro (legível sobre satélite ou ruas).
  */
 private class StopsOverlay(private val density: Float) : Overlay() {
     var items: List<StopDraw> = emptyList()
     var dimOthers = false
-    var onTap: (String?) -> Unit = {}
+    var onTap: (String) -> Unit = {}
 
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
@@ -413,11 +547,10 @@ private class StopsOverlay(private val density: Float) : Overlay() {
         val proj = mv.projection
         val zoom = mv.zoomLevelDouble
         val labels = mutableListOf<RectF>()
-        // círculos
         for (d in items) {
             proj.toPixels(GeoPoint(d.stop.lat, d.stop.lon), pt)
             val r = radius(zoom, d)
-            val alpha = if (dimOthers && d.emphasis < 2) 120 else 255
+            val alpha = if (dimOthers && d.emphasis < 2) 130 else 255
             ring.color = when {
                 d.emphasis == 3 -> 0xFFFFEB3B.toInt()
                 d.favorite -> 0xFFFFC107.toInt()
@@ -431,13 +564,11 @@ private class StopsOverlay(private val density: Float) : Overlay() {
                 fill.color = col; fill.alpha = alpha
                 c.drawArc(oval, -90f + i * sweep, sweep, true, fill)
             }
-            // centro escuro: lê-se como "paragem" e não como semáforo
             fill.color = 0xFF101018.toInt(); fill.alpha = alpha
             c.drawCircle(pt.x.toFloat(), pt.y.toFloat(), r * 0.38f, fill)
         }
-        // nomes (os mais importantes primeiro, sem sobreposição)
         for (d in items.sortedByDescending { it.emphasis + if (it.big) 2 else 0 }) {
-            val show = d.emphasis >= 2 || d.big || zoom >= 16 || (zoom >= 15 && d.emphasis >= 1)
+            val show = d.emphasis >= 2 || d.big || zoom >= 16.5 || (zoom >= 15 && d.emphasis >= 1)
             if (!show) continue
             proj.toPixels(GeoPoint(d.stop.lat, d.stop.lon), pt)
             val r = radius(zoom, d)
@@ -462,9 +593,57 @@ private class StopsOverlay(private val density: Float) : Overlay() {
             val dist = hypot(pt.x - e.x, pt.y - e.y)
             if (dist < bestD) { bestD = dist; best = d }
         }
-        onTap(best?.stop?.id)
-        mv.invalidate()
+        best?.let { onTap(it.stop.id); mv.invalidate() }
         return best != null
+    }
+}
+
+private data class BusDraw(val bus: BusPosition, val label: String, val color: Int)
+
+/** Autocarros na posição prevista: etiqueta com o número da linha e a cor da linha. */
+private class BusOverlay(private val density: Float) : Overlay() {
+    var items: List<BusDraw> = emptyList()
+    var onTap: (BusPosition) -> Unit = {}
+    private val pt = Point()
+    private val box = RectF()
+    private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val border = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 2f * density; color = android.graphics.Color.WHITE }
+    private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = android.graphics.Color.WHITE; typeface = Typeface.DEFAULT_BOLD; textSize = 12f * density; textAlign = Paint.Align.CENTER
+    }
+
+    override fun draw(c: Canvas, mv: MapView, shadow: Boolean) {
+        if (shadow) return
+        for (d in items) {
+            mv.projection.toPixels(GeoPoint(d.bus.lat, d.bus.lon), pt)
+            val label = "🚌${d.label}"
+            val w = text.measureText(label) + 12f * density
+            val h = 22f * density
+            box.set(pt.x - w / 2, pt.y - h / 2, pt.x + w / 2, pt.y + h / 2)
+            fill.color = d.color
+            fill.setShadowLayer(4f * density, 0f, 1f * density, 0x99000000.toInt())
+            c.drawRoundRect(box, h / 2, h / 2, fill)
+            c.drawRoundRect(box, h / 2, h / 2, border)
+            text.color = if (luminance(d.color) > 0.6) android.graphics.Color.BLACK else android.graphics.Color.WHITE
+            c.drawText(label, pt.x.toFloat(), pt.y + text.textSize * 0.36f, text)
+        }
+    }
+
+    override fun onSingleTapConfirmed(e: MotionEvent, mv: MapView): Boolean {
+        var best: BusDraw? = null
+        var bestD = 28f * density
+        for (d in items) {
+            mv.projection.toPixels(GeoPoint(d.bus.lat, d.bus.lon), pt)
+            val dist = hypot(pt.x - e.x, pt.y - e.y)
+            if (dist < bestD) { bestD = dist; best = d }
+        }
+        best?.let { onTap(it.bus) }
+        return best != null
+    }
+
+    private fun luminance(c: Int): Double {
+        val r = (c shr 16 and 0xFF) / 255.0; val g = (c shr 8 and 0xFF) / 255.0; val b = (c and 0xFF) / 255.0
+        return 0.299 * r + 0.587 * g + 0.114 * b
     }
 }
 
@@ -472,7 +651,7 @@ private fun gp(s: Stop) = GeoPoint(s.lat, s.lon)
 
 private fun withAlpha(color: Int, a: Int) = (color and 0x00FFFFFF) or (a shl 24)
 
-private fun androidx.compose.ui.graphics.Color.toArgbInt(): Int =
+private fun Color.toArgbInt(): Int =
     android.graphics.Color.argb((alpha * 255).toInt(), (red * 255).toInt(), (green * 255).toInt(), (blue * 255).toInt())
 
 private fun dot(fill: Int, sizePx: Int, stroke: Int, strokePx: Int) = GradientDrawable().apply {

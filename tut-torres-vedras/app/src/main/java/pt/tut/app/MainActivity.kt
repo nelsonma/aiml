@@ -9,7 +9,10 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -42,16 +45,23 @@ class MainActivity : ComponentActivity() {
 }
 
 private enum class Tab(val label: String, val icon: ImageVector) {
-    NEARBY("Perto", Icons.Filled.NearMe),
-    ASK("Perguntar", Icons.Filled.QuestionAnswer),
+    MAP("Mapa", Icons.Filled.Map),
     MISSIONS("Missões", Icons.Filled.EmojiEvents),
-    FAVORITES("Favoritos", Icons.Filled.Star),
-    LINES("Linhas", Icons.Filled.DirectionsBus),
+    MORE("Mais", Icons.Filled.Menu),
+}
+
+/** Ecrãs secundários dentro de "Mais". */
+private enum class More(val label: String, val icon: ImageVector) {
+    NEARBY("Paragens perto (lista)", Icons.Filled.NearMe),
+    ASK("Perguntar", Icons.Filled.QuestionAnswer),
+    FAVORITES("Favoritos e habituais", Icons.Filled.Star),
+    LINES("Linhas e definições", Icons.Filled.DirectionsBus),
 }
 
 @Composable
 fun TutApp(vm: TutViewModel) {
-    var tab by rememberSaveable { mutableStateOf(Tab.NEARBY) }
+    var tab by rememberSaveable { mutableStateOf(Tab.MAP) }
+    var more by rememberSaveable { mutableStateOf<More?>(null) }
     val permLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         vm.refreshLocation()
     }
@@ -79,16 +89,16 @@ fun TutApp(vm: TutViewModel) {
 
     CompositionLocalProvider(
         LocalStartMission provides { j, dest, deadline -> vm.startMission(j, dest, deadline); tab = Tab.MISSIONS },
-        LocalShowOnMap provides { j -> vm.showOnMap(j); tab = Tab.NEARBY },
+        LocalShowOnMap provides { j -> vm.showOnMap(j); tab = Tab.MAP },
     ) {
         Scaffold(
-            topBar = { GameHeader(vm) },
+            topBar = { if (tab != Tab.MAP) GameHeader(vm) },
             snackbarHost = { SnackbarHost(snackbar) },
             bottomBar = {
                 NavigationBar(containerColor = Neon.Surface) {
                     Tab.entries.forEach { t ->
                         NavigationBarItem(
-                            selected = tab == t, onClick = { tab = t },
+                            selected = tab == t, onClick = { if (t == Tab.MORE && tab == Tab.MORE) more = null; tab = t },
                             icon = { Icon(t.icon, contentDescription = t.label) },
                             label = { Text(t.label, maxLines = 1) },
                             colors = NavigationBarItemDefaults.colors(
@@ -101,12 +111,26 @@ fun TutApp(vm: TutViewModel) {
             },
         ) { padding ->
             val mod = Modifier.padding(padding)
+            val data by vm.transit.collectAsState()
             when (tab) {
-                Tab.NEARBY -> NearbyScreen(vm, requestLocation, mod)
-                Tab.ASK -> AskScreen(vm, pendingQuestion, { pendingQuestion = null }, mod)
+                Tab.MAP -> data?.let { d ->
+                    MapHome(vm, d, requestLocation, onOpenMissions = { tab = Tab.MISSIONS },
+                        modifier = Modifier.padding(bottom = padding.calculateBottomPadding()))
+                } ?: Box(mod.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                 Tab.MISSIONS -> MissionsScreen(vm, mod)
-                Tab.FAVORITES -> FavoritesScreen(vm, requestLocation, onAsk = { pendingQuestion = it; tab = Tab.ASK }, modifier = mod)
-                Tab.LINES -> LinesScreen(vm, mod)
+                Tab.MORE -> when (more) {
+                    null -> MoreMenu(mod) { more = it }
+                    else -> Column(mod) {
+                        TextButton(onClick = { more = null }, modifier = Modifier.padding(start = 4.dp)) { Text("‹ ${more!!.label}") }
+                        val m = Modifier.weight(1f)
+                        when (more!!) {
+                            More.NEARBY -> NearbyScreen(vm, requestLocation, m)
+                            More.ASK -> AskScreen(vm, pendingQuestion, { pendingQuestion = null }, m)
+                            More.FAVORITES -> FavoritesScreen(vm, requestLocation, onAsk = { pendingQuestion = it; more = More.ASK }, modifier = m)
+                            More.LINES -> LinesScreen(vm, m)
+                        }
+                    }
+                }
             }
         }
     }
@@ -131,4 +155,19 @@ fun TutApp(vm: TutViewModel) {
     if (!profile.onboarded) ProfileDialog(profile, onSave = { vm.saveProfile(it) }, onDismiss = null)
     outcome?.let { MissionCompleteDialog(it, vm::dismissOutcome) }
     if (showBirthday) BirthdayDialog(profile, now.toLocalDate()) { showBirthday = false; vm.birthdayShown() }
+}
+
+@Composable
+private fun MoreMenu(modifier: Modifier, onOpen: (More) -> Unit) {
+    Column(modifier.fillMaxSize().padding(12.dp)) {
+        More.entries.forEach { m ->
+            Card(Modifier.fillMaxWidth().padding(vertical = 5.dp).clickable { onOpen(m) }) {
+                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(m.icon, contentDescription = null, tint = Neon.Cyan)
+                    Spacer(Modifier.width(14.dp))
+                    Text(m.label, style = MaterialTheme.typography.titleMedium)
+                }
+            }
+        }
+    }
 }

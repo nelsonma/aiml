@@ -39,16 +39,25 @@ seguidos, 15 **conquistas** e 3 **desafios semanais** que mudam todas as semanas
 Na primeira utilização a app pergunta o nome e (opcionalmente) a data de nascimento, guardados só no
 telemóvel: no dia de anos aparece uma surpresa e as missões valem XP a dobrar.
 
-## Mapa, percursos a pé e seguimento GPS
+## Mapa (ecrã principal)
 
-* **Mapa** (em Perto › Mapa, OpenStreetMap): os percursos das linhas pelas ruas e todas as paragens em
-  círculos grandes, com as cores das linhas que lá passam (contorno dourado = favorita) e o nome a partir
-  de zoom 15–16. Filtro por linha no topo; ◎ centra na sua posição.
-* **Tocar numa paragem:** distância e minutos a pé, ☆ favorita e os próximos autocarros (hora, linha,
-  para onde vão). Em cada um, **Ir** diz como chegar lá a tempo: a pé (com a hora limite para sair),
-  com outro autocarro até essa paragem, ou que já não dá. Daí pode **Ver no mapa**, começar uma
-  **▶ Missão** ou pedir **🔔 Avisar** (notificação 2 min antes da hora de sair). "Ver no mapa" numa viagem desenha os troços de autocarro com a cor de cada linha e os
-  troços a pé a tracejado, desde a sua posição.
+A app abre no **mapa**, em **satélite** com nomes de ruas e localidades (🛰/🗺 alterna com o mapa de
+ruas do OpenStreetMap). O mapa **fixa a sua posição** e segue-a; ao arrastar deixa de seguir e ◎ volta a fixar.
+
+* **Tocar numa paragem ou em qualquer sítio do mapa** mostra as **3 opções mais rápidas** desde onde está
+  (autocarro, com mudança se for preciso, ou só a pé). Num sítio sem paragem, procura as paragens até
+  ~800 m desse ponto. Tocar numa opção desenha-a no mapa: autocarro pelas ruas com a cor da linha, a pé a
+  tracejado.
+* **⏰ Chegar às…** escolhe a hora a que quer chegar, **hoje ou amanhã**, para planear mais tarde: mostra
+  as 3 opções que chegam a tempo e que deixam sair mais tarde.
+* Em cada opção: **▶ Missão** e **🔔 Avisar para sair** (notificação 2 min antes). Numa paragem: ☆ favorita
+  e os próximos autocarros.
+* **🚌 Autocarros:** os autocarros em circulação aparecem na **posição prevista pelo horário** (não é GPS;
+  se vier atrasado a app não sabe). Tocar num mostra a próxima paragem.
+* Barra de baixo: **Mapa · Missões · Mais** (lista de paragens perto, perguntar, favoritos e habituais,
+  linhas e definições).
+* Imagens de satélite: Esri World Imagery (© Esri, Maxar, Earthstar Geographics).
+
 * **Mistura de autocarro e a pé:** o planeador considera as paragens até ~800 m (caminhar até uma paragem
   mais longe pode compensar), mudanças de autocarro a pé entre paragens até ~450 m, e diz quando ir
   **todo a pé** é tão rápido como o autocarro.

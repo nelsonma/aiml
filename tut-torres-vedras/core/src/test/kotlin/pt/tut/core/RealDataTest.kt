@@ -152,3 +152,56 @@ class CatchTest {
         assertEquals(CatchPlan.Kind.TOO_LATE, late.kind)
     }
 }
+
+class MapTripTest {
+    private val data = TransitData.parse(
+        listOf("../app/src/main/assets/tut_data.json", "app/src/main/assets/tut_data.json").map(::File).first { it.exists() }.readText()
+    )
+    private val planner = Planner(data)
+    private val chagas = data.stops.getValue("CHAGAS")
+    private val esmt = data.stops.getValue("ESMT")
+
+    @Test fun leaveNowGivesThreeFastest() {
+        val r = MapTrip.plan(data, planner, chagas.lat, chagas.lon, 0.0, 0.0, "ESMT", null, DayType.WEEKDAY, 7 * 60)
+        assertEquals(3, r.options.size, r.message)
+        assertEquals(r.options.sortedBy { it.arriveAt }, r.options)
+        assertTrue(r.options.all { it.leaveAt >= 7 * 60 })
+    }
+
+    @Test fun tappedPointUsesNearestStops() {
+        // um ponto a ~100 m da Escola Madeira Torres
+        val r = MapTrip.plan(data, planner, chagas.lat, chagas.lon, esmt.lat + 0.0009, esmt.lon, null, null, DayType.WEEKDAY, 7 * 60)
+        assertTrue(r.options.isNotEmpty())
+        assertNotNull(r.destStopId)
+        assertTrue(Geo.distanceMeters(esmt.lat + 0.0009, esmt.lon, data.stops.getValue(r.destStopId!!).lat, data.stops.getValue(r.destStopId!!).lon) < 400)
+    }
+
+    @Test fun arriveByForLaterPlanning() {
+        val r = MapTrip.plan(data, planner, chagas.lat, chagas.lon, 0.0, 0.0, "ESMT", 14 * 60, DayType.WEEKDAY, 0)
+        assertTrue(r.options.isNotEmpty())
+        assertTrue(r.options.all { it.arriveAt <= 14 * 60 })
+        assertEquals(r.options.sortedByDescending { it.leaveAt }, r.options)
+        val past = MapTrip.plan(data, planner, chagas.lat, chagas.lon, 0.0, 0.0, "ESMT", 9 * 60, DayType.WEEKDAY, 10 * 60)
+        assertTrue(past.options.isEmpty()); assertNotNull(past.message)
+    }
+
+    @Test fun shortDistanceOffersWalking() {
+        val term = data.stops.getValue("TERM"); val gnr = data.stops.getValue("GNR")
+        val r = MapTrip.plan(data, planner, term.lat, term.lon, gnr.lat - 0.006, gnr.lon, null, null, DayType.WEEKDAY, 10 * 60)
+        assertTrue(r.options.any { it.isWalk }, "$r")
+    }
+
+    @Test fun busesMoveAlongTheirRoute() {
+        val buses = BusPositions.predict(data, DayType.WEEKDAY, (8 * 60 + 7) * 60 + 30)
+        assertTrue(buses.isNotEmpty())
+        for (b in buses) {
+            assertTrue(b.lat in 39.05..39.12 && b.lon in -9.30..-9.22, "$b")
+            assertTrue(b.nextTime * 60 >= (8 * 60 + 7) * 60)
+        }
+        // às 06:00:30 a primeira 799 acabou de sair do Terminal
+        val early = BusPositions.predict(data, DayType.WEEKDAY, 6 * 3600 + 30).filter { data.lines[it.trip.lineId]?.shortName == "799" }
+        assertEquals(1, early.size)
+        val term = data.stops.getValue("TERM")
+        assertTrue(Geo.distanceMeters(term.lat, term.lon, early[0].lat, early[0].lon) < 300)
+    }
+}
