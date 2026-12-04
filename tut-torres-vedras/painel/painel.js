@@ -27,7 +27,7 @@ const lerSupabase = ({answer}) => {
   // o conector devolve texto (às vezes dentro de {result} ou de blocos {text}) com as linhas em JSON entre duas etiquetas
   const todos = textos(answer);
   for (const texto of todos) {
-    const m = texto.match(/<untrusted-data-[0-9a-f-]+>\s*([\s\S]*?)\s*<\/untrusted-data-[0-9a-f-]+>/);
+    const m = texto.match(/<untrusted-data-[0-9a-f-]+>\s*(\[[\s\S]*\])\s*<\/untrusted-data-[0-9a-f-]+>/);
     if (!m) continue;
     const linhas = JSON.parse(m[1]);
     if (!Array.isArray(linhas)) throw new Error('Resposta inesperada do Supabase');
