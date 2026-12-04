@@ -7,7 +7,7 @@ App para ajudar a andar nos autocarros dos Transportes Urbanos de Torres Vedras 
 | Ecrã | Funções |
 |---|---|
 | **Perto** | Usa a localização atual para mostrar as paragens mais próximas, a distância a pé, as linhas e as próximas partidas ("daqui a X min"). A estrela guarda a paragem nos favoritos. |
-| **Perguntar** | Responde a perguntas em português, por exemplo:<br>• *"Tenho de estar na escola às 14h"*: diz a que horas tem de estar na paragem, com **duas alternativas mais cedo**<br>• *"Para casa, quando passa o próximo?"*<br>• *"Do Castelo para o Varatojo às 9:30"*<br>Também tem um formulário (de / para / próximo, chegar até, partir às). Qualquer resposta pode ser **guardada como habitual**. |
+| **Perguntar** | Responde a perguntas em português, por exemplo:<br>• *"Tenho de estar na escola às 14h"*: diz a que horas tem de estar na paragem, com **duas alternativas mais cedo**<br>• *"Para casa, quando passa o próximo?"*<br>• *"Do terminal para o Hilarião às 9h30"*<br>Também tem um formulário (de / para / próximo, chegar até, partir às). Qualquer resposta pode ser **guardada como habitual**. |
 | **Favoritos** | **Habituais** (um toque mostra os horários), **os meus sítios** (Casa, Escola, Trabalho… ligados a uma paragem e, se quiser, à localização real para contar o tempo a pé) e **paragens favoritas** com as próximas partidas. |
 | **Linhas** | Percurso de cada linha e horário por paragem (dias úteis / sábado / domingo e feriado). Importar horários novos. |
 

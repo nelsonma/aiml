@@ -19,7 +19,7 @@ data class ParsedQuestion(
  * Interpretação simples (por regras) de perguntas em português, por exemplo:
  *  - "Tenho de estar na escola às 14h, a que horas tenho de estar na estação?"
  *  - "Para casa, quando passa o próximo?"
- *  - "Do hospital para o terminal às 9:30"
+ *  - "Do terminal para o Hilarião às 9h30"
  */
 class QuestionParser(private val data: TransitData, private val places: List<SavedPlace>) {
 
@@ -162,7 +162,7 @@ class Assistant(private val data: TransitData, private val planner: Planner = Pl
                 if (js.isEmpty() && all.isNotEmpty() && deadline > now)
                     Answer("Já não dá para chegar a $destName às ${formatTime(deadline)} de autocarro. O último que servia saía às ${formatTime(all.first().leaveAt)}.", emptyList(), q)
                 else if (js.isEmpty() && deadline <= now)
-                    Answer("As ${formatTime(deadline)} já passaram. Veja o próximo autocarro ou pergunte por outra hora.", emptyList(), q)
+                    Answer("Às ${formatTime(deadline)} já passou a hora. Veja o próximo autocarro ou pergunte por outra hora.", emptyList(), q)
                 else if (js.isEmpty()) Answer("Não encontrei autocarros que cheguem a $destName até às ${formatTime(deadline)}.", js, q)
                 else {
                     val j = js.first()

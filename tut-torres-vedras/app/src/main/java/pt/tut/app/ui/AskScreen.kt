@@ -52,10 +52,10 @@ fun AskScreen(vm: TutViewModel, pendingQuestion: String?, onPendingConsumed: () 
             user.places.firstOrNull { TextNorm.normalize(it.name) == "escola" }?.let { add("Tenho de estar na ${it.name.lowercase()} às 14h") }
             user.places.firstOrNull { TextNorm.normalize(it.name) == "casa" }?.let { add("Para casa, quando passa o próximo?") }
             if (isEmpty()) {
-                add("Tenho de estar no hospital às 10h")
-                add("Quando passa o próximo para o Terminal Rodoviário?")
+                add("Tenho de estar no Arena Shopping às 10h")
+                add("Quando passa o próximo para o terminal?")
             }
-            add("Do Castelo para o Varatojo às 9:30")
+            add("Do terminal para o Hilarião às 9h30")
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             suggestions.forEach { s -> SuggestionChip(onClick = { send(s) }, label = { Text(s) }) }
