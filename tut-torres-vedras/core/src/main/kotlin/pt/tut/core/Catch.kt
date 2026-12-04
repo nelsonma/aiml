@@ -33,7 +33,7 @@ object CatchPlanner {
     ): CatchPlan {
         val stop = data.stops.getValue(stopId)
         val dist = Geo.distanceMeters(lat, lon, stop.lat, stop.lon)
-        val walk = Geo.walkMinutes(dist)
+        val walk = planner.walkMinutes(lat, lon, stop.lat, stop.lon)
         val wait = busTime - now
         val distM = dist.toInt()
         if (dist <= AT_STOP_M) {

@@ -211,6 +211,12 @@ fun MapHome(vm: TutViewModel, data: TransitData, requestLocation: () -> Unit, on
 
             // opção escolhida / viagem
             val me = loc?.let { GeoPoint(it.latitude, it.longitude) }
+            // a pé: pelas ruas (se não houver caminho conhecido, linha reta)
+            fun walkLine(mv: MapView, pts: List<GeoPoint>, density: Float): Polyline {
+                val a = pts.first(); val b = pts.last()
+                val r = vm.walkRoute(a.latitude, a.longitude, b.latitude, b.longitude)
+                return walkPolyline(mv, r?.points?.map { GeoPoint(it.first, it.second) } ?: pts, density)
+            }
             val t = target
             val tPoint = t?.let { GeoPoint(it.lat, it.lon) }
             if (opt != null && opt.isWalk && me != null && tPoint != null) {
@@ -545,13 +551,13 @@ private fun polyline(mv: MapView, pts: List<GeoPoint>, color: Int, width: Float)
     setOnClickListener { _, _, _ -> false }
 }
 
-private fun walkLine(mv: MapView, pts: List<GeoPoint>, density: Float) = Polyline(mv).apply {
+private fun walkPolyline(mv: MapView, pts: List<GeoPoint>, density: Float) = Polyline(mv).apply {
     setPoints(pts)
     infoWindow = null
     outlinePaint.apply {
         color = android.graphics.Color.WHITE; strokeWidth = 5f * density
         pathEffect = DashPathEffect(floatArrayOf(7f * density, 6f * density), 0f)
-        strokeCap = Paint.Cap.ROUND
+        strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND
         setShadowLayer(3f * density, 0f, 0f, android.graphics.Color.BLACK)
     }
     setOnClickListener { _, _, _ -> false }

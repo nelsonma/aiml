@@ -16,6 +16,10 @@ object Geo {
         return 2 * EARTH_RADIUS_M * asin(sqrt(a))
     }
 
+    /** Minutos a pé a partir da distância em linha reta (estimativa com fator de desvio). */
     fun walkMinutes(meters: Double): Int =
         ceil(meters * DETOUR_FACTOR / WALK_SPEED_M_PER_MIN).toInt()
+
+    /** Minutos a pé a partir da distância já medida pelas ruas. */
+    fun walkMinutesOnStreets(meters: Double): Int = ceil(meters / WALK_SPEED_M_PER_MIN).toInt()
 }

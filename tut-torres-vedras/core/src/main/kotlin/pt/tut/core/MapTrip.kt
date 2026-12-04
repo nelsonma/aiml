@@ -43,7 +43,7 @@ object MapTrip {
         val destStops = if (dest != null) listOf(StopAccess(dest.id, 0))
             else planner.accessFromPoint(tLat, tLon, DEST_RADIUS_M, 5)
         val destStopId = dest?.id ?: destStops.minByOrNull { it.walkMin }?.stopId
-        val directWalk = Geo.walkMinutes(Geo.distanceMeters(fromLat, fromLon, tLat, tLon))
+        val directWalk = planner.walkMinutes(fromLat, fromLon, tLat, tLon)
         if (directWalk <= 3) return TripResult(emptyList(), "Já está aí: fica a $directWalk min a pé.", destStopId)
 
         val origins = planner.accessFromPoint(fromLat, fromLon)

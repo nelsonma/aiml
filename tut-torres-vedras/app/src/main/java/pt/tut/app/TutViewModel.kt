@@ -70,6 +70,12 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
 
     private var baseData: TransitData? = null
     private var planner: Planner? = null
+    /** Rede pedonal (ruas do OpenStreetMap) para medir e desenhar os percursos a pé. */
+    private var walkGraph: WalkGraph? = null
+
+    /** Percurso a pé pelas ruas entre dois pontos (nulo = fora da rede; desenha-se em linha reta). */
+    fun walkRoute(fromLat: Double, fromLon: Double, toLat: Double, toLon: Double): WalkRoute? =
+        walkGraph?.route(fromLat, fromLon, toLat, toLon)
     private var assistant: Assistant? = null
     private var suggester: Suggester? = null
 
@@ -105,6 +111,9 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private suspend fun loadData() {
+        if (walkGraph == null) walkGraph = withContext(Dispatchers.IO) {
+            runCatching { WalkGraph.fromBytes(getApplication<Application>().assets.open("walk_graph.bin").use { it.readBytes() }) }.getOrNull()
+        }
         runCatching { TransitRepository.get(getApplication()) }
             .onSuccess { setData(it); _loadError.value = null }
             .onFailure { _loadError.value = "Erro a ler os horários: ${it.message}" }
@@ -113,7 +122,7 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
     private fun setData(base: TransitData) {
         baseData = base
         val d = base.withStopPositions(store.data.value.stopPositions)
-        val p = Planner(d)
+        val p = Planner(d, walk = walkGraph)
         planner = p
         assistant = Assistant(d, p)
         suggester = Suggester(d, p)

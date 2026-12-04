@@ -11,19 +11,38 @@ class Planner(
     private val maxTransferWaitMin: Int = 60,
     /** Distância máxima a pé entre duas paragens para mudar de autocarro. */
     private val maxTransferWalkMeters: Double = 450.0,
+    /** Rede pedonal: com ela as distâncias a pé são medidas pelas ruas; sem ela, em linha reta com fator de desvio. */
+    val walk: WalkGraph? = null,
 ) {
+    /** Minutos a pé entre dois pontos (pelas ruas quando há rede pedonal). */
+    fun walkMinutes(fromLat: Double, fromLon: Double, toLat: Double, toLon: Double): Int =
+        walk?.distances(fromLat, fromLon, listOf(toLat to toLon), 8000.0)?.firstOrNull()?.let { Geo.walkMinutesOnStreets(it) }
+            ?: Geo.walkMinutes(Geo.distanceMeters(fromLat, fromLon, toLat, toLon))
+
+    /**
+     * Paragens a pé a partir de um ponto, ordenadas pelos minutos a pé. Os candidatos são escolhidos em linha reta
+     * (até [maxMeters]) e depois medidos pelas ruas: uma paragem do outro lado de um campo ou de uma via rápida
+     * fica com o tempo real a pé.
+     */
+    private fun walkAccess(lat: Double, lon: Double, maxMeters: Double, limit: Int, exclude: String? = null): List<StopAccess> {
+        val cands = data.nearestStops(lat, lon, limit = limit * 3 + 2, maxMeters = maxMeters).filter { it.first.id != exclude }
+        val g = walk
+        val road = g?.distances(lat, lon, cands.map { it.first.lat to it.first.lon }, maxMeters * 2.5)
+        return cands.mapIndexedNotNull { i, (s, d) ->
+            if (road == null) StopAccess(s.id, Geo.walkMinutes(d))
+            else road[i]?.takeIf { it <= maxMeters * 1.6 }?.let { StopAccess(s.id, Geo.walkMinutesOnStreets(it)) }
+        }.sortedBy { it.walkMin }.take(limit)
+    }
+
     /** Paragens próximas umas das outras (para mudar de autocarro a pé). */
     val walkLinks: Map<String, List<StopAccess>> = data.stops.values.associate { a ->
-        a.id to data.stops.values.filter { it.id != a.id }
-            .map { b -> b to Geo.distanceMeters(a.lat, a.lon, b.lat, b.lon) }
-            .filter { it.second <= maxTransferWalkMeters }
-            .map { (b, d) -> StopAccess(b.id, Geo.walkMinutes(d)) }
+        a.id to walkAccess(a.lat, a.lon, maxTransferWalkMeters, 20, exclude = a.id)
     }
 
     /** Minutos a pé entre duas paragens. */
     fun walkBetween(a: String, b: String): Int? {
         val sa = data.stops[a] ?: return null; val sb = data.stops[b] ?: return null
-        return Geo.walkMinutes(Geo.distanceMeters(sa.lat, sa.lon, sb.lat, sb.lon))
+        return walkMinutes(sa.lat, sa.lon, sb.lat, sb.lon)
     }
 
     /** Próximas partidas numa paragem (exclui viagens que terminam nesta paragem). */
@@ -126,9 +145,9 @@ class Planner(
 
     /** Paragens a uma distância razoável a pé de um ponto (sempre pelo menos a mais próxima). */
     fun accessFromPoint(lat: Double, lon: Double, maxMeters: Double = 800.0, limit: Int = 5): List<StopAccess> {
-        val near = data.nearestStops(lat, lon, limit = limit, maxMeters = maxMeters)
-            .ifEmpty { data.nearestStops(lat, lon, limit = 1) }
-        return near.map { (s, d) -> StopAccess(s.id, Geo.walkMinutes(d)) }
+        return walkAccess(lat, lon, maxMeters, limit).ifEmpty {
+            data.nearestStops(lat, lon, limit = 1).map { (s, d) -> StopAccess(s.id, Geo.walkMinutes(d)) }
+        }
     }
 
     fun accessForPlace(place: SavedPlace): List<StopAccess> =
@@ -136,7 +155,7 @@ class Planner(
             val near = accessFromPoint(place.lat, place.lon)
             if (near.any { it.stopId == place.stopId }) near
             else near + StopAccess(place.stopId, data.stops[place.stopId]?.let {
-                Geo.walkMinutes(Geo.distanceMeters(place.lat, place.lon, it.lat, it.lon))
+                walkMinutes(place.lat, place.lon, it.lat, it.lon)
             } ?: 0)
         } else listOf(StopAccess(place.stopId, 0))
 }

@@ -63,6 +63,9 @@ ruas do OpenStreetMap). O mapa **fixa a sua posição** e segue-a; ao arrastar d
   linhas e definições).
 * Imagens de satélite: Esri World Imagery (© Esri, Maxar, Earthstar Geographics).
 
+* **A pé pelas ruas:** os tempos a pé e os tracejados no mapa seguem a rede de ruas, passeios e caminhos do
+  OpenStreetMap (`assets/walk_graph.bin`, gerado com `tools/osm_walk_graph.py`), por isso uma paragem do outro
+  lado de um campo ou de uma via rápida conta com o caminho real. Fora da rede usa linha reta × 1,3.
 * **Mistura de autocarro e a pé:** o planeador considera as paragens até ~800 m (caminhar até uma paragem
   mais longe pode compensar), mudanças de autocarro a pé entre paragens até ~450 m, e diz quando ir
   **todo a pé** é tão rápido como o autocarro.
