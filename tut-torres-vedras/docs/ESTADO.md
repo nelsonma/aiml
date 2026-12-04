@@ -21,6 +21,9 @@ Atualizado em 2026-12-04, versão **2.9** publicada.
 * `dist/` deste repositório está **congelada na versão-ponte 2.8** (com os URLs antigos): quem tem ≤ 2.7.1 atualiza
   por aqui e passa a procurar no repositório novo. **Não voltar a publicar em `dist/`.**
 * A página de download aponta para o repositório novo e já não tem link para o código.
+  Desde 2026-12-04 descreve a app atual (abre no mapa; separadores Mapa / Missões / Mais; já não há "Perguntar" nem
+  sugestão ao abrir): texto de entrada, cartões "O que faz" e o primeiro telemóvel (mapa com painel transparente).
+  O `README.md` deste repositório ainda tem a tabela antiga de ecrãs (Perto / Favoritos / Linhas): por atualizar.
 * O `aiml` só pode passar a privado depois de todos os telemóveis terem a 2.8 ou mais recente (decisão do utilizador).
 * Nota: `app/debug.keystore` (chave que assina o APK) está neste repositório, com a password padrão; enquanto o
   `aiml` for público está exposta. O utilizador foi avisado; trocar a chave obriga a reinstalar a app.
