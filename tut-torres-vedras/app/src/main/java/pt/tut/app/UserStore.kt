@@ -7,7 +7,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import pt.tut.core.GameState
+import pt.tut.core.DelayModel
 import pt.tut.core.HistoryEntry
+import pt.tut.core.OnlineSession
+import pt.tut.core.StopDelay
 import pt.tut.core.Profile
 import pt.tut.core.UserData
 
@@ -53,6 +56,32 @@ class UserStore private constructor(context: Context) {
     fun setProfile(p: Profile) {
         _profile.value = p
         prefs.edit().putString(KEY_PROFILE, json.encodeToString(Profile.serializer(), p)).apply()
+    }
+
+    // ---- conta online (classificação e envio de medições) ----
+    private val _online = MutableStateFlow(
+        prefs.getString(KEY_ONLINE, null)?.let { runCatching { json.decodeFromString(OnlineSession.serializer(), it) }.getOrNull() } ?: OnlineSession()
+    )
+    val online: StateFlow<OnlineSession> = _online.asStateFlow()
+
+    @Synchronized
+    fun setOnline(s: OnlineSession) {
+        _online.value = s
+        prefs.edit().putString(KEY_ONLINE, json.encodeToString(OnlineSession.serializer(), s)).apply()
+    }
+
+    private val delaySerializer = ListSerializer(StopDelay.serializer())
+    private val _delays = MutableStateFlow(DelayModel(
+        prefs.getString(KEY_DELAYS, null)?.let { runCatching { json.decodeFromString(delaySerializer, it) }.getOrNull() } ?: emptyList()
+    ))
+    /** Atrasos habituais por paragem, aprendidos com as viagens de toda a gente. */
+    val delays: StateFlow<DelayModel> = _delays.asStateFlow()
+    /** Dia em que os atrasos habituais foram descarregados pela última vez. */
+    val delaysDay: Long get() = prefs.getLong(KEY_DELAYS_DAY, 0)
+
+    fun setDelays(list: List<StopDelay>, epochDay: Long) {
+        _delays.value = DelayModel(list)
+        prefs.edit().putString(KEY_DELAYS, json.encodeToString(delaySerializer, list)).putLong(KEY_DELAYS_DAY, epochDay).apply()
     }
 
     private val _notifications = MutableStateFlow(prefs.getBoolean(KEY_NOTIF, true))
@@ -109,6 +138,9 @@ class UserStore private constructor(context: Context) {
         private const val KEY_TRACKING = "tracking_interval"
         private const val KEY_PROFILE = "profile"
         private const val KEY_LAST_NOTIF = "last_notification"
+        private const val KEY_ONLINE = "online_session"
+        private const val KEY_DELAYS = "stop_delays"
+        private const val KEY_DELAYS_DAY = "stop_delays_day"
         private const val MAX_HISTORY = 400
 
         @Volatile private var instance: UserStore? = null

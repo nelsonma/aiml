@@ -49,6 +49,28 @@ seguidos, 17 **conquistas** (incluindo Repórter dos horários e Inspetor) e 3 *
 Na primeira utilização a app pergunta o nome e (opcionalmente) a data de nascimento, guardados só no
 telemóvel: no dia de anos aparece uma surpresa e as missões valem XP a dobrar.
 
+## Classificação online e dados para decisão (2.6)
+
+Em **Missões › 🏆 Classificação** o jogador entra com uma **alcunha** e, se quiser, o **código da turma**
+(conta anónima: sem email nem password). Vê a classificação da semana ou de sempre, de todos, da sua turma, e
+turma contra turma (média por aluno). Até entrar, nada sai do telemóvel.
+
+Depois de entrar, a app envia (quando há internet, até 7 dias depois da viagem) as **medições das viagens**:
+
+* hora real de **chegada e partida do autocarro em cada paragem** do troço percorrido (o GPS é projetado no traçado
+  da linha) → tempos reais entre paragens e tempo parado em cada paragem;
+* entrada, saída e "o autocarro não passou" (hora do horário, hora real, linha, viagem, paragem);
+* **lotação** indicada pelo passageiro depois de entrar ("Como vai o autocarro?": quase vazio / há lugares /
+  só em pé / cheio, +5 XP).
+
+Com isso a base de dados responde a: troços mais lentos do que o horário, atrasos por paragem e hora, entradas e
+saídas por paragem, matriz origem‑destino e lotação por linha e hora. A app usa os atrasos habituais (quando já há
+pelo menos 3 autocarros medidos nessa paragem e hora) para mostrar "costuma +3 min" nos próximos autocarros.
+
+Privacidade: não se envia nome, contactos nem percursos a pé. As medições ficam sem ligação à conta ao fim de 90 dias
+ou quando a conta é apagada (**Apagar conta online**). Detalhes em [`docs/DADOS.md`](docs/DADOS.md); esquema da base
+de dados em `supabase/`.
+
 ## Mapa (ecrã principal)
 
 A app abre no **mapa**, em **satélite** com nomes de ruas e localidades (🛰/🗺 alterna com o mapa de
@@ -112,7 +134,11 @@ core/   Lógica em Kotlin puro (sem Android), com testes
         ServiceCalendar.kt  dias úteis / sábado / domingo e feriados
         Suggester.kt        sugestões a partir do histórico, hora, dia e localização
         Game.kt             missões, XP, níveis, séries, conquistas, desafios semanais
+        RideDetector.kt     deteção automática de entrada/saída e hora de passagem em cada paragem
+        WalkGraph.kt        percursos a pé pelas ruas (OpenStreetMap)
+        Backend.kt          base de dados partilhada (Supabase): conta anónima, envio, classificação
 app/    App Android (Kotlin + Jetpack Compose + Material 3)
+supabase/  esquema da base de dados (migrações 001…004)
 tools/  make_sample_data.py (dados de exemplo, usados nos testes), gtfs_to_tut.py (conversor GTFS)
 ```
 

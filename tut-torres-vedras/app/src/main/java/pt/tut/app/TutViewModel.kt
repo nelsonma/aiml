@@ -81,6 +81,7 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
 
     init {
         viewModelScope.launch { loadData(); checkUpdates(silent = true) }
+        SyncWorker.enqueue(app)
         // Missões concluídas automaticamente pelo seguimento GPS
         viewModelScope.launch {
             LocationBus.outcome.collect { o -> if (o != null) { _outcome.value = o; LocationBus.outcome.value = null } }
@@ -425,9 +426,66 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
         val l = _location.value
         _toast.value = reportResult(Game.noShow(store.game.value, d, minutesNow(), l?.latitude, l?.longitude,
             l?.accuracy?.toInt(), System.currentTimeMillis() / 1000))
-        if (store.game.value.active == null) TrackingService.stop(getApplication())
+        if (store.game.value.active == null) { TrackingService.stop(getApplication()); SyncWorker.enqueue(getApplication()) }
     }
 
+
+    /** "Como vai o autocarro?" (1 quase vazio … 4 cheio). */
+    fun reportOccupancy(level: Int) { _toast.value = reportResult(Game.reportOccupancy(store.game.value, level)) }
+
+    // ---- online: classificação e medições partilhadas ----
+    val online: StateFlow<OnlineSession> = store.online
+    /** Atrasos habituais por paragem (medidos por quem usa a app). */
+    val delays: StateFlow<DelayModel> = store.delays
+
+    enum class BoardScope { ALL, GROUP, GROUPS }
+    data class BoardState(
+        val period: String = "week", val scope: BoardScope = BoardScope.ALL,
+        val rows: List<LeaderRow> = emptyList(), val groups: List<GroupRow> = emptyList(),
+        val loading: Boolean = false, val error: String? = null,
+    )
+    private val _board = MutableStateFlow(BoardState())
+    val board: StateFlow<BoardState> = _board.asStateFlow()
+
+    /** Envia os meus pontos e medições e carrega a classificação. */
+    fun loadBoard(period: String = _board.value.period, scope: BoardScope = _board.value.scope) = viewModelScope.launch {
+        val app = getApplication<Application>()
+        _board.value = _board.value.copy(period = period, scope = scope, loading = true, error = null)
+        OnlineRepo.sync(app)
+        val group = if (scope == BoardScope.GROUP) store.online.value.groupCode else null
+        val r = OnlineRepo.board(app, period, group, byGroup = scope == BoardScope.GROUPS)
+        val cur = _board.value
+        if (cur.period != period || cur.scope != scope) return@launch      // entretanto escolheu outra
+        _board.value = r.fold(
+            { cur.copy(rows = it.rows, groups = it.groups, loading = false) },
+            { cur.copy(loading = false, error = it.message ?: OnlineRepo.OFFLINE) })
+    }
+
+    /** Entrar na classificação / mudar alcunha e turma. [onDone] recebe a mensagem de erro, ou nulo. */
+    fun joinOnline(nickname: String, group: String, onDone: (String?) -> Unit) {
+        val nick = Online.cleanNickname(nickname) ?: return onDone("A alcunha tem de ter entre 2 e 20 letras.")
+        val g = Online.cleanGroup(group).getOrElse { return onDone(it.message) }
+        viewModelScope.launch {
+            val err = OnlineRepo.join(getApplication(), nick, g)
+            onDone(err)
+            if (err == null) loadBoard()
+        }
+    }
+
+    fun leaveOnline() = viewModelScope.launch {
+        _toast.value = OnlineRepo.leave(getApplication()) ?: "Conta online apagada. Os teus pontos continuam no telemóvel."
+        _board.value = BoardState()
+    }
+
+    /** "costuma +3 min": atraso habitual medido nesta paragem a esta hora (vazio se não houver medições que cheguem). */
+    fun usualDelayText(lineId: String, stopId: String, scheduled: Int): String {
+        val d = store.delays.value.usualDelayMin(lineId, stopId, _now.value.toLocalDate(), scheduled) ?: return ""
+        return when {
+            d >= 2 -> "costuma +$d min"
+            d <= -2 -> "costuma passar ${-d} min antes"
+            else -> "costuma vir a horas"
+        }
+    }
 
     /** Partilhar os registos de horário em CSV (para professores / Câmara). */
     fun shareReports(ctx: android.content.Context) {

@@ -92,7 +92,11 @@ fun StopCard(vm: TutViewModel, d: TransitData, stop: Stop, distance: Double?, fa
             deps.forEach { dep ->
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
                     LineBadge(d.lines[dep.trip.lineId])
-                    Text("  ${dep.trip.headsign}", Modifier.weight(1f))
+                    val usual = vm.usualDelayText(dep.trip.lineId, stop.id, dep.time)
+                    Column(Modifier.weight(1f).padding(start = 8.dp)) {
+                        Text(dep.trip.headsign)
+                        if (usual.isNotEmpty()) Text("📊 $usual", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                    }
                     val wait = dep.time - nowMin
                     Text(
                         if (wait <= 60) "${formatTime(dep.time)} ($wait min)" else formatTime(dep.time),

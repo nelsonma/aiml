@@ -70,10 +70,11 @@ class TrackingService : Service() {
         if (u.state != store.game.value) store.setGame(u.state)
         when (val e = u.event) {
             is RideEvent.AtStop -> { event("Na paragem ✅", e.message) }
-            is RideEvent.Boarded -> { event("🚌 Entrou no autocarro", e.message) }
+            is RideEvent.Boarded -> { event("🚌 Entrou no autocarro", e.message + " Abra a app e diga como vai o autocarro (+${Game.XP_OCCUPANCY} XP).") }
             is RideEvent.Arrived -> {
                 LocationBus.outcome.value = e.outcome
                 event("MISSÃO CUMPRIDA 🏁", "+${e.outcome.xpGained} XP · ${m.destName}")
+                SyncWorker.enqueue(this)
                 stopSelf(); return
             }
             null -> {}

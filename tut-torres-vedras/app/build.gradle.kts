@@ -21,6 +21,10 @@ android {
         versionName = project.findProperty("tutVersionName") as String
         // Onde a app procura versões novas (APK e horários): pasta dist/ publicada no GitHub
         buildConfigField("String", "UPDATE_URL", "\"$DIST_URL/version.json\"")
+        // Base de dados partilhada (Supabase). URL e chave pública ("publishable"): podem estar na app;
+        // o que cada conta pode fazer é decidido no servidor. Nunca pôr aqui a chave service_role.
+        buildConfigField("String", "SUPABASE_URL", "\"https://mvovfrnsyusavxezpfbo.supabase.co\"")
+        buildConfigField("String", "SUPABASE_KEY", "\"sb_publishable_RYasrpfli1MRIDXonUFqMw_G0nyMFVN\"")
     }
 
     // Chave de depuração fixa (não é secreta): assim as atualizações instalam por cima da versão

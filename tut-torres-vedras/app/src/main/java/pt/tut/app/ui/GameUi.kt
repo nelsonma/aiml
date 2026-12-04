@@ -126,6 +126,7 @@ fun MissionsScreen(vm: TutViewModel, modifier: Modifier = Modifier) {
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
 
+        LeaderboardCard(vm, profile.name)
         ReportsCard(vm, d, game.reports)
 
         // ---- Desafios da semana ----
@@ -215,6 +216,10 @@ fun ActiveMissionCard(m: ActiveMission, d: TransitData, nowMin: Int, vm: TutView
             Text("Sem botões: a app usa a zona da paragem e a velocidade para saber quando entra e sai. " +
                 "Só conta se o GPS o vir na paragem, no autocarro e no destino.",
                 style = MaterialTheme.typography.bodySmall, color = Neon.Muted, modifier = Modifier.padding(top = 4.dp))
+            if (m.boardedAt == null) vm.usualDelayText(m.firstLineId, m.boardingStopId, m.departure).takeIf { it.isNotEmpty() }?.let {
+                Text("📊 Nesta paragem, a esta hora, o autocarro $it.", style = MaterialTheme.typography.bodySmall, color = Neon.Gold)
+            }
+            OccupancyAsk(m, vm)
             Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(missionStatus(d, m), style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
                 TextButton(onClick = vm::cancelMission) { Text("Desistir") }

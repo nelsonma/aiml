@@ -1,8 +1,8 @@
 {
- "versionCode": 11,
- "versionName": "2.5",
+ "versionCode": 12,
+ "versionName": "2.6",
  "apkUrl": "https://raw.githubusercontent.com/nelsonma/aiml/claude/torres-vedras-transport-app-hkxf9y/tut-torres-vedras/dist/TUT-Modo-Rota.apk",
- "notes": "Missões automáticas: o GPS deteta quando entra e sai do autocarro (zona da paragem + velocidade). Sem botões e sem pontos sem viagem verdadeira.",
+ "notes": "Classificação online com alcunha e turma; a app mede a hora a que o autocarro passa em cada paragem e pergunta a lotação (+5 XP); mostra o atraso habitual quando já houver medições.",
  "dataVersion": "2026-12-04 (horários: PDFs Barraqueiro Oeste; paragens e percursos: OpenStreetMap)",
  "dataUrl": "https://raw.githubusercontent.com/nelsonma/aiml/claude/torres-vedras-transport-app-hkxf9y/tut-torres-vedras/dist/tut_data.json"
 }

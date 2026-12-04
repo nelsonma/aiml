@@ -371,6 +371,7 @@ private fun MissionBar(vm: TutViewModel, data: TransitData, m: ActiveMission, no
                     style = MaterialTheme.typography.bodySmall, maxLines = 1)
             }
             Text(missionStatus(data, m), style = MaterialTheme.typography.bodySmall, color = Neon.Muted, modifier = Modifier.padding(top = 4.dp))
+            OccupancyAsk(m, vm)
             if (m.boardedAt == null && m.checkedIn && nowMin >= m.departure + 10) {
                 OutlinedButton(onClick = vm::reportNoShow, modifier = Modifier.padding(top = 4.dp)) { Text("⚠️ O autocarro não passou") }
             }
@@ -485,7 +486,8 @@ private fun TripPanel(
                         Row(Modifier.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text(formatTime(d.time), fontWeight = FontWeight.Bold, modifier = Modifier.width(52.dp))
                             LineBadge(data.lines[d.trip.lineId], Modifier.padding(end = 6.dp))
-                            Text("→ ${direction(data, d)} · ${d.time - nowMin} min", style = MaterialTheme.typography.bodySmall, maxLines = 1)
+                            val usual = vm.usualDelayText(d.trip.lineId, stop.id, d.time).let { if (it.isEmpty()) "" else " · $it" }
+                            Text("→ ${direction(data, d)} · ${d.time - nowMin} min$usual", style = MaterialTheme.typography.bodySmall, maxLines = 1)
                         }
                     }
                 }
