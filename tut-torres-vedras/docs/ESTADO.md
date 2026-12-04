@@ -12,8 +12,8 @@ Atualizado em 2026-12-04, a meio da versão **2.6**.
 ## Supabase (projeto "TUT App", ref `mvovfrnsyusavxezpfbo`, região eu-west-1)
 * URL `https://mvovfrnsyusavxezpfbo.supabase.co`; chave pública (publishable) `sb_publishable_RYasrpfli1MRIDXonUFqMw_G0nyMFVN`
   (é pública por desenho; **nunca** usar a service_role na app).
-* Migrações aplicadas: `tut_modo_rota_schema` (`supabase/schema.sql`) e `tut_decision_data`
-  (`supabase/schema_decisao.sql` resume). pg_cron: `tut-anonymize-old-rides` às 03:17.
+* Migrações aplicadas: `tut_modo_rota_schema` (`supabase/001_schema.sql`), `tut_decision_data`
+  (`supabase/002_dados_decisao.sql`) e `tut_admin_previsao` (`supabase/003_admin_previsao.sql`). pg_cron: `tut-anonymize-old-rides` às 03:17.
 * **Falta o utilizador ligar** Authentication › Sign In / Providers › **Allow anonymous sign-ins** (verificado
   em `/auth/v1/settings`: `anonymous_users:false`). Sem isso a app não consegue entrar.
 * A MCP da Supabase está ligada como conector claude.ai (`mcp__Supabase__*`); o host do projeto está permitido
