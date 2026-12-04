@@ -1,0 +1,14 @@
+-- Segunda migração aplicada ao projeto "TUT App" (mvovfrnsyusavxezpfbo) em 2026-12-04: tut_decision_data.
+-- Ver docs/ESTADO.md e docs/DADOS.md. O SQL completo está no histórico de migrações do projeto Supabase
+-- (Database > Migrations > tut_decision_data); este ficheiro resume o que criou:
+--
+--  tabelas   stop_passes        chegada/partida real do autocarro em cada paragem (ride_id, seq, arr_sec, dep_sec)
+--            occupancy_reports  lotação 1..4 indicada pelo passageiro
+--  colunas   time_reports.ride_id, time_reports.day_type; user_id passa a "on delete set null" (anonimização)
+--  funções   segment_stats(dias)   tempo real entre paragens por linha/tipo de dia/hora (mediana, p85, paragem)
+--            stop_demand(dias)     entradas, saídas, atrasos e "não passou" por paragem/hora
+--            od_matrix(dias)       matriz origem-destino
+--            occupancy_stats(dias) lotação por paragem/hora
+--            anonymize_old_rides(90) corre todos os dias às 03:17 (pg_cron): desliga as medições da conta
+--  limites   xp 600/dia, 800 passagens/dia, 60 respostas de lotação/dia por conta
+--  acesso    só segment_stats é chamável pela app (authenticated); as outras só pelo dono (SQL Editor / service role)

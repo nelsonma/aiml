@@ -61,6 +61,40 @@ class RideDetectorTest {
         assertTrue(arrived.outcome.xpGained > 50)
     }
 
+    @Test fun stopPassTimesAreMeasuredAlongTheRide() {
+        val sim = start()
+        for (k in 0..6) sim.fix(board.lat, board.lon, dep - 60 + k * 10L, 0.2f)
+        val t = sim.ride(dep, 600)          // 10 min de viagem a velocidade constante
+        for (k in 1..6) sim.fix(dest.lat, dest.lon + 0.0001, t + k * 10L, 0.4f)
+        assertNull(sim.s.active)
+        val passes = sim.s.passes
+        val leg = data.legStops(j.legs.single())
+        // todas as paragens do troço ficam medidas, por ordem, com horas crescentes
+        assertEquals(leg, passes.map { it.stopId })
+        assertEquals(passes.map { it.seq }, passes.map { it.seq }.sorted())
+        assertNotNull(passes.first().depSec); assertNull(passes.first().arrSec)
+        assertNotNull(passes.last().arrSec)
+        val times = passes.flatMap { listOfNotNull(it.arrSec, it.depSec) }
+        assertEquals(times, times.sorted(), "as horas têm de ser crescentes: $times")
+        // partida perto da hora simulada e viagem de ~10 min
+        val dep0 = passes.first().depSec!!
+        assertTrue(kotlin.math.abs(dep0 - j.departure * 60) <= 20, "partida $dep0 vs ${j.departure * 60}")
+        assertTrue(passes.last().arrSec!! - dep0 in 540..620, "duração ${passes.last().arrSec!! - dep0}")
+        assertTrue(passes.all { it.rideId == passes.first().rideId && it.rideId.isNotBlank() })
+        assertEquals(passes.first().rideId, sim.s.reports.first().rideId)
+    }
+
+    @Test fun occupancyOnlyAfterBoardingAndOncePerRide() {
+        val sim = start()
+        assertTrue(Game.reportOccupancy(sim.s, 2) is CheckResult.Late)
+        for (k in 0..6) sim.fix(board.lat, board.lon, dep - 60 + k * 10L, 0.2f)
+        sim.ride(dep, 120, 0.0, 0.2)
+        val r = Game.reportOccupancy(sim.s, 3) as CheckResult.Ok
+        assertEquals(Game.XP_OCCUPANCY, r.xp)
+        assertEquals(3, r.state.occupancy.single().level)
+        assertEquals(0, (Game.reportOccupancy(r.state, 4) as CheckResult.Ok).xp)
+    }
+
     @Test fun noBoardingWithoutBeingAtTheStop() {
         val sim = start()
         sim.ride(dep, 600)

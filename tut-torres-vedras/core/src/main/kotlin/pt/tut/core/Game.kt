@@ -46,6 +46,39 @@ data class ActiveMission(
     val boardGps: Boolean = false,
     /** Deteção automática (ver [RideDetector]). */
     val ride: RideTrack = RideTrack(),
+    /** Identificador desta viagem (liga os registos entre si sem identificar a pessoa). */
+    val rideId: String = "",
+    /** Índices, na primeira viagem, da paragem de entrada e da última paragem desse troço. */
+    val legFromIdx: Int = -1,
+    val legToIdx: Int = -1,
+    /** Passagens medidas em cada paragem do troço (posição relativa à paragem de entrada). */
+    val passes: List<PassMark> = emptyList(),
+    /** Lotação indicada pelo passageiro (1 vazio … 4 cheio). */
+    val occupancy: Int? = null,
+)
+
+/** Chegada/partida medidas numa paragem do troço ([k] = 0 é a paragem de entrada). Segundos desde a meia-noite. */
+@Serializable
+data class PassMark(val k: Int, val arrSec: Int? = null, val depSec: Int? = null)
+
+/** Passagem real do autocarro numa paragem (para a base de tempos entre paragens). */
+@Serializable
+data class StopPass(
+    val rideId: String, val epochDay: Long, val lineId: String, val tripId: String, val stopId: String,
+    /** Posição da paragem na viagem. */
+    val seq: Int,
+    /** Hora do horário (minutos). */
+    val scheduled: Int,
+    val arrSec: Int? = null, val depSec: Int? = null,
+    val accuracyM: Int? = null,
+    val uploaded: Boolean = false,
+)
+
+/** Lotação do autocarro indicada por quem viaja. */
+@Serializable
+data class OccupancyReport(
+    val rideId: String, val epochDay: Long, val lineId: String, val tripId: String, val stopId: String,
+    val seq: Int, val level: Int, val atMin: Int, val uploaded: Boolean = false,
 )
 
 /** Estado da deteção automática de entrada/saída do autocarro (guardado entre posições GPS). */
@@ -60,6 +93,11 @@ data class RideTrack(
     val destEnterMin: Int? = null,
     /** Desde quando está parado/a andar a pé na zona de destino. */
     val slowSinceSec: Long? = null,
+    /** Progresso (metros) ao longo do percurso do troço e quando foi medido. */
+    val prog: Double? = null,
+    val progSec: Long? = null,
+    /** Momento em que saiu da paragem de entrada (passou 20 m além dela). */
+    val depCandSec: Long? = null,
     /** Posição anterior, para calcular a velocidade quando o GPS não a dá. */
     val lastLat: Double? = null,
     val lastLon: Double? = null,
@@ -85,6 +123,8 @@ data class TimeReport(
     val gps: Boolean,
     val accuracyM: Int? = null,
     val recordedAtEpochSec: Long = 0,
+    val rideId: String = "",
+    val uploaded: Boolean = false,
 ) {
     /** Minutos de atraso (negativo = adiantado). */
     val delayMin get() = actual?.let { it - scheduled }
@@ -115,6 +155,11 @@ data class GameState(
     val birthdayShownYear: Int? = null,
     /** Registos de horário (os mais recentes; para estatísticas e para partilhar). */
     val reports: List<TimeReport> = emptyList(),
+    /** Tempos reais de passagem nas paragens e lotação (para enviar para a base de dados partilhada). */
+    val passes: List<StopPass> = emptyList(),
+    val occupancy: List<OccupancyReport> = emptyList(),
+    /** XP já enviado para a classificação online. */
+    val xpSynced: Int = 0,
 )
 
 data class LevelInfo(val level: Int, val title: String, val xpInLevel: Int, val xpForNext: Int) {
@@ -164,8 +209,15 @@ object Game {
 
     // ---------- Missões ----------
 
-    fun startMission(state: GameState, j: Journey, destName: String, deadline: Int?, today: LocalDate): GameState =
-        state.copy(active = ActiveMission(
+    fun startMission(state: GameState, j: Journey, destName: String, deadline: Int?, today: LocalDate): GameState {
+        val first = j.legs.first()
+        val sts = first.trip.stopTimes
+        val from = sts.indexOfFirst { it.stopId == first.fromStopId && it.time == first.departure }
+            .takeIf { it >= 0 } ?: sts.indexOfFirst { it.stopId == first.fromStopId }
+        val to = (from + 1 until sts.size).firstOrNull { sts[it].stopId == first.toStopId && sts[it].time == first.arrival }
+            ?: (from + 1 until sts.size).firstOrNull { sts[it].stopId == first.toStopId } ?: -1
+        return state.copy(active = ActiveMission(
+            rideId = java.util.UUID.randomUUID().toString(), legFromIdx = if (to > from) from else -1, legToIdx = if (to > from) to else -1,
             destName = destName,
             boardingStopId = j.boardingStopId, alightingStopId = j.alightingStopId,
             departure = j.departure, arrival = j.arrival, deadline = deadline,
@@ -175,6 +227,7 @@ object Game {
             firstTripId = j.legs.first().trip.id, firstLineId = j.legs.first().trip.lineId,
             lastTripId = j.legs.last().trip.id, lastLineId = j.legs.last().trip.lineId,
         ))
+    }
 
     fun cancelMission(state: GameState) = state.copy(active = null)
 
@@ -230,9 +283,24 @@ object Game {
         if (lat == null || lon == null || stop == null) return CheckResult.TooFar(-1)
         val d = Geo.distanceMeters(lat, lon, stop.lat, stop.lon)
         if (d > tolerance(stop) + REPORT_EXTRA_M) return CheckResult.TooFar(d.toInt())
-        val r = TimeReport(m.epochDay, ReportKind.BOARD, m.firstLineId, m.firstTripId, m.boardingStopId, m.departure, now, true, accuracyM, epochSec)
+        val r = TimeReport(m.epochDay, ReportKind.BOARD, m.firstLineId, m.firstTripId, m.boardingStopId, m.departure, now, true, accuracyM, epochSec, rideId = m.rideId)
         val s = addReport(state, r).copy(xp = state.xp + XP_BOARD, active = m.copy(boardedAt = now, boardGps = true, checkedIn = true))
         return CheckResult.Ok(s, XP_BOARD, "Entrada registada: o autocarro passou às ${formatTime(now)}, ${delayText(now - m.departure)}. +$XP_BOARD XP")
+    }
+
+    const val XP_OCCUPANCY = 5
+    const val MAX_PASSES = 3000
+
+    /** "Como vai o autocarro?": uma resposta por viagem, só depois de a entrada estar detetada. */
+    fun reportOccupancy(state: GameState, level: Int): CheckResult {
+        val m = state.active ?: return CheckResult.NoMission
+        val at = m.boardedAt ?: return CheckResult.Late("Só depois de entrar no autocarro.")
+        if (m.occupancy != null) return CheckResult.Ok(state, 0, "Já respondeu nesta viagem.")
+        if (level !in 1..4) return CheckResult.Late("Resposta inválida.")
+        val r = OccupancyReport(m.rideId, m.epochDay, m.firstLineId, m.firstTripId, m.boardingStopId, m.legFromIdx.coerceAtLeast(0), level, at)
+        val s = state.copy(xp = state.xp + XP_OCCUPANCY, occupancy = (state.occupancy + r).takeLast(MAX_REPORTS),
+            active = m.copy(occupancy = level))
+        return CheckResult.Ok(s, XP_OCCUPANCY, "Obrigado! +$XP_OCCUPANCY XP")
     }
 
     /** "O autocarro não passou": só na paragem, 10 min depois da hora. Termina a missão. */
@@ -244,7 +312,7 @@ object Game {
         if (lat == null || lon == null || stop == null) return CheckResult.TooFar(-1)
         val d = Geo.distanceMeters(lat, lon, stop.lat, stop.lon)
         if (d > tolerance(stop)) return CheckResult.TooFar(d.toInt())
-        val r = TimeReport(m.epochDay, ReportKind.NO_SHOW, m.firstLineId, m.firstTripId, m.boardingStopId, m.departure, null, true, accuracyM, epochSec)
+        val r = TimeReport(m.epochDay, ReportKind.NO_SHOW, m.firstLineId, m.firstTripId, m.boardingStopId, m.departure, null, true, accuracyM, epochSec, rideId = m.rideId)
         val s = addReport(state, r).copy(xp = state.xp + XP_NO_SHOW, active = null)
         return CheckResult.Ok(s, XP_NO_SHOW, "Registado: o autocarro das ${formatTime(m.departure)} não passou até às ${formatTime(now)}. Obrigado! +$XP_NO_SHOW XP")
     }
@@ -264,7 +332,7 @@ object Game {
         val extra = mutableListOf<XpLine>()
         var s = state
         if (gps) {
-            s = addReport(s, TimeReport(m.epochDay, ReportKind.ALIGHT, m.lastLineId, m.lastTripId, m.alightingStopId, m.arrival, now, true, accuracyM, epochSec))
+            s = addReport(s, TimeReport(m.epochDay, ReportKind.ALIGHT, m.lastLineId, m.lastTripId, m.alightingStopId, m.arrival, now, true, accuracyM, epochSec, rideId = m.rideId))
             extra += XpLine("Registo de chegada (${delayText(now - m.arrival)})", XP_ALIGHT)
             if (m.boardGps) extra += XpLine("Viagem verificada: entrada + saída", XP_VERIFIED_TRIP)
         }
