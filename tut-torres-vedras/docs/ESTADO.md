@@ -18,8 +18,8 @@ Atualizado em 2026-12-04, versão **2.7.1** publicada.
 * **Convite (2.7):** `public.invite_codes` (só o dono vê) + gatilho `profiles_invite`: criar perfil exige código ativo
   (erro `TUT01`); sem perfil não há medições (chaves estrangeiras). Há 1 código ativo, dado ao utilizador no chat —
   **não o escrever no repositório**. Trocar: inserir um novo e pôr `active = false` no antigo.
-* **Falta o utilizador ligar** Authentication › Sign In / Providers › **Allow anonymous sign-ins** (verificado
-  em `/auth/v1/settings`: `anonymous_users:false`). Sem isso a app não consegue entrar.
+* Login anónimo **ligado** pelo utilizador (2026-12-04) e testado de ponta a ponta por REST: conta anónima → perfil
+  recusado sem código / com código errado (`TUT01`) → aceite com o código → classificação → apagar conta.
 * A MCP da Supabase está ligada como conector claude.ai (`mcp__Supabase__*`); o host do projeto está permitido
   no ambiente cloud "aiml (TUT horários)". `.claude/settings.json` permite `mcp__Supabase` (vale em sessões novas).
 
@@ -30,7 +30,7 @@ Atualizado em 2026-12-04, versão **2.7.1** publicada.
 * App: `OnlineRepo.kt` (+ `SyncWorker`, espera por internet), `ui/OnlineUi.kt` (classificação, entrar, lotação),
   "costuma +N min" nos próximos autocarros.
 * Servidor: migrações 001…004 em `supabase/`. Estatísticas só para quem está em `public.admins` (vazia).
-* O caminho "conta anónima" **não foi testado de ponta a ponta** porque está desligado no projeto.
+* O caminho "conta anónima" foi testado por REST depois de ligado (ver acima); falta testar num telemóvel.
 
 ## 2.7 — código de convite (publicada)
 * App: campo "Código de convite" ao entrar na classificação (`ui/OnlineUi.kt`, `TutViewModel.joinOnline`,
