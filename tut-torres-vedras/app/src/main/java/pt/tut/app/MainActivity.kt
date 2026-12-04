@@ -1,6 +1,7 @@
 package pt.tut.app
 
 import android.Manifest
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -15,6 +16,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.vector.ImageVector
 import pt.tut.app.ui.*
 
@@ -49,6 +51,13 @@ fun TutApp(vm: TutViewModel) {
     }
     val requestLocation = {
         permLauncher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+    }
+    // Pede autorização para notificações (Android 13+) uma vez, se os avisos estiverem ligados
+    val notifLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    val notifEnabled by vm.notificationsEnabled.collectAsState()
+    val ctx = LocalContext.current
+    LaunchedEffect(notifEnabled) {
+        if (notifEnabled && Build.VERSION.SDK_INT >= 33 && !Notifier.canNotify(ctx)) notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
     // Pedido de "pergunta" vindo de outro ecrã (ex.: botão de um habitual)
     var pendingQuestion by remember { mutableStateOf<String?>(null) }

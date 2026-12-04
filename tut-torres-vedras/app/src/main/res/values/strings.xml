@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">TUT Torres Vedras</string>
+    <string name="widget_description">Percurso sugerido e próximo autocarro</string>
 </resources>

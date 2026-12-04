@@ -10,16 +10,20 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import pt.tut.core.*
-import java.io.File
 import java.time.LocalDateTime
 import java.util.UUID
 
+@OptIn(kotlinx.coroutines.FlowPreview::class)
 class TutViewModel(app: Application) : AndroidViewModel(app) {
-    private val store = UserStore(app)
+    private val store = UserStore.get(app)
     val user: StateFlow<UserData> = store.data
+    val history: StateFlow<List<HistoryEntry>> = store.history
+    val notificationsEnabled: StateFlow<Boolean> = store.notificationsEnabled
 
     private val _transit = MutableStateFlow<TransitData?>(null)
     val transit: StateFlow<TransitData?> = _transit.asStateFlow()
@@ -34,53 +38,64 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
     /** Hora atual, atualizada a cada 30 s para refrescar os "daqui a X min". */
     val now: StateFlow<LocalDateTime> = _now.asStateFlow()
 
+    private val _suggestions = MutableStateFlow<List<Suggestion>>(emptyList())
+    /** Percursos sugeridos automaticamente (histórico + localização + hora). */
+    val suggestions: StateFlow<List<Suggestion>> = _suggestions.asStateFlow()
+
     private var planner: Planner? = null
     private var assistant: Assistant? = null
-
-    private val importedFile get() = File(getApplication<Application>().filesDir, "tut_data.json")
+    private var suggester: Suggester? = null
 
     init {
         viewModelScope.launch { loadData() }
         viewModelScope.launch {
             while (true) { delay(30_000); _now.value = LocalDateTime.now() }
         }
+        // Recalcula as sugestões quando muda a localização, a hora, os dados ou o histórico
+        viewModelScope.launch {
+            combine(_transit, _location, _now, store.data, store.history) { d, loc, now, u, h -> Inputs(d, loc, now, u, h) }
+                .debounce(300)
+                .collect { computeSuggestions(it) }
+        }
+    }
+
+    private data class Inputs(val d: TransitData?, val loc: Location?, val now: LocalDateTime, val u: UserData, val h: List<HistoryEntry>)
+
+    private suspend fun computeSuggestions(i: Inputs) {
+        val s = suggester ?: return
+        val result = withContext(Dispatchers.Default) {
+            runCatching { s.suggest(i.u, i.h, Suggester.Context(i.now, i.loc?.latitude, i.loc?.longitude)) }.getOrDefault(emptyList())
+        }
+        _suggestions.value = result
     }
 
     private suspend fun loadData() {
-        val result = withContext(Dispatchers.IO) {
-            runCatching {
-                val text = if (importedFile.exists()) importedFile.readText()
-                else getApplication<Application>().assets.open("tut_data.json").bufferedReader().use { it.readText() }
-                TransitData.parse(text)
-            }
-        }
-        result.onSuccess { setData(it); _loadError.value = null }
+        runCatching { TransitRepository.get(getApplication()) }
+            .onSuccess { setData(it); _loadError.value = null }
             .onFailure { _loadError.value = "Erro a ler os horários: ${it.message}" }
     }
 
     private fun setData(d: TransitData) {
-        planner = Planner(d)
-        assistant = Assistant(d, planner!!)
+        val p = Planner(d)
+        planner = p
+        assistant = Assistant(d, p)
+        suggester = Suggester(d, p)
         _transit.value = d
     }
 
     /** Importa um ficheiro tut_data.json (por exemplo com os horários oficiais atualizados). */
     fun importData(uri: Uri, onDone: (String) -> Unit) = viewModelScope.launch {
-        val msg = withContext(Dispatchers.IO) {
-            runCatching {
-                val text = getApplication<Application>().contentResolver.openInputStream(uri)!!
-                    .bufferedReader().use { it.readText() }
-                val d = TransitData.parse(text) // valida antes de guardar
-                importedFile.writeText(text)
-                d
+        runCatching {
+            val text = withContext(Dispatchers.IO) {
+                getApplication<Application>().contentResolver.openInputStream(uri)!!.bufferedReader().use { it.readText() }
             }
-        }
-        msg.onSuccess { setData(it); onDone("Horários importados: ${it.stops.size} paragens, ${it.lines.size} linhas.") }
+            TransitRepository.import(getApplication(), text)
+        }.onSuccess { setData(it); onDone("Horários importados: ${it.stops.size} paragens, ${it.lines.size} linhas.") }
             .onFailure { onDone("Ficheiro inválido: ${it.message}") }
     }
 
     fun resetData() = viewModelScope.launch {
-        withContext(Dispatchers.IO) { importedFile.delete() }
+        TransitRepository.reset(getApplication())
         loadData()
     }
 
@@ -101,14 +116,23 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
         val a = assistant ?: return null
         _now.value = LocalDateTime.now()
         val loc = _location.value
-        return a.answer(question, user.value, loc?.latitude, loc?.longitude, dayType(), minutesNow())
+        val ans = a.answer(question, user.value, loc?.latitude, loc?.longitude, dayType(), minutesNow())
+        val q = ans.question
+        if (q?.destination != null && ans.journeys.isNotEmpty()) {
+            record(originStopFor(q.origin), q.destination, q.intent.toMode(), q.time, ans)
+        }
+        return ans
     }
 
     fun runRoutine(r: Routine): Answer? {
         val a = assistant ?: return null
         _now.value = LocalDateTime.now()
         val loc = _location.value
-        return a.runRoutine(r, user.value, loc?.latitude, loc?.longitude, dayType(), minutesNow())
+        val ans = a.runRoutine(r, user.value, loc?.latitude, loc?.longitude, dayType(), minutesNow())
+        val dest = r.destinationPlaceId?.let { id -> user.value.places.find { it.id == id } }?.let { PlaceRef.Place(it) }
+            ?: r.destinationStopId?.let { _transit.value?.stops?.get(it) }?.let { PlaceRef.StopRef(it) }
+        if (dest != null && ans.journeys.isNotEmpty()) record(r.originStopId, dest, r.mode, r.time, ans)
+        return ans
     }
 
     /** Planeamento a partir do formulário (sem texto livre). originStopId nulo = localização atual. */
@@ -119,7 +143,27 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
         val origins = originStopId?.let { listOf(StopAccess(it, 0)) }
             ?: _location.value?.let { p.accessFromPoint(it.latitude, it.longitude) }
             ?: return Answer("Ative a localização ou escolha a paragem de partida.", emptyList(), null)
-        return a.plan(intent, time, origins, a.accessFor(destination), a.destName(destination), dayType(), minutesNow(), null)
+        val ans = a.plan(intent, time, origins, a.accessFor(destination), a.destName(destination), dayType(), minutesNow(), null)
+        if (ans.journeys.isNotEmpty()) record(originStopId, destination, intent.toMode(), time, ans)
+        return ans
+    }
+
+    /** O utilizador tocou numa sugestão: reforça o histórico. */
+    fun acceptSuggestion(s: Suggestion) {
+        record(s.journey?.boardingStopId, s.destRef, s.mode, s.targetTime, s.answer)
+    }
+
+    private fun record(originStopId: String?, dest: PlaceRef, mode: RoutineMode, time: Int?, ans: Answer) {
+        val loc = _location.value
+        val origin = originStopId ?: ans.journeys.firstOrNull()?.boardingStopId
+        store.addHistory(Suggester.entry(LocalDateTime.now(), origin, loc?.latitude, loc?.longitude, dest, mode, time))
+        SuggestionWorker.runNow(getApplication()) // atualiza o widget
+    }
+
+    private fun originStopFor(ref: PlaceRef?): String? = when (ref) {
+        is PlaceRef.Place -> ref.place.stopId
+        is PlaceRef.StopRef -> ref.stop.id
+        null -> null
     }
 
     // ---- dados do utilizador ----
@@ -135,11 +179,16 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
         u.copy(places = u.places.filterNot { it.id == id }, routines = u.routines.filterNot { it.destinationPlaceId == id })
     }
 
-    fun saveRoutine(r: Routine) = store.update { u ->
-        u.copy(routines = u.routines.filterNot { it.id == r.id } + r)
-    }
-
+    fun saveRoutine(r: Routine) = store.update { u -> u.copy(routines = u.routines.filterNot { it.id == r.id } + r) }
     fun deleteRoutine(id: String) = store.update { u -> u.copy(routines = u.routines.filterNot { it.id == id }) }
+    fun clearHistory() = store.clearHistory()
+    fun setNotificationsEnabled(on: Boolean) = store.setNotificationsEnabled(on)
 
     fun newId(): String = UUID.randomUUID().toString()
+}
+
+fun Intent.toMode(): RoutineMode = when (this) {
+    Intent.NEXT -> RoutineMode.NEXT
+    Intent.ARRIVE_BY -> RoutineMode.ARRIVE_BY
+    Intent.DEPART_AT -> RoutineMode.DEPART_AT
 }

@@ -27,6 +27,7 @@ fun NearbyScreen(vm: TutViewModel, requestLocation: () -> Unit, modifier: Modifi
     val user by vm.user.collectAsStateWithLifecycle()
     val now by vm.now.collectAsStateWithLifecycle()
     val error by vm.loadError.collectAsStateWithLifecycle()
+    val suggestions by vm.suggestions.collectAsStateWithLifecycle()
     val ctx = LocalContext.current
 
     Column(modifier.fillMaxSize()) {
@@ -57,6 +58,9 @@ fun NearbyScreen(vm: TutViewModel, requestLocation: () -> Unit, modifier: Modifi
             else d.stops.values.sortedBy { it.name }.map { it to null }
 
         LazyColumn(contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)) {
+            items(suggestions, key = { "sug-" + it.destName }) { s ->
+                SuggestionCard(s, d, now.hour * 60 + now.minute, vm::acceptSuggestion)
+            }
             items(stops, key = { it.first.id }) { (stop, dist) ->
                 StopCard(vm, d, stop, dist, stop.id in user.favoriteStopIds, now.hour * 60 + now.minute)
             }

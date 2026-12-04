@@ -144,8 +144,14 @@ class Assistant(private val data: TransitData, private val planner: Planner = Pl
         return when (intent) {
             Intent.ARRIVE_BY -> {
                 val deadline = time ?: now
-                val js = planner.arriveBy(origins, dests, dayType, deadline)
-                if (js.isEmpty()) Answer("Não encontrei autocarros que cheguem a $destName até às ${formatTime(deadline)}.", js, q)
+                // Só opções a que ainda se chega a tempo (sair a partir de agora)
+                val all = planner.arriveBy(origins, dests, dayType, deadline, count = 20)
+                val js = all.filter { it.leaveAt >= now }.take(3)
+                if (js.isEmpty() && all.isNotEmpty() && deadline > now)
+                    Answer("Já não dá para chegar a $destName às ${formatTime(deadline)} de autocarro. O último que servia saía às ${formatTime(all.first().leaveAt)}.", emptyList(), q)
+                else if (js.isEmpty() && deadline <= now)
+                    Answer("As ${formatTime(deadline)} já passaram. Veja o próximo autocarro ou pergunte por outra hora.", emptyList(), q)
+                else if (js.isEmpty()) Answer("Não encontrei autocarros que cheguem a $destName até às ${formatTime(deadline)}.", js, q)
                 else {
                     val j = js.first()
                     val alt = js.drop(1).joinToString(" ou ") { "${formatTime(it.departure)} (${stopName(it.boardingStopId)})" }

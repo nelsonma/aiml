@@ -26,6 +26,8 @@ import pt.tut.core.*
 fun LinesScreen(vm: TutViewModel, modifier: Modifier = Modifier) {
     val data by vm.transit.collectAsStateWithLifecycle()
     val user by vm.user.collectAsStateWithLifecycle()
+    val history by vm.history.collectAsStateWithLifecycle()
+    val notif by vm.notificationsEnabled.collectAsStateWithLifecycle()
     val d = data ?: return
     val ctx = LocalContext.current
     var selectedLine by remember { mutableStateOf<String?>(null) }
@@ -90,6 +92,21 @@ fun LinesScreen(vm: TutViewModel, modifier: Modifier = Modifier) {
             Button(onClick = { importer.launch(arrayOf("application/json", "text/plain", "*/*")) }) { Text("Importar horários") }
             Spacer(Modifier.width(8.dp))
             OutlinedButton(onClick = { vm.resetData() }) { Text("Repor originais") }
+        }
+
+        Text("Sugestões inteligentes", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 24.dp))
+        Text(
+            "A app aprende com as suas consultas (dia, hora e sítio) para sugerir logo o percurso ao abrir, no widget e com avisos. " +
+                "O histórico fica só neste telemóvel.",
+            style = MaterialTheme.typography.bodySmall,
+        )
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
+            Text("Avisar quando for hora de sair", Modifier.weight(1f))
+            Switch(checked = notif, onCheckedChange = { vm.setNotificationsEnabled(it) })
+        }
+        Text("Consultas guardadas: ${history.size}", style = MaterialTheme.typography.bodySmall)
+        OutlinedButton(onClick = { vm.clearHistory() }, enabled = history.isNotEmpty(), modifier = Modifier.padding(top = 4.dp)) {
+            Text("Apagar histórico")
         }
     }
 }

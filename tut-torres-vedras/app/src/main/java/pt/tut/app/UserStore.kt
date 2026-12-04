@@ -4,25 +4,77 @@ import android.content.Context
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
+import pt.tut.core.HistoryEntry
 import pt.tut.core.UserData
 
-/** Guarda favoritos, sítios e habituais em SharedPreferences (JSON). */
-class UserStore(context: Context) {
+/**
+ * Tudo o que é do utilizador, guardado só no telemóvel (SharedPreferences, JSON):
+ * favoritos, sítios, habituais, histórico de consultas e definições.
+ * Uma única instância por processo, partilhada pela app, widget e notificações.
+ */
+class UserStore private constructor(context: Context) {
     private val prefs = context.getSharedPreferences("tut_user", Context.MODE_PRIVATE)
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
-    private val _data = MutableStateFlow(load())
+    private val historySerializer = ListSerializer(HistoryEntry.serializer())
+
+    private val _data = MutableStateFlow(
+        prefs.getString(KEY_USER, null)?.let { runCatching { json.decodeFromString(UserData.serializer(), it) }.getOrNull() } ?: UserData()
+    )
     val data: StateFlow<UserData> = _data.asStateFlow()
 
-    private fun load(): UserData =
-        prefs.getString(KEY, null)?.let { runCatching { json.decodeFromString(UserData.serializer(), it) }.getOrNull() }
-            ?: UserData()
+    private val _history = MutableStateFlow(
+        prefs.getString(KEY_HISTORY, null)?.let { runCatching { json.decodeFromString(historySerializer, it) }.getOrNull() } ?: emptyList()
+    )
+    val history: StateFlow<List<HistoryEntry>> = _history.asStateFlow()
 
+    private val _notifications = MutableStateFlow(prefs.getBoolean(KEY_NOTIF, true))
+    val notificationsEnabled: StateFlow<Boolean> = _notifications.asStateFlow()
+
+    @Synchronized
     fun update(transform: (UserData) -> UserData) {
         val new = transform(_data.value)
         _data.value = new
-        prefs.edit().putString(KEY, json.encodeToString(UserData.serializer(), new)).apply()
+        prefs.edit().putString(KEY_USER, json.encodeToString(UserData.serializer(), new)).apply()
     }
 
-    private companion object { const val KEY = "user_data" }
+    @Synchronized
+    fun addHistory(e: HistoryEntry) {
+        val last = _history.value.lastOrNull()
+        // Evita duplicados quando a mesma consulta é repetida no mesmo minuto
+        if (last != null && last.epochDay == e.epochDay && last.minuteOfDay == e.minuteOfDay && last.destKey == e.destKey) return
+        val new = (_history.value + e).takeLast(MAX_HISTORY)
+        _history.value = new
+        prefs.edit().putString(KEY_HISTORY, json.encodeToString(historySerializer, new)).apply()
+    }
+
+    fun clearHistory() {
+        _history.value = emptyList()
+        prefs.edit().remove(KEY_HISTORY).apply()
+    }
+
+    fun setNotificationsEnabled(on: Boolean) {
+        _notifications.value = on
+        prefs.edit().putBoolean(KEY_NOTIF, on).apply()
+    }
+
+    /** Marca uma notificação como enviada; devolve false se já tinha sido enviada. */
+    fun markNotified(key: String): Boolean {
+        if (prefs.getString(KEY_LAST_NOTIF, null) == key) return false
+        prefs.edit().putString(KEY_LAST_NOTIF, key).apply()
+        return true
+    }
+
+    companion object {
+        private const val KEY_USER = "user_data"
+        private const val KEY_HISTORY = "history"
+        private const val KEY_NOTIF = "notifications"
+        private const val KEY_LAST_NOTIF = "last_notification"
+        private const val MAX_HISTORY = 400
+
+        @Volatile private var instance: UserStore? = null
+        fun get(context: Context): UserStore =
+            instance ?: synchronized(this) { instance ?: UserStore(context.applicationContext).also { instance = it } }
+    }
 }
