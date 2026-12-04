@@ -1,8 +1,8 @@
 {
- "versionCode": 14,
- "versionName": "2.7.1",
+ "versionCode": 15,
+ "versionName": "2.8",
  "apkUrl": "https://raw.githubusercontent.com/nelsonma/aiml/claude/torres-vedras-transport-app-hkxf9y/tut-torres-vedras/dist/TUT-Modo-Rota.apk",
- "notes": "Assinatura Cernio Labs no menu das atualizações",
+ "notes": "Atualizações a partir do novo endereço de distribuição",
  "dataVersion": "2026-12-04 (horários: PDFs Barraqueiro Oeste; paragens e percursos: OpenStreetMap)",
  "dataUrl": "https://raw.githubusercontent.com/nelsonma/aiml/claude/torres-vedras-transport-app-hkxf9y/tut-torres-vedras/dist/tut_data.json"
 }
