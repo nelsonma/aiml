@@ -43,8 +43,11 @@ telemóvel: no dia de anos aparece uma surpresa e as missões valem XP a dobrar.
 
 * **Mapa** (em Perto › Mapa, OpenStreetMap): os percursos das linhas pelas ruas e todas as paragens em
   círculos grandes, com as cores das linhas que lá passam (contorno dourado = favorita) e o nome a partir
-  de zoom 15–16. Filtro por linha no topo; tocar numa paragem abre as próximas partidas e ☆ favorita;
-  ◎ centra na sua posição. "Ver no mapa" numa viagem desenha os troços de autocarro com a cor de cada linha e os
+  de zoom 15–16. Filtro por linha no topo; ◎ centra na sua posição.
+* **Tocar numa paragem:** distância e minutos a pé, ☆ favorita e os próximos autocarros (hora, linha,
+  para onde vão). Em cada um, **Ir** diz como chegar lá a tempo: a pé (com a hora limite para sair),
+  com outro autocarro até essa paragem, ou que já não dá. Daí pode **Ver no mapa**, começar uma
+  **▶ Missão** ou pedir **🔔 Avisar** (notificação 2 min antes da hora de sair). "Ver no mapa" numa viagem desenha os troços de autocarro com a cor de cada linha e os
   troços a pé a tracejado, desde a sua posição.
 * **Mistura de autocarro e a pé:** o planeador considera as paragens até ~800 m (caminhar até uma paragem
   mais longe pode compensar), mudanças de autocarro a pé entre paragens até ~450 m, e diz quando ir

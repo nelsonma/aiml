@@ -119,3 +119,36 @@ class WalkingTest {
         println(ans.summary)
     }
 }
+
+class CatchTest {
+    private val data = TransitData.parse(
+        listOf("../app/src/main/assets/tut_data.json", "app/src/main/assets/tut_data.json").map(::File).first { it.exists() }.readText()
+    )
+    private val planner = Planner(data)
+    private val term = data.stops.getValue("TERM")
+
+    @Test fun atTheStop() {
+        val p = CatchPlanner.plan(data, planner, term.lat, term.lon, "TERM", 10 * 60 + 30, 10 * 60, DayType.WEEKDAY)
+        assertEquals(CatchPlan.Kind.AT_STOP, p.kind)
+        assertTrue(p.summary.contains("30 min"), p.summary)
+    }
+
+    @Test fun shortWalk() {
+        val p = CatchPlanner.plan(data, planner, term.lat, term.lon, "GNR", 10 * 60 + 15, 10 * 60, DayType.WEEKDAY)
+        assertEquals(CatchPlan.Kind.WALK, p.kind)
+        assertEquals(10 * 60 + 15 - p.walkMin - 1, p.leaveBy)
+        println(p.summary)
+    }
+
+    @Test fun farAwayUsesBusOrTooLate() {
+        val paul = data.stops.getValue("CHAGAS")
+        val arena = planner.nextDepartures("ARENA", DayType.WEEKDAY, 12 * 60, 1).first()
+        val p = CatchPlanner.plan(data, planner, paul.lat, paul.lon, "ARENA", arena.time, 10 * 60, DayType.WEEKDAY)
+        assertEquals(CatchPlan.Kind.BUS, p.kind, p.summary) // ~56 min a pé: propõe o autocarro
+        assertTrue(p.leaveBy!! >= 10 * 60)
+        if (p.kind == CatchPlan.Kind.BUS) assertTrue(p.journey!!.arrival < arena.time)
+        println(p.summary)
+        val late = CatchPlanner.plan(data, planner, paul.lat, paul.lon, "ARENA", arena.time, arena.time - 2, DayType.WEEKDAY)
+        assertEquals(CatchPlan.Kind.TOO_LATE, late.kind)
+    }
+}

@@ -1,8 +1,8 @@
 {
- "versionCode": 4,
- "versionName": "1.2",
+ "versionCode": 5,
+ "versionName": "1.3",
  "apkUrl": "https://raw.githubusercontent.com/nelsonma/aiml/claude/torres-vedras-transport-app-hkxf9y/tut-torres-vedras/dist/TUT-Modo-Rota.apk",
- "notes": "Paragens nas posições reais (OpenStreetMap): agora 95 paragens em vez de 29. Mapa com os percursos das linhas pelas ruas, paragens grandes com as cores das linhas e nomes, filtro por linha e partidas ao tocar numa paragem.",
+ "notes": "Ao tocar numa paragem: distância, para onde vai cada autocarro e botão Ir em cada horário (a pé, com outro autocarro ou já não dá), com Ver no mapa, Missão e aviso para sair.",
  "dataVersion": "2026-12-04 (horários: PDFs Barraqueiro Oeste; paragens e percursos: OpenStreetMap)",
  "dataUrl": "https://raw.githubusercontent.com/nelsonma/aiml/claude/torres-vedras-transport-app-hkxf9y/tut-torres-vedras/dist/tut_data.json"
 }

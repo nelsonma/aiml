@@ -11,6 +11,7 @@ import android.view.MotionEvent
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -52,10 +53,12 @@ fun StopsMap(vm: TutViewModel, data: TransitData, modifier: Modifier = Modifier)
     val density = ctx.resources.displayMetrics.density
     val loc by vm.location.collectAsStateWithLifecycle()
     val journey by vm.mapJourney.collectAsStateWithLifecycle()
+    val walkPlan by vm.mapWalk.collectAsStateWithLifecycle()
     val user by vm.user.collectAsStateWithLifecycle()
     vm.now.collectAsStateWithLifecycle().value // atualiza as partidas a cada minuto
     var centeredOnUser by remember { mutableStateOf(false) }
     var lastJourney by remember { mutableStateOf<Journey?>(null) }
+    var lastWalk by remember { mutableStateOf<CatchPlan?>(null) }
     var selected by remember { mutableStateOf<String?>(null) }
     var lineFilter by remember { mutableStateOf<String?>(null) }
 
@@ -149,6 +152,22 @@ fun StopsMap(vm: TutViewModel, data: TransitData, modifier: Modifier = Modifier)
                 }
             }
 
+            // A pé até uma paragem (para apanhar um autocarro)
+            val w = walkPlan
+            if (w != null) loc?.let { l ->
+                data.stops[w.stopId]?.let { s ->
+                    mv.overlays.add(Polyline(mv).apply {
+                        setPoints(listOf(GeoPoint(l.latitude, l.longitude), gp(s)))
+                        infoWindow = null
+                        outlinePaint.apply {
+                            color = android.graphics.Color.WHITE; strokeWidth = 5f * density
+                            pathEffect = DashPathEffect(floatArrayOf(7f * density, 6f * density), 0f)
+                            strokeCap = Paint.Cap.ROUND
+                        }
+                    })
+                }
+            }
+
             // Paragens
             stopsOverlay.items = data.stops.values.mapNotNull { s ->
                 val lines = stopLines[s.id].orEmpty()
@@ -157,7 +176,7 @@ fun StopsMap(vm: TutViewModel, data: TransitData, modifier: Modifier = Modifier)
                     stop = s,
                     colors = lines.map { parseColor(it.color).toArgbInt() }.ifEmpty { listOf(0xFF888888.toInt()) },
                     emphasis = when {
-                        s.id == selected -> 3
+                        s.id == selected || s.id == walkPlan?.stopId -> 3
                         j != null && (s.id == j.boardingStopId || s.id == j.alightingStopId) -> 3
                         s.id in onRoute -> 2
                         s.id in user.favoriteStopIds -> 1
@@ -187,6 +206,11 @@ fun StopsMap(vm: TutViewModel, data: TransitData, modifier: Modifier = Modifier)
                 val pts = j.legs.flatMap { data.legPath(it) }.map { GeoPoint(it.first, it.second) } +
                     listOfNotNull(loc?.let { GeoPoint(it.latitude, it.longitude) })
                 if (pts.size >= 2) mv.post { mv.zoomToBoundingBox(BoundingBox.fromGeoPoints(pts).increaseByScale(1.3f), true) }
+            } else if (j == null && walkPlan != null && walkPlan != lastWalk) {
+                lastWalk = walkPlan
+                val s = data.stops[walkPlan!!.stopId]
+                val pts = listOfNotNull(s?.let(::gp), loc?.let { GeoPoint(it.latitude, it.longitude) })
+                if (pts.size >= 2) mv.post { mv.zoomToBoundingBox(BoundingBox.fromGeoPoints(pts).increaseByScale(1.5f), true) }
             } else if (j == null && !centeredOnUser && loc != null) {
                 centeredOnUser = true
                 val here = GeoPoint(loc!!.latitude, loc!!.longitude)
@@ -203,6 +227,16 @@ fun StopsMap(vm: TutViewModel, data: TransitData, modifier: Modifier = Modifier)
                         Text("${formatTime(j.departure)} ${data.stops[j.boardingStopId]?.name} → ${formatTime(j.arrival)}",
                             Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, maxLines = 2)
                         TextButton(onClick = { vm.showOnMap(null) }) { Text("Limpar") }
+                    }
+                }
+            }
+            walkPlan?.let { w ->
+                Card(Modifier.padding(start = 10.dp, end = 10.dp, top = 10.dp).fillMaxWidth()) {
+                    Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("🚶 ${w.walkMin} min até ${data.stops[w.stopId]?.name} · autocarro às ${formatTime(w.busTime)}" +
+                            (w.leaveBy?.let { "\nSair até às ${formatTime(it)}" } ?: ""),
+                            Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                        TextButton(onClick = { vm.showWalkOnMap(null) }) { Text("Limpar") }
                     }
                 }
             }
@@ -247,33 +281,99 @@ private fun LineDot(line: Line) {
     Surface(shape = androidx.compose.foundation.shape.CircleShape, color = c, modifier = Modifier.fillMaxSize()) {}
 }
 
-/** Cartão com as próximas partidas da paragem tocada no mapa. */
+/** Cartão da paragem tocada no mapa: distância, próximas partidas e "Ir" para apanhar uma delas. */
 @Composable
 private fun StopSheet(
     vm: TutViewModel, data: TransitData, s: Stop, lines: List<Line>, favorite: Boolean,
     onClose: () -> Unit, modifier: Modifier,
 ) {
     val nowMin = vm.minutesNow()
+    val loc by vm.location.collectAsStateWithLifecycle()
+    val start = LocalStartMission.current
+    var plan by remember(s.id) { mutableStateOf<CatchPlan?>(null) }
+    var noLocation by remember(s.id) { mutableStateOf(false) }
     Card(modifier.padding(10.dp).fillMaxWidth()) {
-        Column(Modifier.padding(14.dp)) {
+        Column(Modifier.padding(14.dp).heightIn(max = 460.dp).verticalScroll(rememberScrollState())) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(s.name, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 TextButton(onClick = { vm.toggleFavorite(s.id) }) { Text(if (favorite) "★" else "☆", style = MaterialTheme.typography.titleLarge) }
                 TextButton(onClick = onClose) { Text("✕") }
             }
-            Row(Modifier.padding(vertical = 4.dp)) { lines.forEach { LineBadge(it, Modifier.padding(end = 6.dp)) } }
+            Row(Modifier.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                lines.forEach { LineBadge(it, Modifier.padding(end = 6.dp)) }
+                loc?.let { l ->
+                    val m = Geo.distanceMeters(l.latitude, l.longitude, s.lat, s.lon)
+                    Text(
+                        if (m < CatchPlanner.AT_STOP_M) "Está aqui" else "${distText(m)} · ${Geo.walkMinutes(m)} min a pé",
+                        style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(start = 4.dp),
+                    )
+                }
+            }
+            Text("Próximos autocarros", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp, bottom = 2.dp))
             val deps = vm.nextDepartures(s.id, 4)
             if (deps.isEmpty()) Text("Sem mais partidas hoje.", style = MaterialTheme.typography.bodyMedium)
             deps.forEach { d ->
+                val selected = plan?.busTime == d.time
                 Row(Modifier.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(formatTime(d.time), fontWeight = FontWeight.Bold, modifier = Modifier.width(56.dp))
+                    Column(Modifier.width(62.dp)) {
+                        Text(formatTime(d.time), fontWeight = FontWeight.Bold)
+                        Text("${d.time - nowMin} min", style = MaterialTheme.typography.labelSmall)
+                    }
                     LineBadge(data.lines[d.trip.lineId], Modifier.padding(end = 6.dp))
-                    Text("daqui a ${d.time - nowMin} min", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                    Text("→ ${direction(data, d)}", Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, maxLines = 2)
+                    if (selected) OutlinedButton(onClick = { plan = null }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text("Ir") }
+                    else Button(onClick = {
+                        val p = vm.catchPlan(s.id, d.time)
+                        noLocation = p == null
+                        plan = p
+                    }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text("Ir") }
+                }
+            }
+            if (noLocation) Text("Ative a localização para saber como chegar a esta paragem.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 6.dp))
+            plan?.let { p ->
+                Card(Modifier.padding(top = 8.dp).fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+                    Column(Modifier.padding(10.dp)) {
+                        Text(when (p.kind) {
+                            CatchPlan.Kind.AT_STOP -> "✅ Já está na paragem"
+                            CatchPlan.Kind.WALK -> "🚶 Ir a pé"
+                            CatchPlan.Kind.BUS -> "🚌 Ir de autocarro"
+                            CatchPlan.Kind.TOO_LATE -> "⏱ Já não dá"
+                        }, fontWeight = FontWeight.Bold)
+                        Text(p.summary, style = MaterialTheme.typography.bodyMedium)
+                        Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            when (p.kind) {
+                                CatchPlan.Kind.WALK -> TextButton(onClick = { vm.showWalkOnMap(p) }) { Text("Ver no mapa") }
+                                CatchPlan.Kind.BUS -> p.journey?.let { j ->
+                                    TextButton(onClick = { vm.showOnMap(j) }) { Text("Ver no mapa") }
+                                    if (start != null) TextButton(onClick = { start(j, s.name, p.busTime) }) { Text("▶ Missão") }
+                                }
+                                else -> {}
+                            }
+                            val leave = p.leaveBy
+                            if (leave != null && leave - 2 > nowMin) TextButton(onClick = { vm.remindToLeave(p) }) { Text("🔔 Avisar") }
+                        }
+                    }
                 }
             }
         }
     }
 }
+
+/** Para onde vai o autocarro a partir desta paragem: nas linhas circulares, depois do ponto mais afastado vai para o Terminal. */
+private fun direction(data: TransitData, d: Departure): String {
+    val sts = d.trip.stopTimes
+    val first = data.stops[sts.first().stopId] ?: return shortHeadsign(d.trip.headsign)
+    val far = sts.indices.maxByOrNull { i -> data.stops[sts[i].stopId]?.let { Geo.distanceMeters(first.lat, first.lon, it.lat, it.lon) } ?: 0.0 } ?: 0
+    val loop = sts.first().stopId == sts.last().stopId
+    return if (loop && d.index >= far) "${data.stops[sts.last().stopId]?.name ?: "Terminal"}"
+    else shortHeadsign(d.trip.headsign)
+}
+
+private fun shortHeadsign(h: String) = h.replace(Regex("\\s*\\(circular, volta ao Terminal\\)"), "").ifBlank { h }
+
+private fun distText(m: Double) = if (m < 1000) "${(m / 10).toInt() * 10} m" else String.format(java.util.Locale("pt", "PT"), "%.1f km", m / 1000)
 
 private data class StopDraw(val stop: Stop, val colors: List<Int>, val emphasis: Int, val favorite: Boolean, val big: Boolean)
 

@@ -188,7 +188,34 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---- mapa ----
     fun setMapMode(on: Boolean) { _mapMode.value = on }
-    fun showOnMap(j: Journey?) { _mapJourney.value = j; if (j != null) _mapMode.value = true }
+    fun showOnMap(j: Journey?) { _mapJourney.value = j; _mapWalk.value = null; if (j != null) _mapMode.value = true }
+
+    /** Percurso a pé até uma paragem (para apanhar um autocarro), desenhado no mapa. */
+    private val _mapWalk = MutableStateFlow<CatchPlan?>(null)
+    val mapWalk: StateFlow<CatchPlan?> = _mapWalk.asStateFlow()
+    fun showWalkOnMap(p: CatchPlan?) { _mapWalk.value = p; if (p != null) { _mapJourney.value = null; _mapMode.value = true } }
+
+    /** Como chegar a [stopId] a tempo do autocarro das [busTime]; nulo sem localização. */
+    fun catchPlan(stopId: String, busTime: Int): CatchPlan? {
+        val d = _transit.value ?: return null
+        val p = planner ?: return null
+        val l = _location.value ?: return null
+        _now.value = LocalDateTime.now()
+        return CatchPlanner.plan(d, p, l.latitude, l.longitude, stopId, busTime, minutesNow(), dayType())
+    }
+
+    /** Avisa 2 min antes da hora de sair. */
+    fun remindToLeave(plan: CatchPlan) {
+        val leave = plan.leaveBy ?: return
+        val stop = _transit.value?.stops?.get(plan.stopId)?.name ?: plan.stopId
+        val today = _now.value.toLocalDate().atStartOfDay()
+        val at = today.plusMinutes((leave - 2).toLong())
+        val title = "Saia agora para $stop"
+        val text = plan.summary
+        _toast.value = if (ReminderWorker.schedule(getApplication(), at, title, text))
+            "Aviso marcado para as ${formatTime(leave - 2)}."
+        else "Já está na hora de sair!"
+    }
 
     // ---- tempo ----
     fun dayType(): DayType = ServiceCalendar.dayType(_now.value.toLocalDate())
