@@ -18,7 +18,11 @@ data class Trip(
     val headsign: String,
     val dayType: DayType,
     val stopTimes: List<StopTime>,
+    val patternId: String = "",
 )
+
+/** Traçado de um padrão; [stopShapeIdx] dá, para cada paragem do padrão, o índice do ponto correspondente. */
+data class PatternShape(val lineId: String, val points: List<Pair<Double, Double>>, val stopShapeIdx: List<Int>)
 
 /** Um troço feito dentro de um único autocarro. */
 data class Leg(

@@ -33,6 +33,10 @@ ficheiro novo diretamente no telemóvel (**Linhas › Dados › Importar horári
 * **stops** – paragens com coordenadas GPS (graus decimais). Obter no Google Maps / OpenStreetMap.
 * **patterns** – um percurso (sentido) de uma linha: a sequência de paragens e `offset`, os minutos
   desde a primeira paragem. Se uma linha tiver variantes (ex.: "via Catefica"), crie um padrão para cada.
+* **shape** (opcional) – traçado do padrão, lista de `[lat, lon]`, para desenhar no mapa; cada paragem do
+  padrão pode ter `shapeIdx`, o índice do ponto do traçado onde fica.
+* **revision** (opcional, no topo) – número da revisão dos dados; um ficheiro descarregado só substitui
+  o que vem dentro da app se a revisão não for menor.
 * **schedules** – horas de partida **da primeira paragem** do padrão. Use `departures` (lista de horas)
   e/ou `every` (de X a Y a cada N minutos).
 * **days** – `WEEKDAY` (dias úteis), `SATURDAY`, `SUNDAY`/`HOLIDAY` (domingos e feriados).

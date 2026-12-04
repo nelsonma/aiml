@@ -17,10 +17,11 @@ object TransitRepository {
 
     suspend fun get(ctx: Context): TransitData = mutex.withLock {
         cached ?: withContext(Dispatchers.IO) {
+            val bundled = TransitData.parse(ctx.assets.open("tut_data.json").bufferedReader().use { it.readText() })
             val f = importedFile(ctx)
-            val text = if (f.exists()) f.readText()
-            else ctx.assets.open("tut_data.json").bufferedReader().use { it.readText() }
-            TransitData.parse(text)
+            val imported = if (f.exists()) runCatching { TransitData.parse(f.readText()) }.getOrNull() else null
+            // um ficheiro descarregado antes de uma versão nova da app não substitui dados mais recentes
+            if (imported != null && imported.revision >= bundled.revision) imported else bundled
         }.also { cached = it }
     }
 

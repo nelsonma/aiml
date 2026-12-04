@@ -16,6 +16,8 @@ data class FeedFile(
     val version: String,
     val source: String = "",
     val isSample: Boolean = false,
+    /** Revisão dos dados: um ficheiro descarregado só substitui o da app se não for mais antigo. */
+    val revision: Int = 0,
     val stops: List<FeedStop>,
     val lines: List<FeedLine>,
 )
@@ -38,10 +40,12 @@ data class FeedPattern(
     val headsign: String,
     val stops: List<FeedPatternStop>,
     val schedules: List<FeedSchedule>,
+    /** Traçado do percurso: lista de [lat, lon]. */
+    val shape: List<List<Double>> = emptyList(),
 )
 
 @Serializable
-data class FeedPatternStop(val stop: String, val offset: Int)
+data class FeedPatternStop(val stop: String, val offset: Int, val shapeIdx: Int = -1)
 
 @Serializable
 data class FeedSchedule(
@@ -62,6 +66,9 @@ class TransitData(
     val stops: Map<String, Stop>,
     val lines: Map<String, Line>,
     val trips: List<Trip>,
+    /** Traçado real de cada padrão (id do padrão → forma). */
+    val shapes: Map<String, PatternShape> = emptyMap(),
+    val revision: Int = 0,
 ) {
     /** Para cada paragem: (viagem, índice da paragem na viagem). */
     val tripsAtStop: Map<String, List<Pair<Trip, Int>>> =
@@ -75,9 +82,38 @@ class TransitData(
     fun withStopPositions(positions: Map<String, StopPosition>): TransitData {
         if (positions.isEmpty()) return this
         val newStops = stops.mapValues { (id, s) ->
-            positions[id]?.let { s.copy(lat = it.lat, lon = it.lon, approx = false) } ?: s
+            // só as paragens com posição estimada podem ser corrigidas à mão
+            positions[id]?.takeIf { s.approx }?.let { s.copy(lat = it.lat, lon = it.lon, approx = false) } ?: s
         }
-        return TransitData(version, source, isSample, newStops, lines, trips)
+        return TransitData(version, source, isSample, newStops, lines, trips, shapes, revision)
+    }
+
+    /** Índices (na viagem) da paragem de entrada e de saída de um troço. */
+    fun legStopRange(leg: Leg): IntRange {
+        val sts = leg.trip.stopTimes
+        val from = sts.indexOfFirst { it.stopId == leg.fromStopId && it.time == leg.departure }
+            .takeIf { it >= 0 } ?: sts.indexOfFirst { it.stopId == leg.fromStopId }
+        val to = (from + 1 until sts.size).firstOrNull { sts[it].stopId == leg.toStopId && sts[it].time == leg.arrival }
+            ?: (from + 1 until sts.size).firstOrNull { sts[it].stopId == leg.toStopId } ?: from
+        return from..to
+    }
+
+    /** Paragens percorridas num troço, por ordem. */
+    fun legStops(leg: Leg): List<String> {
+        val r = legStopRange(leg)
+        return if (r.first >= 0 && r.last > r.first) leg.trip.stopTimes.subList(r.first, r.last + 1).map { it.stopId }
+        else listOf(leg.fromStopId, leg.toStopId)
+    }
+
+    /** Pontos (lat, lon) para desenhar um troço pelas ruas que o autocarro faz. */
+    fun legPath(leg: Leg): List<Pair<Double, Double>> {
+        val byStops = legStops(leg).mapNotNull { stops[it] }.map { it.lat to it.lon }
+        val shape = shapes[leg.trip.patternId] ?: return byStops
+        val r = legStopRange(leg)
+        if (r.first < 0 || r.last <= r.first || shape.stopShapeIdx.size != leg.trip.stopTimes.size) return byStops
+        val a = shape.stopShapeIdx[r.first]; val b = shape.stopShapeIdx[r.last]
+        if (a < 0 || b <= a || b >= shape.points.size) return byStops
+        return listOfNotNull(byStops.firstOrNull()) + shape.points.subList(a, b + 1) + listOfNotNull(byStops.lastOrNull())
     }
 
     /** Linhas que passam em cada paragem. */
@@ -123,11 +159,17 @@ class TransitData(
                             headsign = p.headsign,
                             dayType = dt,
                             stopTimes = p.stops.map { StopTime(it.stop, start + it.offset) },
+                            patternId = p.id,
                         )
                     }
                 }
             }
-            return TransitData(feed.version, feed.source, feed.isSample, stops, lines, trips)
+            val shapes = feed.lines.flatMap { line ->
+                line.patterns.filter { it.shape.size >= 2 }.map { p ->
+                    p.id to PatternShape(line.id, p.shape.map { it[0] to it[1] }, p.stops.map { it.shapeIdx })
+                }
+            }.toMap()
+            return TransitData(feed.version, feed.source, feed.isSample, stops, lines, trips, shapes, feed.revision)
         }
 
         fun dayTypeOf(s: String): DayType = when (s.uppercase()) {

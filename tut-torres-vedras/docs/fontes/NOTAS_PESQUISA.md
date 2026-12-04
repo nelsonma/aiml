@@ -1,5 +1,24 @@
 # TUT – Transportes Urbanos de Torres Vedras: research notes (updated 2026-12-04)
 
+## UPDATE (v1.2): real stops and routes from OpenStreetMap
+- The OSM API (api.openstreetmap.org) was reachable even though the Overpass mirrors were not. OSM has full
+  PTv2 route relations for every TUT line, operator Barraqueiro Oeste, network TUT:
+  794 via Arneiros 21018000, 794 via Catefica 21018001, 796 11484122, 797 18611889, 798 18612047,
+  799 18612006. Copies are in `docs/fontes/osm/rel_<id>.osm`, fetched with `/api/0.6/relation/<id>/full`.
+- Their stop sequences match the stop lists printed in the PDFs.
+- `tools/osm_to_tut.py docs/fontes/horarios_pdf.json docs/fontes/osm <out>` builds `tut_data.json`:
+  - Platforms with the same name within 180 m become one stop; the terminal platforms of all lines are one stop.
+  - The old timing-point ids (TERM, ESMT, …) are kept, so saved favourites still work.
+  - PDF offsets are kept exactly. The other stops are interpolated by distance along the route.
+  - A simplified route shape is added for the map.
+  - Result: 95 stops, all with `approx` false.
+- Timing points that are not OSM stop names were matched as follows:
+  - "João Pereira" → Bombas da Galp (EN8).
+  - "Sarge, Quinta V. d'Amor" → Casal Figueiras (the loop's far end).
+  - "Humberto Delgado" → Loja do Cidadão.
+  - "Paúl" (796) → Paúl, R. Luís de Camões.
+- The approximate-coordinates notes below are superseded.
+
 ## Summary
 - Official timetables: **FOUND and converted.** The source is the operator's current PDFs (Barraqueiro Oeste).
 - `tut_data.json`: 5 lines (794, 796, 797, 798, 799), 6 patterns, 29 stops, 151 trips. `"isSample": false`.

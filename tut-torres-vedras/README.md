@@ -18,9 +18,10 @@ tempo a pé até à paragem e conhece os feriados nacionais e o municipal (11 de
 > 797 (Vermelha – Sarge), 798 (Amarela – Serra da Vila) e 799 (Azul – Hilarião), tirados dos PDFs da
 > Barraqueiro Oeste (https://barraqueiro-oeste.pt/horarios-em-pdf/) em 4 de dezembro de 2026. Fontes e
 > notas em [docs/fontes/NOTAS_PESQUISA.md](docs/fontes/NOTAS_PESQUISA.md).
-> As **coordenadas das paragens são aproximadas** (não foi possível consultar o OpenStreetMap): em cada
-> paragem pode tocar em "Estou nesta paragem" para guardar a posição real. Só estão as paragens com hora
-> nos PDFs. Quando os horários mudarem, gere um novo `tut_data.json` ([formato](docs/FORMATO_DADOS.md)) e
+> **Paragens e percursos reais** (desde a versão 1.2): as 95 paragens das 5 linhas, a ordem por que o
+> autocarro passa e o traçado pelas ruas vêm das relações de rota do OpenStreetMap (© contribuidores
+> OpenStreetMap, ODbL; cópias em `docs/fontes/osm/`). As paragens com hora no PDF mantêm essa hora; nas
+> outras a hora é calculada pela distância ao longo do percurso (`tools/osm_to_tut.py`). Quando os horários mudarem, gere um novo `tut_data.json` ([formato](docs/FORMATO_DADOS.md)) e
 > importe-o em **Linhas › Dados**.
 
 ## Modo Rota (jogo)
@@ -40,8 +41,10 @@ telemóvel: no dia de anos aparece uma surpresa e as missões valem XP a dobrar.
 
 ## Mapa, percursos a pé e seguimento GPS
 
-* **Mapa** (em Perto › Mapa, OpenStreetMap): todas as paragens com a cor da linha; tocar numa paragem mostra
-  as próximas partidas. "Ver no mapa" numa viagem desenha os troços de autocarro com a cor de cada linha e os
+* **Mapa** (em Perto › Mapa, OpenStreetMap): os percursos das linhas pelas ruas e todas as paragens em
+  círculos grandes, com as cores das linhas que lá passam (contorno dourado = favorita) e o nome a partir
+  de zoom 15–16. Filtro por linha no topo; tocar numa paragem abre as próximas partidas e ☆ favorita;
+  ◎ centra na sua posição. "Ver no mapa" numa viagem desenha os troços de autocarro com a cor de cada linha e os
   troços a pé a tracejado, desde a sua posição.
 * **Mistura de autocarro e a pé:** o planeador considera as paragens até ~800 m (caminhar até uma paragem
   mais longe pode compensar), mudanças de autocarro a pé entre paragens até ~450 m, e diz quando ir
@@ -103,7 +106,4 @@ Sem Google Play Services: a localização usa o `LocationManager` do Android. mi
 
 ## Próximos passos possíveis
 
-* Coordenadas reais das paragens (OpenStreetMap) e paragens sem hora nos PDFs.
-* Atualização automática dos horários por download.
-* Mapa com as paragens; transbordos a pé entre paragens próximas.
 * Horários escolares / de verão como tipos de dia adicionais.

@@ -1,210 +1,578 @@
 {
- "version": "2026-12-04 (PDFs Barraqueiro Oeste: 794 em vigor desde 05-01-2026; 796/798/799 desde 07-02-2026; 797 desde 01-07-2026)",
- "source": "Horários oficiais TUT em PDF publicados pela Barraqueiro Oeste (https://barraqueiro-oeste.pt/horarios-em-pdf/ , ficheiros /wp-content/uploads/2026/10/794.pdf, 796.pdf, 797.pdf, 798.pdf, 799.pdf), descarregados a 2026-12-04. Inclui apenas as paragens com horário no PDF (pontos de passagem). ATENÇÃO: coordenadas das paragens são APROXIMADAS (estimativa manual, não OSM) – rever.",
+ "version": "2026-12-04 (horários: PDFs Barraqueiro Oeste; paragens e percursos: OpenStreetMap)",
+ "source": "Horários oficiais TUT (PDF Barraqueiro Oeste, https://barraqueiro-oeste.pt/horarios-em-pdf/). Paragens, ordem e traçado dos percursos: OpenStreetMap (© contribuidores OpenStreetMap, ODbL), relações 21018000, 21018001, 11484122, 18611889, 18612047, 18612006. Horas das paragens sem hora no PDF calculadas pela distância ao longo do percurso.",
  "isSample": false,
+ "revision": 2,
  "stops": [
   {
-   "id": "TERM",
-   "name": "Terminal Rodoviário (Expotorres)",
-   "lat": 39.0886,
-   "lon": -9.2668,
-   "approx": true
+   "id": "APECI",
+   "name": "APECI",
+   "lat": 39.082048,
+   "lon": -9.258671
   },
   {
-   "id": "HDELG",
-   "name": "Av. Gen. Humberto Delgado",
-   "lat": 39.0975,
-   "lon": -9.264,
-   "approx": true
+   "id": "ACRAL",
+   "name": "Acral",
+   "lat": 39.07466,
+   "lon": -9.250927
   },
   {
    "id": "ARENA",
    "name": "Arena Shopping",
-   "lat": 39.0995,
-   "lon": -9.268,
-   "approx": true
+   "lat": 39.100811,
+   "lon": -9.254335
   },
   {
-   "id": "HILAR",
-   "name": "Hilarião",
-   "lat": 39.1075,
-   "lon": -9.272,
-   "approx": true
-  },
-  {
-   "id": "GRACA",
-   "name": "Graça",
-   "lat": 39.0925,
-   "lon": -9.2585,
-   "approx": true
-  },
-  {
-   "id": "FISICA",
-   "name": "Física",
-   "lat": 39.0938,
-   "lon": -9.2618,
-   "approx": true
-  },
-  {
-   "id": "SCUT",
-   "name": "SCUT",
-   "lat": 39.0968,
-   "lon": -9.2605,
-   "approx": true
-  },
-  {
-   "id": "SARGE",
-   "name": "Sarge – Quinta Vale d'Amor",
-   "lat": 39.105,
-   "lon": -9.25,
-   "approx": true
-  },
-  {
-   "id": "VARENES",
-   "name": "Varandas de Arenes",
-   "lat": 39.101,
-   "lon": -9.26,
-   "approx": true
-  },
-  {
-   "id": "CSAUDE",
-   "name": "Centro de Saúde",
-   "lat": 39.087,
-   "lon": -9.26,
-   "approx": true
-  },
-  {
-   "id": "BARRO",
-   "name": "Barro (Escola Primária)",
-   "lat": 39.08,
-   "lon": -9.247,
-   "approx": true
-  },
-  {
-   "id": "SERRAV",
-   "name": "Serra da Vila",
-   "lat": 39.073,
-   "lon": -9.24,
-   "approx": true
-  },
-  {
-   "id": "CAERO",
-   "name": "CAERO / Cenfim",
-   "lat": 39.086,
-   "lon": -9.264,
-   "approx": true
-  },
-  {
-   "id": "VARAT",
-   "name": "Varatojo",
-   "lat": 39.0985,
-   "lon": -9.243,
-   "approx": true
-  },
-  {
-   "id": "CHAGAS",
-   "name": "Chagas (Paúl)",
-   "lat": 39.111,
-   "lon": -9.234,
-   "approx": true
-  },
-  {
-   "id": "PAUL",
-   "name": "Paúl",
-   "lat": 39.112,
-   "lon": -9.231,
-   "approx": true
-  },
-  {
-   "id": "MATOSV",
-   "name": "Matos Velhos",
-   "lat": 39.105,
-   "lon": -9.24,
-   "approx": true
-  },
-  {
-   "id": "FORTE",
-   "name": "Forte de São Vicente",
-   "lat": 39.1012,
-   "lon": -9.256,
-   "approx": true
-  },
-  {
-   "id": "MERCADO",
-   "name": "Mercado Municipal",
-   "lat": 39.0915,
-   "lon": -9.262,
-   "approx": true
-  },
-  {
-   "id": "ESGON",
-   "name": "Escola São Gonçalo",
-   "lat": 39.084,
-   "lon": -9.264,
-   "approx": true
-  },
-  {
-   "id": "PQVALV",
-   "name": "Parque Coronel Vítor Alves",
-   "lat": 39.083,
-   "lon": -9.26,
-   "approx": true
-  },
-  {
-   "id": "ACRAL",
-   "name": "ACRAL",
-   "lat": 39.081,
-   "lon": -9.257,
-   "approx": true
-  },
-  {
-   "id": "JPEREIRA",
-   "name": "João Pereira",
-   "lat": 39.079,
-   "lon": -9.254,
-   "approx": true
+   "id": "ARENESCRUZ",
+   "name": "Arenes, Cruzamento",
+   "lat": 39.093661,
+   "lon": -9.252266
   },
   {
    "id": "ARNEIROS",
    "name": "Arneiros",
-   "lat": 39.07,
-   "lon": -9.256,
-   "approx": true
+   "lat": 39.074514,
+   "lon": -9.223141
   },
   {
-   "id": "LOURIC",
-   "name": "Louriceira",
-   "lat": 39.072,
-   "lon": -9.248,
-   "approx": true
+   "id": "ARNEIROSRU",
+   "name": "Arneiros (Rua da Fonte Nova)",
+   "lat": 39.072754,
+   "lon": -9.225344
   },
   {
-   "id": "ORJARICA",
-   "name": "Orjariça",
-   "lat": 39.075,
-   "lon": -9.245,
-   "approx": true
+   "id": "ASSOCIACAO",
+   "name": "Associação Hilarião",
+   "lat": 39.105308,
+   "lon": -9.265784
+  },
+  {
+   "id": "ASSOCIACAO2",
+   "name": "Associação Reformados Torres Vedras",
+   "lat": 39.083466,
+   "lon": -9.255472
+  },
+  {
+   "id": "HDELG",
+   "name": "Av. Humberto Delgado (Loja do Cidadão)",
+   "lat": 39.089969,
+   "lon": -9.253695
+  },
+  {
+   "id": "AVLIBERDAD",
+   "name": "Av. Liberdade, Junto Seat",
+   "lat": 39.07601,
+   "lon": -9.256444
+  },
+  {
+   "id": "BAIRROALMI",
+   "name": "Bairro Alminhas, Junto n.º3",
+   "lat": 39.08735,
+   "lon": -9.270635
+  },
+  {
+   "id": "BAIRROFONT",
+   "name": "Bairro Fonte Nova",
+   "lat": 39.084088,
+   "lon": -9.254109
+  },
+  {
+   "id": "BAIRROPARO",
+   "name": "Bairro Paródia, Frente Miradouro",
+   "lat": 39.107911,
+   "lon": -9.253509
+  },
+  {
+   "id": "BAIRROPARO2",
+   "name": "Bairro Paródia, R. Manuel Josué",
+   "lat": 39.105751,
+   "lon": -9.252728
+  },
+  {
+   "id": "BAIRROPERN",
+   "name": "Bairro Perna de Pau",
+   "lat": 39.105269,
+   "lon": -9.258995
+  },
+  {
+   "id": "BAIRRODEAR",
+   "name": "Bairro de Arenes",
+   "lat": 39.094278,
+   "lon": -9.251115
+  },
+  {
+   "id": "BARRO",
+   "name": "Barro (Escola Primária)",
+   "lat": 39.070745,
+   "lon": -9.254317
+  },
+  {
+   "id": "BARROCAFEM",
+   "name": "Barro, Café Monte Trigo",
+   "lat": 39.07295,
+   "lon": -9.254293
+  },
+  {
+   "id": "CAERO",
+   "name": "CAERO / Cenfim",
+   "lat": 39.083833,
+   "lon": -9.261575
+  },
+  {
+   "id": "CAMPODAVAR",
+   "name": "Campo da Várzea, Junto ao Tribunal",
+   "lat": 39.090771,
+   "lon": -9.261804
+  },
+  {
+   "id": "CASADOBENF",
+   "name": "Casa do Benfica",
+   "lat": 39.087358,
+   "lon": -9.258856
   },
   {
    "id": "CATEFICA",
-   "name": "Rotunda das Uvas (Catefica)",
-   "lat": 39.078,
-   "lon": -9.244,
-   "approx": true
+   "name": "Catefica (Rotunda das Uvas)",
+   "lat": 39.060458,
+   "lon": -9.241138
   },
   {
-   "id": "QPRIOR",
-   "name": "Rotunda da Quinta do Prior",
-   "lat": 39.08,
-   "lon": -9.25,
-   "approx": true
+   "id": "CATEFICARU",
+   "name": "Catefica (Rua Primeiro de Maio)",
+   "lat": 39.059713,
+   "lon": -9.240702
+  },
+  {
+   "id": "CSAUDE",
+   "name": "Centro de Saúde",
+   "lat": 39.079862,
+   "lon": -9.257305
+  },
+  {
+   "id": "CHOUPALEN9",
+   "name": "Choupal (EN9, cruz. R. Linhas de Torres)",
+   "lat": 39.09629,
+   "lon": -9.262867
+  },
+  {
+   "id": "CLINICACUF",
+   "name": "Clínica CUF",
+   "lat": 39.080596,
+   "lon": -9.258323
+  },
+  {
+   "id": "DECATHLON",
+   "name": "Decathlon",
+   "lat": 39.10071,
+   "lon": -9.243581
+  },
+  {
+   "id": "EN8CRUZORJ",
+   "name": "EN8 Cruz. Orjariça",
+   "lat": 39.06864,
+   "lon": -9.241591
+  },
+  {
+   "id": "ESCOLAHENR",
+   "name": "Escola Henriques Nogueira",
+   "lat": 39.089599,
+   "lon": -9.256152
+  },
+  {
+   "id": "ESCOLAPADR",
+   "name": "Escola Padre Vitor Melicias",
+   "lat": 39.106809,
+   "lon": -9.26563
   },
   {
    "id": "ESMT",
    "name": "Escola Secundária Madeira Torres",
-   "lat": 39.0855,
-   "lon": -9.2665,
-   "approx": true
+   "lat": 39.085058,
+   "lon": -9.258626
+  },
+  {
+   "id": "ESGON",
+   "name": "Escola São Gonçalo",
+   "lat": 39.082485,
+   "lon": -9.261774
+  },
+  {
+   "id": "ESTACAOCP",
+   "name": "Estação CP",
+   "lat": 39.092466,
+   "lon": -9.254624
+  },
+  {
+   "id": "FORTE",
+   "name": "Forte de São Vicente",
+   "lat": 39.099709,
+   "lon": -9.265119
+  },
+  {
+   "id": "FUNDICAODO",
+   "name": "Fundição Dois Portos",
+   "lat": 39.080629,
+   "lon": -9.255278
+  },
+  {
+   "id": "FISICA",
+   "name": "Física",
+   "lat": 39.087482,
+   "lon": -9.25603
+  },
+  {
+   "id": "GNR",
+   "name": "GNR",
+   "lat": 39.091625,
+   "lon": -9.263841
+  },
+  {
+   "id": "GRACA",
+   "name": "Graça (Praça 25 de Abril)",
+   "lat": 39.089943,
+   "lon": -9.258511
+  },
+  {
+   "id": "GRACA5OUTU",
+   "name": "Graça, 5 Outubro",
+   "lat": 39.091228,
+   "lon": -9.258627
+  },
+  {
+   "id": "HILAR",
+   "name": "Hilarião (R. Evaristo Silva)",
+   "lat": 39.106696,
+   "lon": -9.261666
+  },
+  {
+   "id": "HORTANOVA",
+   "name": "Horta Nova",
+   "lat": 39.092295,
+   "lon": -9.261148
+  },
+  {
+   "id": "INALVA5OUT",
+   "name": "Inalva, 5 Outubro",
+   "lat": 39.092359,
+   "lon": -9.25527
+  },
+  {
+   "id": "JARDINSDEA",
+   "name": "Jardins de Arenes, Frente BP",
+   "lat": 39.09985,
+   "lon": -9.248736
+  },
+  {
+   "id": "JPEREIRA",
+   "name": "João Pereira (Bombas da Galp, EN8)",
+   "lat": 39.070327,
+   "lon": -9.244037
+  },
+  {
+   "id": "LARSAOJOSE",
+   "name": "Lar São José",
+   "lat": 39.083207,
+   "lon": -9.260605
+  },
+  {
+   "id": "LOURIC",
+   "name": "Louriceira (R. Principal x R. do Cerrado)",
+   "lat": 39.069885,
+   "lon": -9.228416
+  },
+  {
+   "id": "LOURICEIRA",
+   "name": "Louriceira (Rua Principal)",
+   "lat": 39.071502,
+   "lon": -9.22772
+  },
+  {
+   "id": "MATADOUROM",
+   "name": "Matadouro Municipal",
+   "lat": 39.100466,
+   "lon": -9.259602
+  },
+  {
+   "id": "MATOSV",
+   "name": "Matos Velhos",
+   "lat": 39.106262,
+   "lon": -9.275171
+  },
+  {
+   "id": "MERCADO",
+   "name": "Mercado Municipal",
+   "lat": 39.092825,
+   "lon": -9.257957
+  },
+  {
+   "id": "MUNDOCRIAN",
+   "name": "Mundo Criança",
+   "lat": 39.0669,
+   "lon": -9.256451
+  },
+  {
+   "id": "OLHEIROSXR",
+   "name": "Olheiros, X Rua Salgueiral",
+   "lat": 39.106705,
+   "lon": -9.270566
+  },
+  {
+   "id": "ORJARICA",
+   "name": "Orjariça",
+   "lat": 39.062446,
+   "lon": -9.23562
+  },
+  {
+   "id": "ORJARICARU2",
+   "name": "Orjariça (Rua Luís de Camões)",
+   "lat": 39.061095,
+   "lon": -9.237149
+  },
+  {
+   "id": "ORJARICARU",
+   "name": "Orjariça (Rua de São Vicente)",
+   "lat": 39.063979,
+   "lon": -9.235193
+  },
+  {
+   "id": "PQVALV",
+   "name": "Parque Coronel Vítor Alves",
+   "lat": 39.080555,
+   "lon": -9.256533
+  },
+  {
+   "id": "PARQUEDOCH",
+   "name": "Parque do Choupal",
+   "lat": 39.098058,
+   "lon": -9.260477
+  },
+  {
+   "id": "CHAGAS",
+   "name": "Paúl – Chagas",
+   "lat": 39.106907,
+   "lon": -9.29284
+  },
+  {
+   "id": "PAUL",
+   "name": "Paúl – R. Luís de Camões",
+   "lat": 39.101716,
+   "lon": -9.282079
+  },
+  {
+   "id": "PAULGAVEDR",
+   "name": "Paúl, Gavedra",
+   "lat": 39.109898,
+   "lon": -9.287226
+  },
+  {
+   "id": "PAULPOLIDE",
+   "name": "Paúl, Polidesportivo",
+   "lat": 39.104247,
+   "lon": -9.284365
+  },
+  {
+   "id": "PAULRRIODO",
+   "name": "Paúl, R. Rio do Vale (nascente)",
+   "lat": 39.10041,
+   "lon": -9.28378
+  },
+  {
+   "id": "PAULRRIODO2",
+   "name": "Paúl, R. Rio do Vale (poente)",
+   "lat": 39.100301,
+   "lon": -9.286064
+  },
+  {
+   "id": "PAULRUADAB",
+   "name": "Paúl, Rua da Broeira",
+   "lat": 39.101422,
+   "lon": -9.288174
+  },
+  {
+   "id": "QPRIOR",
+   "name": "Rotunda da Quinta do Prior",
+   "lat": 39.071652,
+   "lon": -9.24808
+  },
+  {
+   "id": "ROTUNDADOS",
+   "name": "Rotunda do Sol Jardim",
+   "lat": 39.083064,
+   "lon": -9.253684
+  },
+  {
+   "id": "RUAANTONIO",
+   "name": "Rua António Leal D'Ascenção",
+   "lat": 39.086978,
+   "lon": -9.261017
+  },
+  {
+   "id": "RUABOMBEIR",
+   "name": "Rua Bombeiros Voluntários",
+   "lat": 39.085417,
+   "lon": -9.255554
+  },
+  {
+   "id": "RUAFERNAND",
+   "name": "Rua Fernando Vicente",
+   "lat": 39.095708,
+   "lon": -9.252635
+  },
+  {
+   "id": "RUAMANUELM",
+   "name": "Rua Manuel Martinho",
+   "lat": 39.078267,
+   "lon": -9.254226
+  },
+  {
+   "id": "SCUT",
+   "name": "SCUT (R. Heitor Bernardes Botado)",
+   "lat": 39.094116,
+   "lon": -9.257462
+  },
+  {
+   "id": "SALINASCAL",
+   "name": "Salinas Calado, Rua Vale Terminus",
+   "lat": 39.10433,
+   "lon": -9.263307
+  },
+  {
+   "id": "SANTOSBERN2",
+   "name": "Santos Bernardes, Cruz Teresa Jesus Pereira",
+   "lat": 39.087494,
+   "lon": -9.257038
+  },
+  {
+   "id": "SANTOSBERN",
+   "name": "Santos Bernardes, R. Santos Bernardes",
+   "lat": 39.088712,
+   "lon": -9.257923
+  },
+  {
+   "id": "SARGE",
+   "name": "Sarge – Quinta Vale d'Amor (Casal Figueiras)",
+   "lat": 39.108798,
+   "lon": -9.225883
+  },
+  {
+   "id": "SARGELAREN",
+   "name": "Sarge, Lar (EN115-2)",
+   "lat": 39.104099,
+   "lon": -9.236151
+  },
+  {
+   "id": "SARGEQUINT",
+   "name": "Sarge, Quinta do Sol (EN115-2)",
+   "lat": 39.106148,
+   "lon": -9.228457
+  },
+  {
+   "id": "SARGETALHO",
+   "name": "Sarge, Talho Sarge",
+   "lat": 39.103914,
+   "lon": -9.232575
+  },
+  {
+   "id": "SARGECRUZO",
+   "name": "Sarge, cruz. Ordasqueira (EN115-2)",
+   "lat": 39.104974,
+   "lon": -9.230337
+  },
+  {
+   "id": "SERRAVILAC",
+   "name": "Serra Vila (Café Central)",
+   "lat": 39.06711,
+   "lon": -9.271274
+  },
+  {
+   "id": "SERRAVILAR",
+   "name": "Serra Vila, Rua Nossa Sª da Pena Cruz",
+   "lat": 39.068441,
+   "lon": -9.27006
+  },
+  {
+   "id": "SERRAV",
+   "name": "Serra da Vila (Escola Primária)",
+   "lat": 39.064759,
+   "lon": -9.271943
+  },
+  {
+   "id": "SOERADCORR",
+   "name": "Soerad, Corredoura",
+   "lat": 39.093922,
+   "lon": -9.255094
+  },
+  {
+   "id": "SAOMIGUEL",
+   "name": "São Miguel",
+   "lat": 39.097979,
+   "lon": -9.247513
+  },
+  {
+   "id": "SAOVICENTE2",
+   "name": "São Vicente, R. Forte São Vicente X R. 1° Maio",
+   "lat": 39.103153,
+   "lon": -9.266673
+  },
+  {
+   "id": "SAOVICENTE",
+   "name": "São Vicente, R. Linhas Torres, Frente n.º15",
+   "lat": 39.099042,
+   "lon": -9.262677
+  },
+  {
+   "id": "SAOVICENTE3",
+   "name": "São Vicente, R. Linhas Torres, Frente n.º47",
+   "lat": 39.099069,
+   "lon": -9.263924
+  },
+  {
+   "id": "TERM",
+   "name": "Terminal Rodoviário",
+   "lat": 39.092755,
+   "lon": -9.265598
+  },
+  {
+   "id": "TRIBUNAL",
+   "name": "Tribunal",
+   "lat": 39.088787,
+   "lon": -9.261252
+  },
+  {
+   "id": "VALETERMIN",
+   "name": "Vale Terminus (EN8)",
+   "lat": 39.103488,
+   "lon": -9.259464
+  },
+  {
+   "id": "VARENES",
+   "name": "Varandas de Arenes",
+   "lat": 39.101225,
+   "lon": -9.245349
+  },
+  {
+   "id": "VARAT",
+   "name": "Varatojo (R. Liberdade, n.º 16)",
+   "lat": 39.088899,
+   "lon": -9.277845
+  },
+  {
+   "id": "VARATOJORL",
+   "name": "Varatojo, R. Liberdade, Junto n.º40",
+   "lat": 39.090507,
+   "lon": -9.276528
+  },
+  {
+   "id": "VENERANDOM",
+   "name": "Venerando Matos",
+   "lat": 39.085601,
+   "lon": -9.258959
+  },
+  {
+   "id": "ZONACOMERC",
+   "name": "Zona Comercial",
+   "lat": 39.09803,
+   "lon": -9.253302
   }
  ],
  "lines": [
@@ -217,56 +585,6 @@
     {
      "id": "794-1",
      "headsign": "Catefica via Arneiros (circular, volta ao Terminal)",
-     "stops": [
-      {
-       "stop": "TERM",
-       "offset": 0
-      },
-      {
-       "stop": "ESGON",
-       "offset": 3
-      },
-      {
-       "stop": "PQVALV",
-       "offset": 4
-      },
-      {
-       "stop": "ACRAL",
-       "offset": 6
-      },
-      {
-       "stop": "JPEREIRA",
-       "offset": 8
-      },
-      {
-       "stop": "ARNEIROS",
-       "offset": 13
-      },
-      {
-       "stop": "LOURIC",
-       "offset": 17
-      },
-      {
-       "stop": "ORJARICA",
-       "offset": 18
-      },
-      {
-       "stop": "CATEFICA",
-       "offset": 20
-      },
-      {
-       "stop": "QPRIOR",
-       "offset": 21
-      },
-      {
-       "stop": "ESMT",
-       "offset": 27
-      },
-      {
-       "stop": "TERM",
-       "offset": 30
-      }
-     ],
      "schedules": [
       {
        "days": [
@@ -292,49 +610,793 @@
         "19:00"
        ]
       }
+     ],
+     "stops": [
+      {
+       "stop": "TERM",
+       "offset": 0,
+       "shapeIdx": 0
+      },
+      {
+       "stop": "GNR",
+       "offset": 1,
+       "shapeIdx": 7
+      },
+      {
+       "stop": "TRIBUNAL",
+       "offset": 2,
+       "shapeIdx": 14
+      },
+      {
+       "stop": "CAERO",
+       "offset": 3,
+       "shapeIdx": 19
+      },
+      {
+       "stop": "ESGON",
+       "offset": 3,
+       "shapeIdx": 21
+      },
+      {
+       "stop": "PQVALV",
+       "offset": 4,
+       "shapeIdx": 27
+      },
+      {
+       "stop": "FUNDICAODO",
+       "offset": 4,
+       "shapeIdx": 29
+      },
+      {
+       "stop": "RUAMANUELM",
+       "offset": 5,
+       "shapeIdx": 32
+      },
+      {
+       "stop": "ACRAL",
+       "offset": 6,
+       "shapeIdx": 36
+      },
+      {
+       "stop": "QPRIOR",
+       "offset": 7,
+       "shapeIdx": 41
+      },
+      {
+       "stop": "JPEREIRA",
+       "offset": 8,
+       "shapeIdx": 43
+      },
+      {
+       "stop": "LOURIC",
+       "offset": 12,
+       "shapeIdx": 62
+      },
+      {
+       "stop": "LOURICEIRA",
+       "offset": 12,
+       "shapeIdx": 64
+      },
+      {
+       "stop": "ARNEIROSRU",
+       "offset": 12,
+       "shapeIdx": 67
+      },
+      {
+       "stop": "ARNEIROS",
+       "offset": 13,
+       "shapeIdx": 71
+      },
+      {
+       "stop": "ARNEIROSRU",
+       "offset": 15,
+       "shapeIdx": 75
+      },
+      {
+       "stop": "LOURICEIRA",
+       "offset": 16,
+       "shapeIdx": 78
+      },
+      {
+       "stop": "LOURIC",
+       "offset": 17,
+       "shapeIdx": 81
+      },
+      {
+       "stop": "ORJARICARU",
+       "offset": 18,
+       "shapeIdx": 90
+      },
+      {
+       "stop": "ORJARICA",
+       "offset": 18,
+       "shapeIdx": 93
+      },
+      {
+       "stop": "ORJARICARU2",
+       "offset": 19,
+       "shapeIdx": 96
+      },
+      {
+       "stop": "CATEFICARU",
+       "offset": 20,
+       "shapeIdx": 101
+      },
+      {
+       "stop": "CATEFICA",
+       "offset": 20,
+       "shapeIdx": 101
+      },
+      {
+       "stop": "EN8CRUZORJ",
+       "offset": 21,
+       "shapeIdx": 107
+      },
+      {
+       "stop": "JPEREIRA",
+       "offset": 21,
+       "shapeIdx": 109
+      },
+      {
+       "stop": "QPRIOR",
+       "offset": 21,
+       "shapeIdx": 111
+      },
+      {
+       "stop": "ACRAL",
+       "offset": 22,
+       "shapeIdx": 114
+      },
+      {
+       "stop": "RUAMANUELM",
+       "offset": 23,
+       "shapeIdx": 118
+      },
+      {
+       "stop": "FUNDICAODO",
+       "offset": 25,
+       "shapeIdx": 119
+      },
+      {
+       "stop": "PQVALV",
+       "offset": 25,
+       "shapeIdx": 126
+      },
+      {
+       "stop": "APECI",
+       "offset": 26,
+       "shapeIdx": 128
+      },
+      {
+       "stop": "ESMT",
+       "offset": 27,
+       "shapeIdx": 129
+      },
+      {
+       "stop": "VENERANDOM",
+       "offset": 27,
+       "shapeIdx": 129
+      },
+      {
+       "stop": "RUAANTONIO",
+       "offset": 28,
+       "shapeIdx": 130
+      },
+      {
+       "stop": "TRIBUNAL",
+       "offset": 28,
+       "shapeIdx": 131
+      },
+      {
+       "stop": "CAMPODAVAR",
+       "offset": 29,
+       "shapeIdx": 134
+      },
+      {
+       "stop": "GNR",
+       "offset": 29,
+       "shapeIdx": 137
+      },
+      {
+       "stop": "TERM",
+       "offset": 30,
+       "shapeIdx": 146
+      }
+     ],
+     "shape": [
+      [
+       39.09258,
+       -9.26539
+      ],
+      [
+       39.09228,
+       -9.2651
+      ],
+      [
+       39.09193,
+       -9.26561
+      ],
+      [
+       39.09148,
+       -9.26452
+      ],
+      [
+       39.09127,
+       -9.26434
+      ],
+      [
+       39.09129,
+       -9.26421
+      ],
+      [
+       39.09141,
+       -9.26422
+      ],
+      [
+       39.09152,
+       -9.26406
+      ],
+      [
+       39.09194,
+       -9.26315
+      ],
+      [
+       39.09193,
+       -9.26284
+      ],
+      [
+       39.09077,
+       -9.26227
+      ],
+      [
+       39.08986,
+       -9.26208
+      ],
+      [
+       39.08985,
+       -9.26129
+      ],
+      [
+       39.08977,
+       -9.26124
+      ],
+      [
+       39.08826,
+       -9.26123
+      ],
+      [
+       39.08812,
+       -9.2613
+      ],
+      [
+       39.08802,
+       -9.26122
+      ],
+      [
+       39.08427,
+       -9.26117
+      ],
+      [
+       39.08416,
+       -9.26129
+      ],
+      [
+       39.08401,
+       -9.26123
+      ],
+      [
+       39.08345,
+       -9.26192
+      ],
+      [
+       39.08253,
+       -9.26231
+      ],
+      [
+       39.08257,
+       -9.26055
+      ],
+      [
+       39.08247,
+       -9.26036
+      ],
+      [
+       39.08255,
+       -9.26023
+      ],
+      [
+       39.08256,
+       -9.25825
+      ],
+      [
+       39.08228,
+       -9.25731
+      ],
+      [
+       39.08055,
+       -9.25727
+      ],
+      [
+       39.08056,
+       -9.2555
+      ],
+      [
+       39.08047,
+       -9.25528
+      ],
+      [
+       39.08019,
+       -9.25515
+      ],
+      [
+       39.08004,
+       -9.25495
+      ],
+      [
+       39.07762,
+       -9.25399
+      ],
+      [
+       39.07644,
+       -9.25262
+      ],
+      [
+       39.07566,
+       -9.25187
+      ],
+      [
+       39.0752,
+       -9.25173
+      ],
+      [
+       39.07496,
+       -9.25121
+      ],
+      [
+       39.07351,
+       -9.24974
+      ],
+      [
+       39.07203,
+       -9.24893
+      ],
+      [
+       39.07171,
+       -9.24892
+      ],
+      [
+       39.07164,
+       -9.24872
+      ],
+      [
+       39.07169,
+       -9.24815
+      ],
+      [
+       39.07109,
+       -9.247
+      ],
+      [
+       39.06976,
+       -9.24211
+      ],
+      [
+       39.06873,
+       -9.24161
+      ],
+      [
+       39.06874,
+       -9.24117
+      ],
+      [
+       39.06858,
+       -9.24097
+      ],
+      [
+       39.06784,
+       -9.24098
+      ],
+      [
+       39.06631,
+       -9.24074
+      ],
+      [
+       39.06612,
+       -9.24048
+      ],
+      [
+       39.06567,
+       -9.23898
+      ],
+      [
+       39.06572,
+       -9.2387
+      ],
+      [
+       39.06608,
+       -9.23809
+      ],
+      [
+       39.06611,
+       -9.23782
+      ],
+      [
+       39.06534,
+       -9.23636
+      ],
+      [
+       39.0657,
+       -9.23499
+      ],
+      [
+       39.06562,
+       -9.23429
+      ],
+      [
+       39.06632,
+       -9.23392
+      ],
+      [
+       39.06767,
+       -9.23244
+      ],
+      [
+       39.06822,
+       -9.23084
+      ],
+      [
+       39.06851,
+       -9.23039
+      ],
+      [
+       39.06928,
+       -9.22874
+      ],
+      [
+       39.06992,
+       -9.22839
+      ],
+      [
+       39.07043,
+       -9.22796
+      ],
+      [
+       39.07129,
+       -9.22796
+      ],
+      [
+       39.07196,
+       -9.22725
+      ],
+      [
+       39.07213,
+       -9.2265
+      ],
+      [
+       39.07276,
+       -9.22531
+      ],
+      [
+       39.07332,
+       -9.22452
+      ],
+      [
+       39.0739,
+       -9.2231
+      ],
+      [
+       39.07407,
+       -9.223
+      ],
+      [
+       39.07452,
+       -9.22305
+      ],
+      [
+       39.07407,
+       -9.223
+      ],
+      [
+       39.0739,
+       -9.2231
+      ],
+      [
+       39.07332,
+       -9.22452
+      ],
+      [
+       39.07276,
+       -9.22531
+      ],
+      [
+       39.07213,
+       -9.2265
+      ],
+      [
+       39.07203,
+       -9.22714
+      ],
+      [
+       39.07169,
+       -9.22759
+      ],
+      [
+       39.07129,
+       -9.22796
+      ],
+      [
+       39.0703,
+       -9.22801
+      ],
+      [
+       39.06992,
+       -9.22839
+      ],
+      [
+       39.06928,
+       -9.22874
+      ],
+      [
+       39.06851,
+       -9.23039
+      ],
+      [
+       39.06822,
+       -9.23084
+      ],
+      [
+       39.06767,
+       -9.23244
+      ],
+      [
+       39.06701,
+       -9.23319
+      ],
+      [
+       39.0662,
+       -9.23402
+      ],
+      [
+       39.06549,
+       -9.23429
+      ],
+      [
+       39.06424,
+       -9.23511
+      ],
+      [
+       39.06383,
+       -9.23516
+      ],
+      [
+       39.06358,
+       -9.23556
+      ],
+      [
+       39.06327,
+       -9.23575
+      ],
+      [
+       39.06248,
+       -9.23548
+      ],
+      [
+       39.062,
+       -9.23558
+      ],
+      [
+       39.06153,
+       -9.23664
+      ],
+      [
+       39.06112,
+       -9.23705
+      ],
+      [
+       39.06073,
+       -9.23715
+      ],
+      [
+       39.06027,
+       -9.23756
+      ],
+      [
+       39.05948,
+       -9.23902
+      ],
+      [
+       39.05933,
+       -9.23999
+      ],
+      [
+       39.05976,
+       -9.24102
+      ],
+      [
+       39.06118,
+       -9.24142
+      ],
+      [
+       39.06271,
+       -9.24219
+      ],
+      [
+       39.06363,
+       -9.24216
+      ],
+      [
+       39.06523,
+       -9.2414
+      ],
+      [
+       39.06648,
+       -9.24106
+      ],
+      [
+       39.06785,
+       -9.24128
+      ],
+      [
+       39.06968,
+       -9.24201
+      ],
+      [
+       39.06993,
+       -9.24252
+      ],
+      [
+       39.07109,
+       -9.247
+      ],
+      [
+       39.072,
+       -9.24874
+      ],
+      [
+       39.07264,
+       -9.24934
+      ],
+      [
+       39.07351,
+       -9.24974
+      ],
+      [
+       39.07496,
+       -9.25121
+      ],
+      [
+       39.07543,
+       -9.25135
+      ],
+      [
+       39.07566,
+       -9.25187
+      ],
+      [
+       39.07644,
+       -9.25262
+      ],
+      [
+       39.07762,
+       -9.25399
+      ],
+      [
+       39.08069,
+       -9.25521
+      ],
+      [
+       39.08159,
+       -9.25546
+      ],
+      [
+       39.08163,
+       -9.25561
+      ],
+      [
+       39.08152,
+       -9.25566
+      ],
+      [
+       39.08078,
+       -9.25524
+      ],
+      [
+       39.0806,
+       -9.25535
+      ],
+      [
+       39.08056,
+       -9.2555
+      ],
+      [
+       39.08055,
+       -9.25727
+      ],
+      [
+       39.08129,
+       -9.25728
+      ],
+      [
+       39.08127,
+       -9.25867
+      ],
+      [
+       39.08561,
+       -9.25866
+      ],
+      [
+       39.08557,
+       -9.26105
+      ],
+      [
+       39.08984,
+       -9.26106
+      ],
+      [
+       39.09002,
+       -9.26126
+      ],
+      [
+       39.09058,
+       -9.26128
+      ],
+      [
+       39.09072,
+       -9.26154
+      ],
+      [
+       39.09072,
+       -9.26226
+      ],
+      [
+       39.09204,
+       -9.26288
+      ],
+      [
+       39.09141,
+       -9.26438
+      ],
+      [
+       39.09182,
+       -9.26528
+      ],
+      [
+       39.09196,
+       -9.26589
+      ],
+      [
+       39.09232,
+       -9.26616
+      ],
+      [
+       39.09268,
+       -9.26589
+      ],
+      [
+       39.09321,
+       -9.26614
+      ],
+      [
+       39.09354,
+       -9.26612
+      ],
+      [
+       39.09358,
+       -9.26584
+      ],
+      [
+       39.0931,
+       -9.26576
+      ],
+      [
+       39.09258,
+       -9.26539
+      ]
      ]
     },
     {
      "id": "794-2",
      "headsign": "Catefica (circular, volta ao Terminal)",
-     "stops": [
-      {
-       "stop": "TERM",
-       "offset": 0
-      },
-      {
-       "stop": "ESGON",
-       "offset": 3
-      },
-      {
-       "stop": "PQVALV",
-       "offset": 4
-      },
-      {
-       "stop": "ACRAL",
-       "offset": 6
-      },
-      {
-       "stop": "JPEREIRA",
-       "offset": 8
-      },
-      {
-       "stop": "CATEFICA",
-       "offset": 10
-      },
-      {
-       "stop": "QPRIOR",
-       "offset": 11
-      },
-      {
-       "stop": "ESMT",
-       "offset": 17
-      },
-      {
-       "stop": "TERM",
-       "offset": 20
-      }
-     ],
      "schedules": [
       {
        "days": [
@@ -365,6 +1427,574 @@
         "17:00"
        ]
       }
+     ],
+     "stops": [
+      {
+       "stop": "TERM",
+       "offset": 0,
+       "shapeIdx": 0
+      },
+      {
+       "stop": "GNR",
+       "offset": 1,
+       "shapeIdx": 7
+      },
+      {
+       "stop": "TRIBUNAL",
+       "offset": 2,
+       "shapeIdx": 14
+      },
+      {
+       "stop": "CAERO",
+       "offset": 3,
+       "shapeIdx": 19
+      },
+      {
+       "stop": "ESGON",
+       "offset": 3,
+       "shapeIdx": 21
+      },
+      {
+       "stop": "PQVALV",
+       "offset": 4,
+       "shapeIdx": 27
+      },
+      {
+       "stop": "FUNDICAODO",
+       "offset": 4,
+       "shapeIdx": 29
+      },
+      {
+       "stop": "RUAMANUELM",
+       "offset": 5,
+       "shapeIdx": 32
+      },
+      {
+       "stop": "ACRAL",
+       "offset": 6,
+       "shapeIdx": 36
+      },
+      {
+       "stop": "QPRIOR",
+       "offset": 7,
+       "shapeIdx": 41
+      },
+      {
+       "stop": "JPEREIRA",
+       "offset": 8,
+       "shapeIdx": 43
+      },
+      {
+       "stop": "EN8CRUZORJ",
+       "offset": 8,
+       "shapeIdx": 45
+      },
+      {
+       "stop": "CATEFICA",
+       "offset": 10,
+       "shapeIdx": 52
+      },
+      {
+       "stop": "EN8CRUZORJ",
+       "offset": 11,
+       "shapeIdx": 66
+      },
+      {
+       "stop": "JPEREIRA",
+       "offset": 11,
+       "shapeIdx": 68
+      },
+      {
+       "stop": "QPRIOR",
+       "offset": 11,
+       "shapeIdx": 70
+      },
+      {
+       "stop": "ACRAL",
+       "offset": 12,
+       "shapeIdx": 73
+      },
+      {
+       "stop": "RUAMANUELM",
+       "offset": 13,
+       "shapeIdx": 77
+      },
+      {
+       "stop": "FUNDICAODO",
+       "offset": 15,
+       "shapeIdx": 78
+      },
+      {
+       "stop": "PQVALV",
+       "offset": 15,
+       "shapeIdx": 85
+      },
+      {
+       "stop": "APECI",
+       "offset": 16,
+       "shapeIdx": 87
+      },
+      {
+       "stop": "ESMT",
+       "offset": 17,
+       "shapeIdx": 88
+      },
+      {
+       "stop": "VENERANDOM",
+       "offset": 17,
+       "shapeIdx": 88
+      },
+      {
+       "stop": "RUAANTONIO",
+       "offset": 18,
+       "shapeIdx": 89
+      },
+      {
+       "stop": "TRIBUNAL",
+       "offset": 18,
+       "shapeIdx": 90
+      },
+      {
+       "stop": "CAMPODAVAR",
+       "offset": 19,
+       "shapeIdx": 93
+      },
+      {
+       "stop": "GNR",
+       "offset": 19,
+       "shapeIdx": 96
+      },
+      {
+       "stop": "TERM",
+       "offset": 20,
+       "shapeIdx": 105
+      }
+     ],
+     "shape": [
+      [
+       39.09258,
+       -9.26539
+      ],
+      [
+       39.09228,
+       -9.2651
+      ],
+      [
+       39.09193,
+       -9.26561
+      ],
+      [
+       39.09148,
+       -9.26452
+      ],
+      [
+       39.09127,
+       -9.26434
+      ],
+      [
+       39.09129,
+       -9.26421
+      ],
+      [
+       39.09141,
+       -9.26422
+      ],
+      [
+       39.09152,
+       -9.26406
+      ],
+      [
+       39.09194,
+       -9.26315
+      ],
+      [
+       39.09193,
+       -9.26284
+      ],
+      [
+       39.09077,
+       -9.26227
+      ],
+      [
+       39.08986,
+       -9.26208
+      ],
+      [
+       39.08985,
+       -9.26129
+      ],
+      [
+       39.08977,
+       -9.26124
+      ],
+      [
+       39.08826,
+       -9.26123
+      ],
+      [
+       39.08812,
+       -9.2613
+      ],
+      [
+       39.08802,
+       -9.26122
+      ],
+      [
+       39.08427,
+       -9.26117
+      ],
+      [
+       39.08416,
+       -9.26129
+      ],
+      [
+       39.08401,
+       -9.26123
+      ],
+      [
+       39.08345,
+       -9.26192
+      ],
+      [
+       39.08253,
+       -9.26231
+      ],
+      [
+       39.08257,
+       -9.26055
+      ],
+      [
+       39.08247,
+       -9.26036
+      ],
+      [
+       39.08255,
+       -9.26023
+      ],
+      [
+       39.08256,
+       -9.25825
+      ],
+      [
+       39.08228,
+       -9.25731
+      ],
+      [
+       39.08055,
+       -9.25727
+      ],
+      [
+       39.08056,
+       -9.2555
+      ],
+      [
+       39.08047,
+       -9.25528
+      ],
+      [
+       39.08019,
+       -9.25515
+      ],
+      [
+       39.08004,
+       -9.25495
+      ],
+      [
+       39.07762,
+       -9.25399
+      ],
+      [
+       39.07644,
+       -9.25262
+      ],
+      [
+       39.07566,
+       -9.25187
+      ],
+      [
+       39.0752,
+       -9.25173
+      ],
+      [
+       39.07496,
+       -9.25121
+      ],
+      [
+       39.07351,
+       -9.24974
+      ],
+      [
+       39.07203,
+       -9.24893
+      ],
+      [
+       39.07171,
+       -9.24892
+      ],
+      [
+       39.07164,
+       -9.24872
+      ],
+      [
+       39.07169,
+       -9.24815
+      ],
+      [
+       39.07109,
+       -9.247
+      ],
+      [
+       39.06993,
+       -9.24252
+      ],
+      [
+       39.06963,
+       -9.24197
+      ],
+      [
+       39.06785,
+       -9.24128
+      ],
+      [
+       39.06669,
+       -9.24115
+      ],
+      [
+       39.06565,
+       -9.24136
+      ],
+      [
+       39.06363,
+       -9.24216
+      ],
+      [
+       39.06299,
+       -9.24223
+      ],
+      [
+       39.06241,
+       -9.24209
+      ],
+      [
+       39.06138,
+       -9.24151
+      ],
+      [
+       39.0603,
+       -9.24115
+      ],
+      [
+       39.06011,
+       -9.24128
+      ],
+      [
+       39.05993,
+       -9.24171
+      ],
+      [
+       39.05969,
+       -9.24179
+      ],
+      [
+       39.05947,
+       -9.24157
+      ],
+      [
+       39.05948,
+       -9.24122
+      ],
+      [
+       39.05966,
+       -9.24104
+      ],
+      [
+       39.06003,
+       -9.24106
+      ],
+      [
+       39.06118,
+       -9.24142
+      ],
+      [
+       39.06241,
+       -9.24209
+      ],
+      [
+       39.06299,
+       -9.24223
+      ],
+      [
+       39.06363,
+       -9.24216
+      ],
+      [
+       39.06523,
+       -9.2414
+      ],
+      [
+       39.06648,
+       -9.24106
+      ],
+      [
+       39.06785,
+       -9.24128
+      ],
+      [
+       39.06963,
+       -9.24197
+      ],
+      [
+       39.06993,
+       -9.24252
+      ],
+      [
+       39.07109,
+       -9.247
+      ],
+      [
+       39.072,
+       -9.24874
+      ],
+      [
+       39.07264,
+       -9.24934
+      ],
+      [
+       39.07351,
+       -9.24974
+      ],
+      [
+       39.07496,
+       -9.25121
+      ],
+      [
+       39.07543,
+       -9.25135
+      ],
+      [
+       39.07566,
+       -9.25187
+      ],
+      [
+       39.07644,
+       -9.25262
+      ],
+      [
+       39.07762,
+       -9.25399
+      ],
+      [
+       39.08069,
+       -9.25521
+      ],
+      [
+       39.08159,
+       -9.25546
+      ],
+      [
+       39.08163,
+       -9.25561
+      ],
+      [
+       39.08152,
+       -9.25566
+      ],
+      [
+       39.08078,
+       -9.25524
+      ],
+      [
+       39.0806,
+       -9.25535
+      ],
+      [
+       39.08056,
+       -9.2555
+      ],
+      [
+       39.08055,
+       -9.25727
+      ],
+      [
+       39.08129,
+       -9.25728
+      ],
+      [
+       39.08127,
+       -9.25867
+      ],
+      [
+       39.08561,
+       -9.25866
+      ],
+      [
+       39.08557,
+       -9.26105
+      ],
+      [
+       39.08984,
+       -9.26106
+      ],
+      [
+       39.09002,
+       -9.26126
+      ],
+      [
+       39.09058,
+       -9.26128
+      ],
+      [
+       39.09072,
+       -9.26154
+      ],
+      [
+       39.09072,
+       -9.26226
+      ],
+      [
+       39.09204,
+       -9.26288
+      ],
+      [
+       39.09141,
+       -9.26438
+      ],
+      [
+       39.09182,
+       -9.26528
+      ],
+      [
+       39.09196,
+       -9.26589
+      ],
+      [
+       39.09232,
+       -9.26616
+      ],
+      [
+       39.09268,
+       -9.26589
+      ],
+      [
+       39.09321,
+       -9.26614
+      ],
+      [
+       39.09354,
+       -9.26612
+      ],
+      [
+       39.09358,
+       -9.26584
+      ],
+      [
+       39.0931,
+       -9.26576
+      ],
+      [
+       39.09258,
+       -9.26539
+      ]
      ]
     }
    ]
@@ -378,40 +2008,6 @@
     {
      "id": "796-1",
      "headsign": "Paúl (circular, volta ao Terminal)",
-     "stops": [
-      {
-       "stop": "TERM",
-       "offset": 0
-      },
-      {
-       "stop": "VARAT",
-       "offset": 5
-      },
-      {
-       "stop": "CHAGAS",
-       "offset": 15
-      },
-      {
-       "stop": "PAUL",
-       "offset": 17
-      },
-      {
-       "stop": "MATOSV",
-       "offset": 20
-      },
-      {
-       "stop": "FORTE",
-       "offset": 25
-      },
-      {
-       "stop": "MERCADO",
-       "offset": 30
-      },
-      {
-       "stop": "TERM",
-       "offset": 35
-      }
-     ],
      "schedules": [
       {
        "days": [
@@ -449,6 +2045,894 @@
         "20:00"
        ]
       }
+     ],
+     "stops": [
+      {
+       "stop": "TERM",
+       "offset": 0,
+       "shapeIdx": 0
+      },
+      {
+       "stop": "BAIRROALMI",
+       "offset": 3,
+       "shapeIdx": 22
+      },
+      {
+       "stop": "VARATOJORL",
+       "offset": 5,
+       "shapeIdx": 27
+      },
+      {
+       "stop": "VARAT",
+       "offset": 5,
+       "shapeIdx": 28
+      },
+      {
+       "stop": "PAULRRIODO",
+       "offset": 11,
+       "shapeIdx": 61
+      },
+      {
+       "stop": "PAULPOLIDE",
+       "offset": 12,
+       "shapeIdx": 68
+      },
+      {
+       "stop": "PAULGAVEDR",
+       "offset": 14,
+       "shapeIdx": 78
+      },
+      {
+       "stop": "CHAGAS",
+       "offset": 15,
+       "shapeIdx": 87
+      },
+      {
+       "stop": "PAULRUADAB",
+       "offset": 16,
+       "shapeIdx": 97
+      },
+      {
+       "stop": "PAULRRIODO2",
+       "offset": 16,
+       "shapeIdx": 99
+      },
+      {
+       "stop": "PAULRRIODO",
+       "offset": 17,
+       "shapeIdx": 103
+      },
+      {
+       "stop": "PAUL",
+       "offset": 17,
+       "shapeIdx": 107
+      },
+      {
+       "stop": "MATOSV",
+       "offset": 20,
+       "shapeIdx": 117
+      },
+      {
+       "stop": "OLHEIROSXR",
+       "offset": 22,
+       "shapeIdx": 126
+      },
+      {
+       "stop": "SAOVICENTE2",
+       "offset": 24,
+       "shapeIdx": 132
+      },
+      {
+       "stop": "FORTE",
+       "offset": 25,
+       "shapeIdx": 139
+      },
+      {
+       "stop": "SAOVICENTE3",
+       "offset": 25,
+       "shapeIdx": 142
+      },
+      {
+       "stop": "SAOVICENTE",
+       "offset": 26,
+       "shapeIdx": 150
+      },
+      {
+       "stop": "CHOUPALEN9",
+       "offset": 27,
+       "shapeIdx": 155
+      },
+      {
+       "stop": "SCUT",
+       "offset": 29,
+       "shapeIdx": 168
+      },
+      {
+       "stop": "MERCADO",
+       "offset": 30,
+       "shapeIdx": 175
+      },
+      {
+       "stop": "HORTANOVA",
+       "offset": 31,
+       "shapeIdx": 178
+      },
+      {
+       "stop": "GNR",
+       "offset": 33,
+       "shapeIdx": 182
+      },
+      {
+       "stop": "TERM",
+       "offset": 35,
+       "shapeIdx": 190
+      }
+     ],
+     "shape": [
+      [
+       39.09296,
+       -9.26569
+      ],
+      [
+       39.09228,
+       -9.2651
+      ],
+      [
+       39.09193,
+       -9.26561
+      ],
+      [
+       39.09148,
+       -9.26452
+      ],
+      [
+       39.09141,
+       -9.26438
+      ],
+      [
+       39.0913,
+       -9.26439
+      ],
+      [
+       39.09024,
+       -9.26587
+      ],
+      [
+       39.09028,
+       -9.26631
+      ],
+      [
+       39.0908,
+       -9.26736
+      ],
+      [
+       39.0908,
+       -9.26758
+      ],
+      [
+       39.0907,
+       -9.26775
+      ],
+      [
+       39.09036,
+       -9.26774
+      ],
+      [
+       39.09009,
+       -9.26715
+      ],
+      [
+       39.08988,
+       -9.26694
+      ],
+      [
+       39.08921,
+       -9.2669
+      ],
+      [
+       39.0886,
+       -9.26732
+      ],
+      [
+       39.08793,
+       -9.26852
+      ],
+      [
+       39.0877,
+       -9.26878
+      ],
+      [
+       39.08714,
+       -9.26905
+      ],
+      [
+       39.0866,
+       -9.26904
+      ],
+      [
+       39.08646,
+       -9.26918
+      ],
+      [
+       39.08645,
+       -9.26943
+      ],
+      [
+       39.08718,
+       -9.27028
+      ],
+      [
+       39.08768,
+       -9.27146
+      ],
+      [
+       39.08832,
+       -9.27257
+      ],
+      [
+       39.09019,
+       -9.27308
+      ],
+      [
+       39.0904,
+       -9.27332
+      ],
+      [
+       39.09062,
+       -9.27632
+      ],
+      [
+       39.0881,
+       -9.27854
+      ],
+      [
+       39.08813,
+       -9.27874
+      ],
+      [
+       39.08865,
+       -9.27882
+      ],
+      [
+       39.08913,
+       -9.27866
+      ],
+      [
+       39.08949,
+       -9.27932
+      ],
+      [
+       39.08993,
+       -9.27918
+      ],
+      [
+       39.09013,
+       -9.27938
+      ],
+      [
+       39.09098,
+       -9.27914
+      ],
+      [
+       39.09218,
+       -9.27949
+      ],
+      [
+       39.09254,
+       -9.28012
+      ],
+      [
+       39.09348,
+       -9.28062
+      ],
+      [
+       39.09358,
+       -9.28179
+      ],
+      [
+       39.09415,
+       -9.28273
+      ],
+      [
+       39.09468,
+       -9.28414
+      ],
+      [
+       39.0946,
+       -9.28508
+      ],
+      [
+       39.09472,
+       -9.286
+      ],
+      [
+       39.09455,
+       -9.28724
+      ],
+      [
+       39.09458,
+       -9.28762
+      ],
+      [
+       39.09515,
+       -9.28939
+      ],
+      [
+       39.09539,
+       -9.28971
+      ],
+      [
+       39.09598,
+       -9.28974
+      ],
+      [
+       39.09634,
+       -9.28883
+      ],
+      [
+       39.0972,
+       -9.28719
+      ],
+      [
+       39.09757,
+       -9.28456
+      ],
+      [
+       39.09742,
+       -9.28241
+      ],
+      [
+       39.09724,
+       -9.28146
+      ],
+      [
+       39.09725,
+       -9.28061
+      ],
+      [
+       39.0974,
+       -9.28047
+      ],
+      [
+       39.09756,
+       -9.28064
+      ],
+      [
+       39.09732,
+       -9.28138
+      ],
+      [
+       39.09746,
+       -9.28223
+      ],
+      [
+       39.09841,
+       -9.28277
+      ],
+      [
+       39.09954,
+       -9.28361
+      ],
+      [
+       39.10047,
+       -9.28374
+      ],
+      [
+       39.10066,
+       -9.28329
+      ],
+      [
+       39.10089,
+       -9.28304
+      ],
+      [
+       39.1012,
+       -9.28339
+      ],
+      [
+       39.10164,
+       -9.28349
+      ],
+      [
+       39.10184,
+       -9.28377
+      ],
+      [
+       39.10321,
+       -9.284
+      ],
+      [
+       39.10426,
+       -9.2845
+      ],
+      [
+       39.10527,
+       -9.28419
+      ],
+      [
+       39.10567,
+       -9.28425
+      ],
+      [
+       39.10612,
+       -9.28464
+      ],
+      [
+       39.1063,
+       -9.28461
+      ],
+      [
+       39.10678,
+       -9.28482
+      ],
+      [
+       39.10754,
+       -9.28569
+      ],
+      [
+       39.10804,
+       -9.28583
+      ],
+      [
+       39.1089,
+       -9.2863
+      ],
+      [
+       39.10979,
+       -9.28705
+      ],
+      [
+       39.10986,
+       -9.28712
+      ],
+      [
+       39.10976,
+       -9.28737
+      ],
+      [
+       39.10872,
+       -9.2888
+      ],
+      [
+       39.10937,
+       -9.29104
+      ],
+      [
+       39.10879,
+       -9.29201
+      ],
+      [
+       39.10827,
+       -9.29212
+      ],
+      [
+       39.10773,
+       -9.29245
+      ],
+      [
+       39.10755,
+       -9.29297
+      ],
+      [
+       39.10734,
+       -9.29309
+      ],
+      [
+       39.10716,
+       -9.29288
+      ],
+      [
+       39.10658,
+       -9.29255
+      ],
+      [
+       39.10559,
+       -9.29164
+      ],
+      [
+       39.10429,
+       -9.29073
+      ],
+      [
+       39.10208,
+       -9.29001
+      ],
+      [
+       39.10166,
+       -9.29007
+      ],
+      [
+       39.1016,
+       -9.28987
+      ],
+      [
+       39.10179,
+       -9.28957
+      ],
+      [
+       39.10184,
+       -9.28929
+      ],
+      [
+       39.10175,
+       -9.28875
+      ],
+      [
+       39.10122,
+       -9.2877
+      ],
+      [
+       39.10022,
+       -9.28647
+      ],
+      [
+       39.1004,
+       -9.28607
+      ],
+      [
+       39.10026,
+       -9.28532
+      ],
+      [
+       39.10028,
+       -9.28505
+      ],
+      [
+       39.10043,
+       -9.2847
+      ],
+      [
+       39.1005,
+       -9.28359
+      ],
+      [
+       39.10066,
+       -9.28329
+      ],
+      [
+       39.10103,
+       -9.28292
+      ],
+      [
+       39.10138,
+       -9.2828
+      ],
+      [
+       39.10193,
+       -9.28162
+      ],
+      [
+       39.10238,
+       -9.28119
+      ],
+      [
+       39.10397,
+       -9.28033
+      ],
+      [
+       39.10472,
+       -9.27958
+      ],
+      [
+       39.10419,
+       -9.27886
+      ],
+      [
+       39.10484,
+       -9.27777
+      ],
+      [
+       39.10588,
+       -9.27721
+      ],
+      [
+       39.10616,
+       -9.27644
+      ],
+      [
+       39.10651,
+       -9.276
+      ],
+      [
+       39.10651,
+       -9.27581
+      ],
+      [
+       39.10619,
+       -9.27492
+      ],
+      [
+       39.10562,
+       -9.27392
+      ],
+      [
+       39.10492,
+       -9.2732
+      ],
+      [
+       39.10498,
+       -9.27274
+      ],
+      [
+       39.10515,
+       -9.27251
+      ],
+      [
+       39.10562,
+       -9.27241
+      ],
+      [
+       39.10623,
+       -9.27208
+      ],
+      [
+       39.10651,
+       -9.27172
+      ],
+      [
+       39.10677,
+       -9.27112
+      ],
+      [
+       39.10669,
+       -9.27067
+      ],
+      [
+       39.10621,
+       -9.27021
+      ],
+      [
+       39.10578,
+       -9.26935
+      ],
+      [
+       39.1056,
+       -9.26881
+      ],
+      [
+       39.10538,
+       -9.26719
+      ],
+      [
+       39.10498,
+       -9.26593
+      ],
+      [
+       39.10325,
+       -9.26668
+      ],
+      [
+       39.10237,
+       -9.26719
+      ],
+      [
+       39.10174,
+       -9.26715
+      ],
+      [
+       39.10124,
+       -9.26671
+      ],
+      [
+       39.1005,
+       -9.267
+      ],
+      [
+       39.10031,
+       -9.26693
+      ],
+      [
+       39.10008,
+       -9.26588
+      ],
+      [
+       39.09978,
+       -9.26512
+      ],
+      [
+       39.09898,
+       -9.26471
+      ],
+      [
+       39.09877,
+       -9.26435
+      ],
+      [
+       39.09886,
+       -9.26416
+      ],
+      [
+       39.09995,
+       -9.26329
+      ],
+      [
+       39.10014,
+       -9.26295
+      ],
+      [
+       39.10006,
+       -9.26232
+      ],
+      [
+       39.09992,
+       -9.26233
+      ],
+      [
+       39.09971,
+       -9.26297
+      ],
+      [
+       39.09958,
+       -9.26309
+      ],
+      [
+       39.09913,
+       -9.26297
+      ],
+      [
+       39.09892,
+       -9.26241
+      ],
+      [
+       39.09869,
+       -9.26229
+      ],
+      [
+       39.09846,
+       -9.26241
+      ],
+      [
+       39.09815,
+       -9.26284
+      ],
+      [
+       39.09781,
+       -9.263
+      ],
+      [
+       39.09627,
+       -9.26309
+      ],
+      [
+       39.09639,
+       -9.26225
+      ],
+      [
+       39.09686,
+       -9.26164
+      ],
+      [
+       39.097,
+       -9.26125
+      ],
+      [
+       39.09674,
+       -9.25995
+      ],
+      [
+       39.09652,
+       -9.25974
+      ],
+      [
+       39.09587,
+       -9.25971
+      ],
+      [
+       39.09576,
+       -9.25942
+      ],
+      [
+       39.09574,
+       -9.25881
+      ],
+      [
+       39.09561,
+       -9.25854
+      ],
+      [
+       39.09484,
+       -9.25805
+      ],
+      [
+       39.09451,
+       -9.25802
+      ],
+      [
+       39.09453,
+       -9.25784
+      ],
+      [
+       39.09444,
+       -9.25768
+      ],
+      [
+       39.09377,
+       -9.25678
+      ],
+      [
+       39.09363,
+       -9.25676
+      ],
+      [
+       39.09366,
+       -9.25659
+      ],
+      [
+       39.09357,
+       -9.25635
+      ],
+      [
+       39.09298,
+       -9.25527
+      ],
+      [
+       39.09292,
+       -9.25536
+      ],
+      [
+       39.09279,
+       -9.25883
+      ],
+      [
+       39.09262,
+       -9.25909
+      ],
+      [
+       39.09262,
+       -9.26006
+      ],
+      [
+       39.09233,
+       -9.26075
+      ],
+      [
+       39.09212,
+       -9.26179
+      ],
+      [
+       39.09258,
+       -9.26247
+      ],
+      [
+       39.09197,
+       -9.26299
+      ],
+      [
+       39.09141,
+       -9.26438
+      ],
+      [
+       39.09182,
+       -9.26528
+      ],
+      [
+       39.09196,
+       -9.26589
+      ],
+      [
+       39.09232,
+       -9.26616
+      ],
+      [
+       39.09268,
+       -9.26589
+      ],
+      [
+       39.09341,
+       -9.26616
+      ],
+      [
+       39.09358,
+       -9.26605
+      ],
+      [
+       39.09358,
+       -9.26584
+      ],
+      [
+       39.09296,
+       -9.26569
+      ]
      ]
     }
    ]
@@ -462,40 +2946,6 @@
     {
      "id": "797-1",
      "headsign": "Sarge (circular, volta ao Terminal)",
-     "stops": [
-      {
-       "stop": "TERM",
-       "offset": 0
-      },
-      {
-       "stop": "FISICA",
-       "offset": 3
-      },
-      {
-       "stop": "SCUT",
-       "offset": 8
-      },
-      {
-       "stop": "SARGE",
-       "offset": 18
-      },
-      {
-       "stop": "VARENES",
-       "offset": 23
-      },
-      {
-       "stop": "ARENA",
-       "offset": 28
-      },
-      {
-       "stop": "HDELG",
-       "offset": 34
-      },
-      {
-       "stop": "TERM",
-       "offset": 40
-      }
-     ],
      "schedules": [
       {
        "days": [
@@ -533,6 +2983,935 @@
         "18:00"
        ]
       }
+     ],
+     "stops": [
+      {
+       "stop": "TERM",
+       "offset": 0,
+       "shapeIdx": 0
+      },
+      {
+       "stop": "GNR",
+       "offset": 1,
+       "shapeIdx": 7
+      },
+      {
+       "stop": "TRIBUNAL",
+       "offset": 2,
+       "shapeIdx": 15
+      },
+      {
+       "stop": "CASADOBENF",
+       "offset": 2,
+       "shapeIdx": 19
+      },
+      {
+       "stop": "FISICA",
+       "offset": 3,
+       "shapeIdx": 24
+      },
+      {
+       "stop": "ESCOLAHENR",
+       "offset": 4,
+       "shapeIdx": 26
+      },
+      {
+       "stop": "INALVA5OUT",
+       "offset": 6,
+       "shapeIdx": 28
+      },
+      {
+       "stop": "SCUT",
+       "offset": 8,
+       "shapeIdx": 33
+      },
+      {
+       "stop": "SOERADCORR",
+       "offset": 9,
+       "shapeIdx": 41
+      },
+      {
+       "stop": "ARENESCRUZ",
+       "offset": 9,
+       "shapeIdx": 43
+      },
+      {
+       "stop": "BAIRRODEAR",
+       "offset": 10,
+       "shapeIdx": 45
+      },
+      {
+       "stop": "SAOMIGUEL",
+       "offset": 11,
+       "shapeIdx": 48
+      },
+      {
+       "stop": "DECATHLON",
+       "offset": 13,
+       "shapeIdx": 57
+      },
+      {
+       "stop": "SARGELAREN",
+       "offset": 15,
+       "shapeIdx": 64
+      },
+      {
+       "stop": "SARGETALHO",
+       "offset": 16,
+       "shapeIdx": 69
+      },
+      {
+       "stop": "SARGECRUZO",
+       "offset": 16,
+       "shapeIdx": 73
+      },
+      {
+       "stop": "SARGEQUINT",
+       "offset": 17,
+       "shapeIdx": 74
+      },
+      {
+       "stop": "SARGE",
+       "offset": 18,
+       "shapeIdx": 77
+      },
+      {
+       "stop": "SARGEQUINT",
+       "offset": 19,
+       "shapeIdx": 80
+      },
+      {
+       "stop": "SARGECRUZO",
+       "offset": 19,
+       "shapeIdx": 81
+      },
+      {
+       "stop": "SARGETALHO",
+       "offset": 20,
+       "shapeIdx": 85
+      },
+      {
+       "stop": "SARGELAREN",
+       "offset": 21,
+       "shapeIdx": 90
+      },
+      {
+       "stop": "VARENES",
+       "offset": 23,
+       "shapeIdx": 96
+      },
+      {
+       "stop": "JARDINSDEA",
+       "offset": 24,
+       "shapeIdx": 111
+      },
+      {
+       "stop": "BAIRROPARO2",
+       "offset": 26,
+       "shapeIdx": 119
+      },
+      {
+       "stop": "BAIRROPARO",
+       "offset": 27,
+       "shapeIdx": 125
+      },
+      {
+       "stop": "ARENA",
+       "offset": 28,
+       "shapeIdx": 132
+      },
+      {
+       "stop": "PARQUEDOCH",
+       "offset": 30,
+       "shapeIdx": 138
+      },
+      {
+       "stop": "SCUT",
+       "offset": 32,
+       "shapeIdx": 147
+      },
+      {
+       "stop": "ESTACAOCP",
+       "offset": 33,
+       "shapeIdx": 154
+      },
+      {
+       "stop": "HDELG",
+       "offset": 34,
+       "shapeIdx": 157
+      },
+      {
+       "stop": "FISICA",
+       "offset": 35,
+       "shapeIdx": 160
+      },
+      {
+       "stop": "CASADOBENF",
+       "offset": 36,
+       "shapeIdx": 165
+      },
+      {
+       "stop": "TRIBUNAL",
+       "offset": 37,
+       "shapeIdx": 169
+      },
+      {
+       "stop": "CAMPODAVAR",
+       "offset": 38,
+       "shapeIdx": 173
+      },
+      {
+       "stop": "GNR",
+       "offset": 38,
+       "shapeIdx": 176
+      },
+      {
+       "stop": "TERM",
+       "offset": 40,
+       "shapeIdx": 184
+      }
+     ],
+     "shape": [
+      [
+       39.09286,
+       -9.26563
+      ],
+      [
+       39.09228,
+       -9.2651
+      ],
+      [
+       39.09193,
+       -9.26561
+      ],
+      [
+       39.09148,
+       -9.26452
+      ],
+      [
+       39.09127,
+       -9.26434
+      ],
+      [
+       39.09129,
+       -9.26421
+      ],
+      [
+       39.09141,
+       -9.26422
+      ],
+      [
+       39.09152,
+       -9.26406
+      ],
+      [
+       39.09194,
+       -9.26315
+      ],
+      [
+       39.09197,
+       -9.26299
+      ],
+      [
+       39.09187,
+       -9.26278
+      ],
+      [
+       39.09077,
+       -9.26227
+      ],
+      [
+       39.08986,
+       -9.26208
+      ],
+      [
+       39.08985,
+       -9.26129
+      ],
+      [
+       39.08977,
+       -9.26124
+      ],
+      [
+       39.08804,
+       -9.26124
+      ],
+      [
+       39.08803,
+       -9.26108
+      ],
+      [
+       39.08813,
+       -9.26102
+      ],
+      [
+       39.08805,
+       -9.26004
+      ],
+      [
+       39.08707,
+       -9.25842
+      ],
+      [
+       39.08692,
+       -9.25802
+      ],
+      [
+       39.08691,
+       -9.2575
+      ],
+      [
+       39.08715,
+       -9.25685
+      ],
+      [
+       39.0871,
+       -9.25667
+      ],
+      [
+       39.08731,
+       -9.25644
+      ],
+      [
+       39.08788,
+       -9.25501
+      ],
+      [
+       39.09012,
+       -9.25657
+      ],
+      [
+       39.0915,
+       -9.25736
+      ],
+      [
+       39.09258,
+       -9.2547
+      ],
+      [
+       39.0931,
+       -9.25541
+      ],
+      [
+       39.09366,
+       -9.25659
+      ],
+      [
+       39.09378,
+       -9.25662
+      ],
+      [
+       39.09377,
+       -9.25678
+      ],
+      [
+       39.09453,
+       -9.25784
+      ],
+      [
+       39.09467,
+       -9.25789
+      ],
+      [
+       39.09468,
+       -9.25806
+      ],
+      [
+       39.09451,
+       -9.25802
+      ],
+      [
+       39.09453,
+       -9.25784
+      ],
+      [
+       39.09444,
+       -9.25768
+      ],
+      [
+       39.09377,
+       -9.25678
+      ],
+      [
+       39.09362,
+       -9.25673
+      ],
+      [
+       39.09387,
+       -9.2563
+      ],
+      [
+       39.09393,
+       -9.25324
+      ],
+      [
+       39.09384,
+       -9.2527
+      ],
+      [
+       39.09345,
+       -9.25167
+      ],
+      [
+       39.09408,
+       -9.25139
+      ],
+      [
+       39.09554,
+       -9.25
+      ],
+      [
+       39.09616,
+       -9.24903
+      ],
+      [
+       39.09718,
+       -9.248
+      ],
+      [
+       39.09905,
+       -9.24705
+      ],
+      [
+       39.09977,
+       -9.24601
+      ],
+      [
+       39.10044,
+       -9.24452
+      ],
+      [
+       39.10046,
+       -9.24412
+      ],
+      [
+       39.10056,
+       -9.24408
+      ],
+      [
+       39.10061,
+       -9.24422
+      ],
+      [
+       39.10047,
+       -9.24425
+      ],
+      [
+       39.1005,
+       -9.24408
+      ],
+      [
+       39.10069,
+       -9.24385
+      ],
+      [
+       39.101,
+       -9.24279
+      ],
+      [
+       39.10124,
+       -9.24266
+      ],
+      [
+       39.10155,
+       -9.24274
+      ],
+      [
+       39.1018,
+       -9.24246
+      ],
+      [
+       39.10395,
+       -9.23847
+      ],
+      [
+       39.10409,
+       -9.23808
+      ],
+      [
+       39.10417,
+       -9.23677
+      ],
+      [
+       39.10411,
+       -9.23463
+      ],
+      [
+       39.10438,
+       -9.23374
+      ],
+      [
+       39.10437,
+       -9.23343
+      ],
+      [
+       39.10431,
+       -9.2331
+      ],
+      [
+       39.10373,
+       -9.23228
+      ],
+      [
+       39.10371,
+       -9.23195
+      ],
+      [
+       39.10416,
+       -9.23145
+      ],
+      [
+       39.10446,
+       -9.23074
+      ],
+      [
+       39.10539,
+       -9.22996
+      ],
+      [
+       39.10653,
+       -9.2278
+      ],
+      [
+       39.10696,
+       -9.22663
+      ],
+      [
+       39.10801,
+       -9.22648
+      ],
+      [
+       39.10872,
+       -9.22589
+      ],
+      [
+       39.10801,
+       -9.22648
+      ],
+      [
+       39.10696,
+       -9.22663
+      ],
+      [
+       39.10653,
+       -9.2278
+      ],
+      [
+       39.10539,
+       -9.22996
+      ],
+      [
+       39.10446,
+       -9.23074
+      ],
+      [
+       39.10416,
+       -9.23145
+      ],
+      [
+       39.10371,
+       -9.23195
+      ],
+      [
+       39.10373,
+       -9.23228
+      ],
+      [
+       39.10431,
+       -9.2331
+      ],
+      [
+       39.10437,
+       -9.23343
+      ],
+      [
+       39.10438,
+       -9.23374
+      ],
+      [
+       39.10411,
+       -9.23463
+      ],
+      [
+       39.10417,
+       -9.23677
+      ],
+      [
+       39.10409,
+       -9.23808
+      ],
+      [
+       39.10168,
+       -9.24288
+      ],
+      [
+       39.1018,
+       -9.24341
+      ],
+      [
+       39.10153,
+       -9.24382
+      ],
+      [
+       39.10129,
+       -9.24496
+      ],
+      [
+       39.1013,
+       -9.24547
+      ],
+      [
+       39.10146,
+       -9.24561
+      ],
+      [
+       39.10145,
+       -9.24571
+      ],
+      [
+       39.10136,
+       -9.24576
+      ],
+      [
+       39.10129,
+       -9.24567
+      ],
+      [
+       39.10135,
+       -9.24554
+      ],
+      [
+       39.10146,
+       -9.24561
+      ],
+      [
+       39.1013,
+       -9.24547
+      ],
+      [
+       39.10129,
+       -9.24496
+      ],
+      [
+       39.10167,
+       -9.24325
+      ],
+      [
+       39.10145,
+       -9.24319
+      ],
+      [
+       39.10076,
+       -9.24421
+      ],
+      [
+       39.10035,
+       -9.24585
+      ],
+      [
+       39.10039,
+       -9.24664
+      ],
+      [
+       39.10002,
+       -9.24726
+      ],
+      [
+       39.09971,
+       -9.24918
+      ],
+      [
+       39.09978,
+       -9.25045
+      ],
+      [
+       39.09999,
+       -9.25173
+      ],
+      [
+       39.1005,
+       -9.25338
+      ],
+      [
+       39.10096,
+       -9.25394
+      ],
+      [
+       39.10315,
+       -9.25398
+      ],
+      [
+       39.10468,
+       -9.25314
+      ],
+      [
+       39.10558,
+       -9.25345
+      ],
+      [
+       39.10594,
+       -9.25239
+      ],
+      [
+       39.10618,
+       -9.25199
+      ],
+      [
+       39.10642,
+       -9.25178
+      ],
+      [
+       39.10688,
+       -9.25163
+      ],
+      [
+       39.10737,
+       -9.25178
+      ],
+      [
+       39.10783,
+       -9.25239
+      ],
+      [
+       39.10788,
+       -9.25353
+      ],
+      [
+       39.10778,
+       -9.25405
+      ],
+      [
+       39.10633,
+       -9.25384
+      ],
+      [
+       39.10477,
+       -9.25313
+      ],
+      [
+       39.10321,
+       -9.25392
+      ],
+      [
+       39.10307,
+       -9.25418
+      ],
+      [
+       39.10272,
+       -9.25404
+      ],
+      [
+       39.10072,
+       -9.25405
+      ],
+      [
+       39.10067,
+       -9.25554
+      ],
+      [
+       39.09983,
+       -9.25875
+      ],
+      [
+       39.09951,
+       -9.25925
+      ],
+      [
+       39.09842,
+       -9.25993
+      ],
+      [
+       39.09834,
+       -9.26032
+      ],
+      [
+       39.09821,
+       -9.2604
+      ],
+      [
+       39.09712,
+       -9.25997
+      ],
+      [
+       39.09681,
+       -9.2601
+      ],
+      [
+       39.09652,
+       -9.25974
+      ],
+      [
+       39.09587,
+       -9.25971
+      ],
+      [
+       39.09565,
+       -9.2586
+      ],
+      [
+       39.09484,
+       -9.25805
+      ],
+      [
+       39.09451,
+       -9.25802
+      ],
+      [
+       39.09453,
+       -9.25784
+      ],
+      [
+       39.09444,
+       -9.25768
+      ],
+      [
+       39.09377,
+       -9.25678
+      ],
+      [
+       39.09363,
+       -9.25676
+      ],
+      [
+       39.09366,
+       -9.25659
+      ],
+      [
+       39.0931,
+       -9.25541
+      ],
+      [
+       39.09282,
+       -9.25504
+      ],
+      [
+       39.09251,
+       -9.25486
+      ],
+      [
+       39.09251,
+       -9.25473
+      ],
+      [
+       39.09171,
+       -9.25356
+      ],
+      [
+       39.09147,
+       -9.2535
+      ],
+      [
+       39.08899,
+       -9.25386
+      ],
+      [
+       39.08846,
+       -9.25413
+      ],
+      [
+       39.08807,
+       -9.25461
+      ],
+      [
+       39.08731,
+       -9.25644
+      ],
+      [
+       39.08726,
+       -9.2568
+      ],
+      [
+       39.08715,
+       -9.25685
+      ],
+      [
+       39.08696,
+       -9.2573
+      ],
+      [
+       39.08689,
+       -9.25781
+      ],
+      [
+       39.08697,
+       -9.25821
+      ],
+      [
+       39.08801,
+       -9.25995
+      ],
+      [
+       39.08812,
+       -9.2604
+      ],
+      [
+       39.08813,
+       -9.26102
+      ],
+      [
+       39.08822,
+       -9.26109
+      ],
+      [
+       39.08987,
+       -9.26106
+      ],
+      [
+       39.09002,
+       -9.26126
+      ],
+      [
+       39.09058,
+       -9.26128
+      ],
+      [
+       39.09072,
+       -9.26154
+      ],
+      [
+       39.09072,
+       -9.26226
+      ],
+      [
+       39.09203,
+       -9.26285
+      ],
+      [
+       39.09141,
+       -9.26438
+      ],
+      [
+       39.09182,
+       -9.26528
+      ],
+      [
+       39.09196,
+       -9.26589
+      ],
+      [
+       39.09232,
+       -9.26616
+      ],
+      [
+       39.09268,
+       -9.26589
+      ],
+      [
+       39.09341,
+       -9.26616
+      ],
+      [
+       39.09358,
+       -9.26605
+      ],
+      [
+       39.09358,
+       -9.26584
+      ],
+      [
+       39.09286,
+       -9.26563
+      ]
      ]
     }
    ]
@@ -546,40 +3925,6 @@
     {
      "id": "798-1",
      "headsign": "Serra da Vila (circular, volta ao Terminal)",
-     "stops": [
-      {
-       "stop": "TERM",
-       "offset": 0
-      },
-      {
-       "stop": "CSAUDE",
-       "offset": 10
-      },
-      {
-       "stop": "BARRO",
-       "offset": 15
-      },
-      {
-       "stop": "SERRAV",
-       "offset": 20
-      },
-      {
-       "stop": "BARRO",
-       "offset": 25
-      },
-      {
-       "stop": "CSAUDE",
-       "offset": 30
-      },
-      {
-       "stop": "CAERO",
-       "offset": 31
-      },
-      {
-       "stop": "TERM",
-       "offset": 40
-      }
-     ],
      "schedules": [
       {
        "days": [
@@ -617,6 +3962,882 @@
         "19:00"
        ]
       }
+     ],
+     "stops": [
+      {
+       "stop": "TERM",
+       "offset": 0,
+       "shapeIdx": 0
+      },
+      {
+       "stop": "GNR",
+       "offset": 1,
+       "shapeIdx": 7
+      },
+      {
+       "stop": "GRACA",
+       "offset": 3,
+       "shapeIdx": 16
+      },
+      {
+       "stop": "SANTOSBERN",
+       "offset": 4,
+       "shapeIdx": 17
+      },
+      {
+       "stop": "SANTOSBERN2",
+       "offset": 4,
+       "shapeIdx": 18
+      },
+      {
+       "stop": "RUABOMBEIR",
+       "offset": 5,
+       "shapeIdx": 21
+      },
+      {
+       "stop": "BAIRROFONT",
+       "offset": 6,
+       "shapeIdx": 23
+      },
+      {
+       "stop": "ROTUNDADOS",
+       "offset": 6,
+       "shapeIdx": 27
+      },
+      {
+       "stop": "ASSOCIACAO2",
+       "offset": 7,
+       "shapeIdx": 30
+      },
+      {
+       "stop": "APECI",
+       "offset": 9,
+       "shapeIdx": 39
+      },
+      {
+       "stop": "CLINICACUF",
+       "offset": 9,
+       "shapeIdx": 40
+      },
+      {
+       "stop": "CSAUDE",
+       "offset": 10,
+       "shapeIdx": 42
+      },
+      {
+       "stop": "AVLIBERDAD",
+       "offset": 12,
+       "shapeIdx": 51
+      },
+      {
+       "stop": "BARROCAFEM",
+       "offset": 14,
+       "shapeIdx": 57
+      },
+      {
+       "stop": "BARRO",
+       "offset": 15,
+       "shapeIdx": 60
+      },
+      {
+       "stop": "MUNDOCRIAN",
+       "offset": 16,
+       "shapeIdx": 64
+      },
+      {
+       "stop": "SERRAVILAC",
+       "offset": 19,
+       "shapeIdx": 85
+      },
+      {
+       "stop": "SERRAV",
+       "offset": 20,
+       "shapeIdx": 88
+      },
+      {
+       "stop": "SERRAVILAC",
+       "offset": 21,
+       "shapeIdx": 97
+      },
+      {
+       "stop": "SERRAVILAR",
+       "offset": 22,
+       "shapeIdx": 99
+      },
+      {
+       "stop": "MUNDOCRIAN",
+       "offset": 24,
+       "shapeIdx": 118
+      },
+      {
+       "stop": "BARRO",
+       "offset": 25,
+       "shapeIdx": 122
+      },
+      {
+       "stop": "BARROCAFEM",
+       "offset": 26,
+       "shapeIdx": 125
+      },
+      {
+       "stop": "AVLIBERDAD",
+       "offset": 28,
+       "shapeIdx": 131
+      },
+      {
+       "stop": "CSAUDE",
+       "offset": 30,
+       "shapeIdx": 137
+      },
+      {
+       "stop": "CLINICACUF",
+       "offset": 30,
+       "shapeIdx": 139
+      },
+      {
+       "stop": "APECI",
+       "offset": 30,
+       "shapeIdx": 140
+      },
+      {
+       "stop": "LARSAOJOSE",
+       "offset": 31,
+       "shapeIdx": 142
+      },
+      {
+       "stop": "CAERO",
+       "offset": 31,
+       "shapeIdx": 147
+      },
+      {
+       "stop": "ESGON",
+       "offset": 32,
+       "shapeIdx": 149
+      },
+      {
+       "stop": "ESMT",
+       "offset": 34,
+       "shapeIdx": 155
+      },
+      {
+       "stop": "RUAANTONIO",
+       "offset": 35,
+       "shapeIdx": 156
+      },
+      {
+       "stop": "TRIBUNAL",
+       "offset": 36,
+       "shapeIdx": 157
+      },
+      {
+       "stop": "CAMPODAVAR",
+       "offset": 37,
+       "shapeIdx": 160
+      },
+      {
+       "stop": "GNR",
+       "offset": 38,
+       "shapeIdx": 163
+      },
+      {
+       "stop": "TERM",
+       "offset": 40,
+       "shapeIdx": 172
+      }
+     ],
+     "shape": [
+      [
+       39.09276,
+       -9.26556
+      ],
+      [
+       39.09228,
+       -9.2651
+      ],
+      [
+       39.09193,
+       -9.26561
+      ],
+      [
+       39.09148,
+       -9.26452
+      ],
+      [
+       39.09127,
+       -9.26434
+      ],
+      [
+       39.09129,
+       -9.26421
+      ],
+      [
+       39.09141,
+       -9.26422
+      ],
+      [
+       39.09152,
+       -9.26406
+      ],
+      [
+       39.09194,
+       -9.26315
+      ],
+      [
+       39.09193,
+       -9.26284
+      ],
+      [
+       39.09077,
+       -9.26227
+      ],
+      [
+       39.08986,
+       -9.26208
+      ],
+      [
+       39.08985,
+       -9.26129
+      ],
+      [
+       39.08976,
+       -9.26115
+      ],
+      [
+       39.09025,
+       -9.25937
+      ],
+      [
+       39.09088,
+       -9.25944
+      ],
+      [
+       39.091,
+       -9.25886
+      ],
+      [
+       39.08892,
+       -9.25796
+      ],
+      [
+       39.08692,
+       -9.25665
+      ],
+      [
+       39.08621,
+       -9.25651
+      ],
+      [
+       39.08623,
+       -9.25623
+      ],
+      [
+       39.08537,
+       -9.25548
+      ],
+      [
+       39.08545,
+       -9.25523
+      ],
+      [
+       39.08471,
+       -9.25475
+      ],
+      [
+       39.08323,
+       -9.25291
+      ],
+      [
+       39.08306,
+       -9.25315
+      ],
+      [
+       39.08293,
+       -9.25358
+      ],
+      [
+       39.08301,
+       -9.2538
+      ],
+      [
+       39.0836,
+       -9.25409
+      ],
+      [
+       39.08371,
+       -9.25429
+      ],
+      [
+       39.0834,
+       -9.25549
+      ],
+      [
+       39.08134,
+       -9.25527
+      ],
+      [
+       39.08162,
+       -9.25551
+      ],
+      [
+       39.08159,
+       -9.25592
+      ],
+      [
+       39.08239,
+       -9.25754
+      ],
+      [
+       39.08254,
+       -9.25809
+      ],
+      [
+       39.08257,
+       -9.25863
+      ],
+      [
+       39.08265,
+       -9.25868
+      ],
+      [
+       39.0826,
+       -9.25878
+      ],
+      [
+       39.08249,
+       -9.25867
+      ],
+      [
+       39.08053,
+       -9.25867
+      ],
+      [
+       39.08055,
+       -9.25727
+      ],
+      [
+       39.07976,
+       -9.25726
+      ],
+      [
+       39.07975,
+       -9.25856
+      ],
+      [
+       39.07969,
+       -9.25867
+      ],
+      [
+       39.07977,
+       -9.25886
+      ],
+      [
+       39.07969,
+       -9.259
+      ],
+      [
+       39.07958,
+       -9.25901
+      ],
+      [
+       39.07925,
+       -9.25853
+      ],
+      [
+       39.07872,
+       -9.25805
+      ],
+      [
+       39.07711,
+       -9.25719
+      ],
+      [
+       39.07582,
+       -9.25635
+      ],
+      [
+       39.07541,
+       -9.25629
+      ],
+      [
+       39.07522,
+       -9.25611
+      ],
+      [
+       39.07491,
+       -9.25542
+      ],
+      [
+       39.07442,
+       -9.25484
+      ],
+      [
+       39.07381,
+       -9.25454
+      ],
+      [
+       39.07244,
+       -9.25424
+      ],
+      [
+       39.07202,
+       -9.25392
+      ],
+      [
+       39.07159,
+       -9.25412
+      ],
+      [
+       39.07025,
+       -9.25441
+      ],
+      [
+       39.06943,
+       -9.25501
+      ],
+      [
+       39.06868,
+       -9.25531
+      ],
+      [
+       39.06786,
+       -9.25632
+      ],
+      [
+       39.06598,
+       -9.25643
+      ],
+      [
+       39.06527,
+       -9.25671
+      ],
+      [
+       39.0649,
+       -9.25696
+      ],
+      [
+       39.06471,
+       -9.2578
+      ],
+      [
+       39.06391,
+       -9.25909
+      ],
+      [
+       39.06409,
+       -9.26057
+      ],
+      [
+       39.06478,
+       -9.26058
+      ],
+      [
+       39.06488,
+       -9.26069
+      ],
+      [
+       39.06464,
+       -9.26222
+      ],
+      [
+       39.06495,
+       -9.26275
+      ],
+      [
+       39.0654,
+       -9.26412
+      ],
+      [
+       39.06588,
+       -9.26485
+      ],
+      [
+       39.06699,
+       -9.26614
+      ],
+      [
+       39.06801,
+       -9.26653
+      ],
+      [
+       39.06864,
+       -9.26687
+      ],
+      [
+       39.0688,
+       -9.2671
+      ],
+      [
+       39.0689,
+       -9.26753
+      ],
+      [
+       39.06885,
+       -9.26889
+      ],
+      [
+       39.06845,
+       -9.26974
+      ],
+      [
+       39.06853,
+       -9.27005
+      ],
+      [
+       39.06823,
+       -9.27085
+      ],
+      [
+       39.06767,
+       -9.27124
+      ],
+      [
+       39.0665,
+       -9.27154
+      ],
+      [
+       39.06542,
+       -9.27198
+      ],
+      [
+       39.06416,
+       -9.27177
+      ],
+      [
+       39.06325,
+       -9.26926
+      ],
+      [
+       39.06352,
+       -9.2692
+      ],
+      [
+       39.06402,
+       -9.26958
+      ],
+      [
+       39.06408,
+       -9.27074
+      ],
+      [
+       39.06387,
+       -9.27088
+      ],
+      [
+       39.06416,
+       -9.27177
+      ],
+      [
+       39.06542,
+       -9.27198
+      ],
+      [
+       39.0665,
+       -9.27154
+      ],
+      [
+       39.06767,
+       -9.27124
+      ],
+      [
+       39.06823,
+       -9.27085
+      ],
+      [
+       39.06853,
+       -9.27005
+      ],
+      [
+       39.06845,
+       -9.26974
+      ],
+      [
+       39.06885,
+       -9.26889
+      ],
+      [
+       39.0689,
+       -9.26753
+      ],
+      [
+       39.0688,
+       -9.2671
+      ],
+      [
+       39.06864,
+       -9.26687
+      ],
+      [
+       39.06801,
+       -9.26653
+      ],
+      [
+       39.06699,
+       -9.26614
+      ],
+      [
+       39.06588,
+       -9.26485
+      ],
+      [
+       39.0654,
+       -9.26412
+      ],
+      [
+       39.06495,
+       -9.26275
+      ],
+      [
+       39.06464,
+       -9.26222
+      ],
+      [
+       39.06488,
+       -9.26069
+      ],
+      [
+       39.06478,
+       -9.26058
+      ],
+      [
+       39.06409,
+       -9.26057
+      ],
+      [
+       39.06391,
+       -9.25909
+      ],
+      [
+       39.06471,
+       -9.2578
+      ],
+      [
+       39.0649,
+       -9.25696
+      ],
+      [
+       39.06527,
+       -9.25671
+      ],
+      [
+       39.06598,
+       -9.25643
+      ],
+      [
+       39.06786,
+       -9.25632
+      ],
+      [
+       39.06868,
+       -9.25531
+      ],
+      [
+       39.06943,
+       -9.25501
+      ],
+      [
+       39.07025,
+       -9.25441
+      ],
+      [
+       39.07159,
+       -9.25412
+      ],
+      [
+       39.07202,
+       -9.25392
+      ],
+      [
+       39.07244,
+       -9.25424
+      ],
+      [
+       39.07381,
+       -9.25454
+      ],
+      [
+       39.07442,
+       -9.25484
+      ],
+      [
+       39.075,
+       -9.25555
+      ],
+      [
+       39.07518,
+       -9.25602
+      ],
+      [
+       39.07557,
+       -9.25591
+      ],
+      [
+       39.07584,
+       -9.25629
+      ],
+      [
+       39.07713,
+       -9.25713
+      ],
+      [
+       39.07865,
+       -9.25793
+      ],
+      [
+       39.07929,
+       -9.25846
+      ],
+      [
+       39.07969,
+       -9.25867
+      ],
+      [
+       39.07975,
+       -9.25856
+      ],
+      [
+       39.07976,
+       -9.25726
+      ],
+      [
+       39.08055,
+       -9.25727
+      ],
+      [
+       39.08053,
+       -9.25867
+      ],
+      [
+       39.08263,
+       -9.25864
+      ],
+      [
+       39.08255,
+       -9.26023
+      ],
+      [
+       39.08283,
+       -9.26053
+      ],
+      [
+       39.08391,
+       -9.26096
+      ],
+      [
+       39.08417,
+       -9.26091
+      ],
+      [
+       39.08428,
+       -9.26112
+      ],
+      [
+       39.08416,
+       -9.26129
+      ],
+      [
+       39.08401,
+       -9.26123
+      ],
+      [
+       39.08345,
+       -9.26192
+      ],
+      [
+       39.08254,
+       -9.26232
+      ],
+      [
+       39.08257,
+       -9.26055
+      ],
+      [
+       39.08247,
+       -9.26036
+      ],
+      [
+       39.08255,
+       -9.26023
+      ],
+      [
+       39.08258,
+       -9.25862
+      ],
+      [
+       39.08265,
+       -9.2587
+      ],
+      [
+       39.08561,
+       -9.25866
+      ],
+      [
+       39.08557,
+       -9.26105
+      ],
+      [
+       39.08984,
+       -9.26106
+      ],
+      [
+       39.09002,
+       -9.26126
+      ],
+      [
+       39.09058,
+       -9.26128
+      ],
+      [
+       39.09072,
+       -9.26154
+      ],
+      [
+       39.09072,
+       -9.26226
+      ],
+      [
+       39.09204,
+       -9.26288
+      ],
+      [
+       39.09141,
+       -9.26438
+      ],
+      [
+       39.09182,
+       -9.26528
+      ],
+      [
+       39.09196,
+       -9.26589
+      ],
+      [
+       39.09232,
+       -9.26616
+      ],
+      [
+       39.09268,
+       -9.26589
+      ],
+      [
+       39.09321,
+       -9.26614
+      ],
+      [
+       39.09354,
+       -9.26612
+      ],
+      [
+       39.09358,
+       -9.26584
+      ],
+      [
+       39.09322,
+       -9.2658
+      ],
+      [
+       39.09276,
+       -9.26556
+      ]
      ]
     }
    ]
@@ -630,36 +4851,6 @@
     {
      "id": "799-1",
      "headsign": "Hilarião (circular, volta ao Terminal)",
-     "stops": [
-      {
-       "stop": "TERM",
-       "offset": 0
-      },
-      {
-       "stop": "HDELG",
-       "offset": 5
-      },
-      {
-       "stop": "ARENA",
-       "offset": 10
-      },
-      {
-       "stop": "HILAR",
-       "offset": 16
-      },
-      {
-       "stop": "ARENA",
-       "offset": 22
-      },
-      {
-       "stop": "GRACA",
-       "offset": 31
-      },
-      {
-       "stop": "TERM",
-       "offset": 40
-      }
-     ],
      "schedules": [
       {
        "days": [
@@ -715,6 +4906,957 @@
         "20:00"
        ]
       }
+     ],
+     "stops": [
+      {
+       "stop": "TERM",
+       "offset": 0,
+       "shapeIdx": 0
+      },
+      {
+       "stop": "GNR",
+       "offset": 1,
+       "shapeIdx": 7
+      },
+      {
+       "stop": "TRIBUNAL",
+       "offset": 2,
+       "shapeIdx": 15
+      },
+      {
+       "stop": "CASADOBENF",
+       "offset": 3,
+       "shapeIdx": 19
+      },
+      {
+       "stop": "FISICA",
+       "offset": 4,
+       "shapeIdx": 23
+      },
+      {
+       "stop": "HDELG",
+       "offset": 5,
+       "shapeIdx": 26
+      },
+      {
+       "stop": "ESTACAOCP",
+       "offset": 6,
+       "shapeIdx": 30
+      },
+      {
+       "stop": "SCUT",
+       "offset": 7,
+       "shapeIdx": 40
+      },
+      {
+       "stop": "SOERADCORR",
+       "offset": 7,
+       "shapeIdx": 42
+      },
+      {
+       "stop": "ARENESCRUZ",
+       "offset": 8,
+       "shapeIdx": 44
+      },
+      {
+       "stop": "RUAFERNAND",
+       "offset": 8,
+       "shapeIdx": 48
+      },
+      {
+       "stop": "ZONACOMERC",
+       "offset": 9,
+       "shapeIdx": 50
+      },
+      {
+       "stop": "ARENA",
+       "offset": 10,
+       "shapeIdx": 60
+      },
+      {
+       "stop": "PARQUEDOCH",
+       "offset": 12,
+       "shapeIdx": 67
+      },
+      {
+       "stop": "MATADOUROM",
+       "offset": 14,
+       "shapeIdx": 76
+      },
+      {
+       "stop": "BAIRROPERN",
+       "offset": 15,
+       "shapeIdx": 84
+      },
+      {
+       "stop": "HILAR",
+       "offset": 16,
+       "shapeIdx": 91
+      },
+      {
+       "stop": "ESCOLAPADR",
+       "offset": 17,
+       "shapeIdx": 95
+      },
+      {
+       "stop": "ASSOCIACAO",
+       "offset": 17,
+       "shapeIdx": 97
+      },
+      {
+       "stop": "SALINASCAL",
+       "offset": 18,
+       "shapeIdx": 100
+      },
+      {
+       "stop": "VALETERMIN",
+       "offset": 18,
+       "shapeIdx": 103
+      },
+      {
+       "stop": "MATADOUROM",
+       "offset": 19,
+       "shapeIdx": 106
+      },
+      {
+       "stop": "PARQUEDOCH",
+       "offset": 20,
+       "shapeIdx": 108
+      },
+      {
+       "stop": "ARENA",
+       "offset": 22,
+       "shapeIdx": 126
+      },
+      {
+       "stop": "ZONACOMERC",
+       "offset": 24,
+       "shapeIdx": 137
+      },
+      {
+       "stop": "RUAFERNAND",
+       "offset": 25,
+       "shapeIdx": 141
+      },
+      {
+       "stop": "ARENESCRUZ",
+       "offset": 26,
+       "shapeIdx": 145
+      },
+      {
+       "stop": "SOERADCORR",
+       "offset": 27,
+       "shapeIdx": 147
+      },
+      {
+       "stop": "SCUT",
+       "offset": 28,
+       "shapeIdx": 150
+      },
+      {
+       "stop": "INALVA5OUT",
+       "offset": 29,
+       "shapeIdx": 161
+      },
+      {
+       "stop": "GRACA5OUTU",
+       "offset": 30,
+       "shapeIdx": 163
+      },
+      {
+       "stop": "GRACA",
+       "offset": 31,
+       "shapeIdx": 164
+      },
+      {
+       "stop": "SANTOSBERN",
+       "offset": 32,
+       "shapeIdx": 164
+      },
+      {
+       "stop": "SANTOSBERN2",
+       "offset": 32,
+       "shapeIdx": 165
+      },
+      {
+       "stop": "CASADOBENF",
+       "offset": 34,
+       "shapeIdx": 168
+      },
+      {
+       "stop": "TRIBUNAL",
+       "offset": 35,
+       "shapeIdx": 171
+      },
+      {
+       "stop": "CAMPODAVAR",
+       "offset": 36,
+       "shapeIdx": 175
+      },
+      {
+       "stop": "GNR",
+       "offset": 38,
+       "shapeIdx": 178
+      },
+      {
+       "stop": "TERM",
+       "offset": 40,
+       "shapeIdx": 187
+      }
+     ],
+     "shape": [
+      [
+       39.09269,
+       -9.2655
+      ],
+      [
+       39.09228,
+       -9.2651
+      ],
+      [
+       39.09193,
+       -9.26561
+      ],
+      [
+       39.09148,
+       -9.26452
+      ],
+      [
+       39.09127,
+       -9.26434
+      ],
+      [
+       39.09129,
+       -9.26421
+      ],
+      [
+       39.09141,
+       -9.26422
+      ],
+      [
+       39.09152,
+       -9.26406
+      ],
+      [
+       39.09194,
+       -9.26315
+      ],
+      [
+       39.09197,
+       -9.26299
+      ],
+      [
+       39.09187,
+       -9.26278
+      ],
+      [
+       39.09077,
+       -9.26227
+      ],
+      [
+       39.08986,
+       -9.26208
+      ],
+      [
+       39.08985,
+       -9.26129
+      ],
+      [
+       39.08977,
+       -9.26124
+      ],
+      [
+       39.08804,
+       -9.26124
+      ],
+      [
+       39.08803,
+       -9.26108
+      ],
+      [
+       39.08813,
+       -9.26102
+      ],
+      [
+       39.08807,
+       -9.26012
+      ],
+      [
+       39.08701,
+       -9.25831
+      ],
+      [
+       39.0869,
+       -9.2576
+      ],
+      [
+       39.08715,
+       -9.25685
+      ],
+      [
+       39.0871,
+       -9.25667
+      ],
+      [
+       39.08731,
+       -9.25644
+      ],
+      [
+       39.08783,
+       -9.25504
+      ],
+      [
+       39.08846,
+       -9.25413
+      ],
+      [
+       39.08899,
+       -9.25386
+      ],
+      [
+       39.09153,
+       -9.2535
+      ],
+      [
+       39.09182,
+       -9.25365
+      ],
+      [
+       39.0923,
+       -9.25449
+      ],
+      [
+       39.0926,
+       -9.25464
+      ],
+      [
+       39.0931,
+       -9.25541
+      ],
+      [
+       39.09366,
+       -9.25659
+      ],
+      [
+       39.09378,
+       -9.25662
+      ],
+      [
+       39.09377,
+       -9.25678
+      ],
+      [
+       39.09453,
+       -9.25784
+      ],
+      [
+       39.09469,
+       -9.25792
+      ],
+      [
+       39.09465,
+       -9.25808
+      ],
+      [
+       39.09451,
+       -9.25802
+      ],
+      [
+       39.09453,
+       -9.25784
+      ],
+      [
+       39.09444,
+       -9.25768
+      ],
+      [
+       39.09362,
+       -9.2567
+      ],
+      [
+       39.09387,
+       -9.2563
+      ],
+      [
+       39.09393,
+       -9.25324
+      ],
+      [
+       39.09384,
+       -9.2527
+      ],
+      [
+       39.09344,
+       -9.25169
+      ],
+      [
+       39.09422,
+       -9.25126
+      ],
+      [
+       39.09433,
+       -9.2515
+      ],
+      [
+       39.09544,
+       -9.25232
+      ],
+      [
+       39.09615,
+       -9.25313
+      ],
+      [
+       39.09853,
+       -9.25332
+      ],
+      [
+       39.09863,
+       -9.25351
+      ],
+      [
+       39.09865,
+       -9.25429
+      ],
+      [
+       39.09888,
+       -9.25457
+      ],
+      [
+       39.0993,
+       -9.25439
+      ],
+      [
+       39.09995,
+       -9.25366
+      ],
+      [
+       39.10044,
+       -9.2537
+      ],
+      [
+       39.10063,
+       -9.2536
+      ],
+      [
+       39.10078,
+       -9.25377
+      ],
+      [
+       39.1007,
+       -9.25408
+      ],
+      [
+       39.10075,
+       -9.25441
+      ],
+      [
+       39.10067,
+       -9.25554
+      ],
+      [
+       39.09987,
+       -9.25862
+      ],
+      [
+       39.0997,
+       -9.25901
+      ],
+      [
+       39.09938,
+       -9.25936
+      ],
+      [
+       39.09842,
+       -9.25993
+      ],
+      [
+       39.09834,
+       -9.26032
+      ],
+      [
+       39.09825,
+       -9.2604
+      ],
+      [
+       39.09712,
+       -9.25997
+      ],
+      [
+       39.09678,
+       -9.26008
+      ],
+      [
+       39.09675,
+       -9.25991
+      ],
+      [
+       39.09686,
+       -9.25984
+      ],
+      [
+       39.0979,
+       -9.26032
+      ],
+      [
+       39.09822,
+       -9.26005
+      ],
+      [
+       39.09859,
+       -9.26035
+      ],
+      [
+       39.09877,
+       -9.26033
+      ],
+      [
+       39.10018,
+       -9.25992
+      ],
+      [
+       39.10091,
+       -9.25922
+      ],
+      [
+       39.1016,
+       -9.25892
+      ],
+      [
+       39.102,
+       -9.25896
+      ],
+      [
+       39.10228,
+       -9.25885
+      ],
+      [
+       39.10252,
+       -9.2591
+      ],
+      [
+       39.10388,
+       -9.2594
+      ],
+      [
+       39.1048,
+       -9.25907
+      ],
+      [
+       39.10526,
+       -9.25905
+      ],
+      [
+       39.1059,
+       -9.25921
+      ],
+      [
+       39.10605,
+       -9.25906
+      ],
+      [
+       39.10614,
+       -9.25916
+      ],
+      [
+       39.10612,
+       -9.25931
+      ],
+      [
+       39.10647,
+       -9.25974
+      ],
+      [
+       39.10714,
+       -9.26092
+      ],
+      [
+       39.1065,
+       -9.26178
+      ],
+      [
+       39.10683,
+       -9.26249
+      ],
+      [
+       39.10684,
+       -9.26443
+      ],
+      [
+       39.1071,
+       -9.26542
+      ],
+      [
+       39.10676,
+       -9.26555
+      ],
+      [
+       39.10586,
+       -9.2655
+      ],
+      [
+       39.10548,
+       -9.26559
+      ],
+      [
+       39.10498,
+       -9.26593
+      ],
+      [
+       39.10429,
+       -9.26391
+      ],
+      [
+       39.10452,
+       -9.2628
+      ],
+      [
+       39.10428,
+       -9.26173
+      ],
+      [
+       39.10369,
+       -9.2604
+      ],
+      [
+       39.10355,
+       -9.25938
+      ],
+      [
+       39.1016,
+       -9.25892
+      ],
+      [
+       39.10091,
+       -9.25922
+      ],
+      [
+       39.10018,
+       -9.25992
+      ],
+      [
+       39.09877,
+       -9.26033
+      ],
+      [
+       39.09799,
+       -9.26037
+      ],
+      [
+       39.09712,
+       -9.25997
+      ],
+      [
+       39.09678,
+       -9.26008
+      ],
+      [
+       39.09675,
+       -9.25991
+      ],
+      [
+       39.09686,
+       -9.25984
+      ],
+      [
+       39.09797,
+       -9.26031
+      ],
+      [
+       39.09818,
+       -9.26006
+      ],
+      [
+       39.09961,
+       -9.25913
+      ],
+      [
+       39.09987,
+       -9.25862
+      ],
+      [
+       39.10068,
+       -9.25544
+      ],
+      [
+       39.10073,
+       -9.25459
+      ],
+      [
+       39.10065,
+       -9.25426
+      ],
+      [
+       39.10041,
+       -9.25395
+      ],
+      [
+       39.10041,
+       -9.25378
+      ],
+      [
+       39.10058,
+       -9.2536
+      ],
+      [
+       39.10077,
+       -9.25372
+      ],
+      [
+       39.10079,
+       -9.25392
+      ],
+      [
+       39.1007,
+       -9.25408
+      ],
+      [
+       39.10083,
+       -9.25449
+      ],
+      [
+       39.10121,
+       -9.25446
+      ],
+      [
+       39.10117,
+       -9.25407
+      ],
+      [
+       39.10057,
+       -9.25411
+      ],
+      [
+       39.10025,
+       -9.2538
+      ],
+      [
+       39.1,
+       -9.25373
+      ],
+      [
+       39.09933,
+       -9.25447
+      ],
+      [
+       39.0991,
+       -9.25462
+      ],
+      [
+       39.09886,
+       -9.25463
+      ],
+      [
+       39.0986,
+       -9.25433
+      ],
+      [
+       39.09856,
+       -9.25357
+      ],
+      [
+       39.09846,
+       -9.25339
+      ],
+      [
+       39.09715,
+       -9.2532
+      ],
+      [
+       39.09615,
+       -9.25313
+      ],
+      [
+       39.09605,
+       -9.25322
+      ],
+      [
+       39.09544,
+       -9.25232
+      ],
+      [
+       39.09433,
+       -9.2515
+      ],
+      [
+       39.09401,
+       -9.25143
+      ],
+      [
+       39.09346,
+       -9.25181
+      ],
+      [
+       39.09381,
+       -9.2526
+      ],
+      [
+       39.09393,
+       -9.25313
+      ],
+      [
+       39.09389,
+       -9.25546
+      ],
+      [
+       39.09404,
+       -9.25607
+      ],
+      [
+       39.09377,
+       -9.25678
+      ],
+      [
+       39.09453,
+       -9.25784
+      ],
+      [
+       39.09467,
+       -9.25789
+      ],
+      [
+       39.09465,
+       -9.25808
+      ],
+      [
+       39.09451,
+       -9.25802
+      ],
+      [
+       39.09453,
+       -9.25784
+      ],
+      [
+       39.09444,
+       -9.25768
+      ],
+      [
+       39.09377,
+       -9.25678
+      ],
+      [
+       39.09363,
+       -9.25676
+      ],
+      [
+       39.09366,
+       -9.25659
+      ],
+      [
+       39.0931,
+       -9.25541
+      ],
+      [
+       39.09261,
+       -9.25488
+      ],
+      [
+       39.09247,
+       -9.25504
+      ],
+      [
+       39.09121,
+       -9.25819
+      ],
+      [
+       39.09115,
+       -9.25889
+      ],
+      [
+       39.08892,
+       -9.25796
+      ],
+      [
+       39.08731,
+       -9.25685
+      ],
+      [
+       39.08715,
+       -9.25685
+      ],
+      [
+       39.0869,
+       -9.2576
+      ],
+      [
+       39.08701,
+       -9.25831
+      ],
+      [
+       39.08805,
+       -9.26004
+      ],
+      [
+       39.08813,
+       -9.26102
+      ],
+      [
+       39.08822,
+       -9.26109
+      ],
+      [
+       39.08987,
+       -9.26106
+      ],
+      [
+       39.09002,
+       -9.26126
+      ],
+      [
+       39.09058,
+       -9.26128
+      ],
+      [
+       39.09072,
+       -9.26154
+      ],
+      [
+       39.09072,
+       -9.26226
+      ],
+      [
+       39.09203,
+       -9.26285
+      ],
+      [
+       39.09141,
+       -9.26438
+      ],
+      [
+       39.09182,
+       -9.26528
+      ],
+      [
+       39.09196,
+       -9.26589
+      ],
+      [
+       39.09232,
+       -9.26616
+      ],
+      [
+       39.09268,
+       -9.26589
+      ],
+      [
+       39.09321,
+       -9.26614
+      ],
+      [
+       39.09354,
+       -9.26612
+      ],
+      [
+       39.09358,
+       -9.26584
+      ],
+      [
+       39.0931,
+       -9.26576
+      ],
+      [
+       39.09269,
+       -9.2655
+      ]
      ]
     }
    ]

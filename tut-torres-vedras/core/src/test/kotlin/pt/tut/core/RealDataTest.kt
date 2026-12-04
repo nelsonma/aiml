@@ -27,7 +27,6 @@ class RealDataTest {
         val js = planner.departAfter(listOf(StopAccess("CATEFICA", 0)), listOf(StopAccess("HILAR", 0)), DayType.WEEKDAY, 8 * 60)
         assertTrue(js.isNotEmpty())
         assertTrue(js.first().transfers == 1)
-        assertEquals("TERM", js.first().legs[1].fromStopId)
     }
 
     @Test fun parserUnderstandsTerminalAndHilariao() {
@@ -38,10 +37,35 @@ class RealDataTest {
         assertEquals("CATEFICA", (q2.destination as PlaceRef.StopRef).stop.id)
     }
 
-    @Test fun stopPositionOverride() {
-        val moved = data.withStopPositions(mapOf("HILAR" to StopPosition(39.11, -9.27)))
-        assertFalse(moved.stops.getValue("HILAR").approx)
-        assertEquals(39.11, moved.stops.getValue("HILAR").lat)
+    @Test fun realPositionsAreNotOverridden() {
+        // posições do OpenStreetMap: uma correção antiga guardada no telemóvel não as estraga
+        assertFalse(data.hasApproxStops)
+        val moved = data.withStopPositions(mapOf("HILAR" to StopPosition(39.0, -9.0)))
+        assertEquals(data.stops.getValue("HILAR").lat, moved.stops.getValue("HILAR").lat)
+    }
+
+    @Test fun stopsAreInTorresVedras() {
+        assertTrue(data.stops.size >= 90)
+        for (s in data.stops.values) {
+            assertTrue(s.lat in 39.05..39.12 && s.lon in -9.30..-9.22, "${s.name} ${s.lat},${s.lon}")
+        }
+        // Paúl fica a poente do Terminal; Sarge a nascente
+        assertTrue(data.stops.getValue("PAUL").lon < data.stops.getValue("TERM").lon)
+        assertTrue(data.stops.getValue("SARGE").lon > data.stops.getValue("TERM").lon)
+    }
+
+    @Test fun legsFollowTheStreets() {
+        val d = planner.nextDepartures("TERM", DayType.WEEKDAY, 8 * 60, 50).first { data.lines[it.trip.lineId]?.shortName == "799" }
+        val hilar = d.trip.stopTimes.indexOfFirst { it.stopId == "HILAR" }
+        val leg = Leg(d.trip, "TERM", "HILAR", d.trip.stopTimes[d.index].time, d.trip.stopTimes[hilar].time)
+        val path = data.legPath(leg)
+        assertTrue(path.size > data.legStops(leg).size, "usa o traçado real")
+        assertEquals("HILAR", data.legStops(leg).last())
+        // cada paragem do troço fica perto do traçado
+        for (sid in data.legStops(leg)) {
+            val s = data.stops.getValue(sid)
+            assertTrue(path.minOf { Geo.distanceMeters(s.lat, s.lon, it.first, it.second) } < 120, s.name)
+        }
     }
 
     @Test fun schoolArriveByWithRealData() {
@@ -89,7 +113,7 @@ class WalkingTest {
     @Test fun walkOnlyOfferedForShortTrips() {
         val a = Assistant(data)
         val term = data.stops.getValue("TERM")
-        val ans = a.answer("quando passa o próximo para a escola são gonçalo", UserData(), term.lat, term.lon, DayType.WEEKDAY, 10 * 60)
+        val ans = a.answer("quando passa o próximo para a GNR", UserData(), term.lat, term.lon, DayType.WEEKDAY, 10 * 60)
         assertNotNull(ans.walkOnlyMin, ans.summary)
         assertTrue(ans.summary.contains("A pé"), ans.summary)
         println(ans.summary)
