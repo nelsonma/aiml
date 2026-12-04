@@ -38,11 +38,11 @@ class MainActivity : ComponentActivity() {
 private enum class Tab(val label: String, val icon: ImageVector) {
     NEARBY("Perto", Icons.Filled.NearMe),
     ASK("Perguntar", Icons.Filled.QuestionAnswer),
+    MISSIONS("Missões", Icons.Filled.EmojiEvents),
     FAVORITES("Favoritos", Icons.Filled.Star),
     LINES("Linhas", Icons.Filled.DirectionsBus),
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TutApp(vm: TutViewModel) {
     var tab by rememberSaveable { mutableStateOf(Tab.NEARBY) }
@@ -59,37 +59,50 @@ fun TutApp(vm: TutViewModel) {
     LaunchedEffect(notifEnabled) {
         if (notifEnabled && Build.VERSION.SDK_INT >= 33 && !Notifier.canNotify(ctx)) notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
-    // Pedido de "pergunta" vindo de outro ecrã (ex.: botão de um habitual)
+    // Pedido de "pergunta" vindo de outro ecrã (ex.: botão de um sítio)
     var pendingQuestion by remember { mutableStateOf<String?>(null) }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("TUT Torres Vedras") },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
-                ),
-            )
-        },
-        bottomBar = {
-            NavigationBar {
-                Tab.entries.forEach { t ->
-                    NavigationBarItem(
-                        selected = tab == t, onClick = { tab = t },
-                        icon = { Icon(t.icon, contentDescription = t.label) },
-                        label = { Text(t.label) },
-                    )
+    val profile by vm.profile.collectAsState()
+    val outcome by vm.outcome.collectAsState()
+    val toast by vm.toast.collectAsState()
+    val now by vm.now.collectAsState()
+    val snackbar = remember { SnackbarHostState() }
+    LaunchedEffect(toast) { toast?.let { snackbar.showSnackbar(it); vm.consumeToast() } }
+    var showBirthday by remember { mutableStateOf(false) }
+    LaunchedEffect(profile, now.toLocalDate()) { if (vm.shouldShowBirthday()) showBirthday = true }
+
+    CompositionLocalProvider(LocalStartMission provides { j, dest, deadline -> vm.startMission(j, dest, deadline); tab = Tab.MISSIONS }) {
+        Scaffold(
+            topBar = { GameHeader(vm) },
+            snackbarHost = { SnackbarHost(snackbar) },
+            bottomBar = {
+                NavigationBar(containerColor = Neon.Surface) {
+                    Tab.entries.forEach { t ->
+                        NavigationBarItem(
+                            selected = tab == t, onClick = { tab = t },
+                            icon = { Icon(t.icon, contentDescription = t.label) },
+                            label = { Text(t.label, maxLines = 1) },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = Neon.Night, indicatorColor = Neon.Cyan,
+                                selectedTextColor = Neon.Cyan,
+                            ),
+                        )
+                    }
                 }
+            },
+        ) { padding ->
+            val mod = Modifier.padding(padding)
+            when (tab) {
+                Tab.NEARBY -> NearbyScreen(vm, requestLocation, mod)
+                Tab.ASK -> AskScreen(vm, pendingQuestion, { pendingQuestion = null }, mod)
+                Tab.MISSIONS -> MissionsScreen(vm, mod)
+                Tab.FAVORITES -> FavoritesScreen(vm, requestLocation, onAsk = { pendingQuestion = it; tab = Tab.ASK }, modifier = mod)
+                Tab.LINES -> LinesScreen(vm, mod)
             }
-        },
-    ) { padding ->
-        val mod = Modifier.padding(padding)
-        when (tab) {
-            Tab.NEARBY -> NearbyScreen(vm, requestLocation, mod)
-            Tab.ASK -> AskScreen(vm, pendingQuestion, { pendingQuestion = null }, mod)
-            Tab.FAVORITES -> FavoritesScreen(vm, requestLocation, onAsk = { pendingQuestion = it; tab = Tab.ASK }, modifier = mod)
-            Tab.LINES -> LinesScreen(vm, mod)
         }
     }
+
+    if (!profile.onboarded) ProfileDialog(profile, onSave = { vm.saveProfile(it) }, onDismiss = null)
+    outcome?.let { MissionCompleteDialog(it, vm::dismissOutcome) }
+    if (showBirthday) BirthdayDialog(profile, now.toLocalDate()) { showBirthday = false; vm.birthdayShown() }
 }

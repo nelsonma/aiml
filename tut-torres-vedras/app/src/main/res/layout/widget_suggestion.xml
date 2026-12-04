@@ -12,7 +12,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="TUT Torres Vedras"
-        android:textColor="#C62828"
+        android:textColor="#FF2E88"
         android:textSize="13sp"
         android:textStyle="bold"
         android:maxLines="1"
@@ -43,7 +43,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="A calcular…"
-            android:textColor="#212121"
+            android:textColor="#F4ECFF"
             android:textSize="17sp"
             android:textStyle="bold"
             android:maxLines="1"
@@ -55,7 +55,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="2dp"
-        android:textColor="#555555"
+        android:textColor="#00E5FF"
         android:textSize="13sp"
         android:maxLines="2" />
 </LinearLayout>

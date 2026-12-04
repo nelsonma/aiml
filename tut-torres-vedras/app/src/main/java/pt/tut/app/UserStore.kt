@@ -6,7 +6,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
+import pt.tut.core.GameState
 import pt.tut.core.HistoryEntry
+import pt.tut.core.Profile
 import pt.tut.core.UserData
 
 /**
@@ -28,6 +30,30 @@ class UserStore private constructor(context: Context) {
         prefs.getString(KEY_HISTORY, null)?.let { runCatching { json.decodeFromString(historySerializer, it) }.getOrNull() } ?: emptyList()
     )
     val history: StateFlow<List<HistoryEntry>> = _history.asStateFlow()
+
+    private val _game = MutableStateFlow(
+        prefs.getString(KEY_GAME, null)?.let { runCatching { json.decodeFromString(GameState.serializer(), it) }.getOrNull() } ?: GameState()
+    )
+    val game: StateFlow<GameState> = _game.asStateFlow()
+
+    private val _profile = MutableStateFlow(
+        prefs.getString(KEY_PROFILE, null)?.let { runCatching { json.decodeFromString(Profile.serializer(), it) }.getOrNull() } ?: Profile()
+    )
+    val profile: StateFlow<Profile> = _profile.asStateFlow()
+
+    @Synchronized
+    fun updateGame(transform: (GameState) -> GameState) {
+        val new = transform(_game.value)
+        _game.value = new
+        prefs.edit().putString(KEY_GAME, json.encodeToString(GameState.serializer(), new)).apply()
+    }
+
+    fun setGame(state: GameState) = updateGame { state }
+
+    fun setProfile(p: Profile) {
+        _profile.value = p
+        prefs.edit().putString(KEY_PROFILE, json.encodeToString(Profile.serializer(), p)).apply()
+    }
 
     private val _notifications = MutableStateFlow(prefs.getBoolean(KEY_NOTIF, true))
     val notificationsEnabled: StateFlow<Boolean> = _notifications.asStateFlow()
@@ -70,6 +96,8 @@ class UserStore private constructor(context: Context) {
         private const val KEY_USER = "user_data"
         private const val KEY_HISTORY = "history"
         private const val KEY_NOTIF = "notifications"
+        private const val KEY_GAME = "game"
+        private const val KEY_PROFILE = "profile"
         private const val KEY_LAST_NOTIF = "last_notification"
         private const val MAX_HISTORY = 400
 

@@ -23,6 +23,21 @@ tempo a pé até à paragem e conhece os feriados nacionais e o municipal (11 de
 > nos PDFs. Quando os horários mudarem, gere um novo `tut_data.json` ([formato](docs/FORMATO_DADOS.md)) e
 > importe-o em **Linhas › Dados**.
 
+## Modo Rota (jogo)
+
+Visual "cidade ao pôr do sol" (noite roxa, rosa e laranja neon, ciano), inspirado no ambiente dos jogos
+de mundo aberto, com design próprio. Cada viagem pode ser uma **missão**:
+
+1. Numa viagem sugerida ou pesquisada toque em **▶ Começar missão**.
+2. Na paragem, antes do autocarro, toque em **Estou na paragem** (o GPS confirma) → +25 XP (+10 se chegar com avanço).
+3. No destino toque em **Cheguei** → ecrã **MISSÃO CUMPRIDA** com o XP: missão, a horas, chegou antes da hora pedida,
+   mudança de autocarro, paragens e linhas novas. Sem confirmação do GPS conta só metade do XP base.
+
+Há **níveis** (Novato → Passageiro → Explorador → … → Lenda de Torres Vedras), **séries** de dias úteis
+seguidos, 15 **conquistas** e 3 **desafios semanais** que mudam todas as semanas.
+Na primeira utilização a app pergunta o nome e (opcionalmente) a data de nascimento, guardados só no
+telemóvel: no dia de anos aparece uma surpresa e as missões valem XP a dobrar.
+
 ## Sugestões inteligentes
 
 A app regista (só no telemóvel) cada consulta: dia da semana, hora, sítio onde estava, destino e tipo
@@ -42,6 +57,7 @@ core/   Lógica em Kotlin puro (sem Android), com testes
         TransitData.kt      lê o tut_data.json
         ServiceCalendar.kt  dias úteis / sábado / domingo e feriados
         Suggester.kt        sugestões a partir do histórico, hora, dia e localização
+        Game.kt             missões, XP, níveis, séries, conquistas, desafios semanais
 app/    App Android (Kotlin + Jetpack Compose + Material 3)
 tools/  make_sample_data.py (dados de exemplo, usados nos testes), gtfs_to_tut.py (conversor GTFS)
 ```

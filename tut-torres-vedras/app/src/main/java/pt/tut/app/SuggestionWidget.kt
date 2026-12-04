@@ -22,6 +22,13 @@ class SuggestionWidget : AppWidgetProvider() {
     }
 
     companion object {
+        private fun setLineColors(views: RemoteViews, hex: String?) {
+            val c = runCatching { android.graphics.Color.parseColor(hex) }.getOrDefault(0xFF1565C0.toInt())
+            views.setInt(R.id.widget_line, "setBackgroundColor", c)
+            val lum = android.graphics.Color.luminance(c)
+            views.setTextColor(R.id.widget_line, if (lum > 0.5f) android.graphics.Color.BLACK else android.graphics.Color.WHITE)
+        }
+
         fun updateAll(ctx: Context, data: TransitData, store: UserStore, s: Suggestion?, now: LocalDateTime) {
             val manager = AppWidgetManager.getInstance(ctx)
             val ids = manager.getAppWidgetIds(ComponentName(ctx, SuggestionWidget::class.java))
@@ -33,7 +40,7 @@ class SuggestionWidget : AppWidgetProvider() {
                 val line = data.lines[j.legs.first().trip.lineId]
                 views.setTextViewText(R.id.widget_title, "Para ${s.destName}")
                 views.setTextViewText(R.id.widget_line, line?.shortName ?: "")
-                views.setInt(R.id.widget_line, "setBackgroundColor", runCatching { android.graphics.Color.parseColor(line?.color) }.getOrDefault(0xFF1565C0.toInt()))
+                setLineColors(views, line?.color)
                 views.setTextViewText(R.id.widget_main, "${formatTime(j.departure)} · ${data.stops[j.boardingStopId]?.name ?: ""}")
                 val wait = j.leaveAt - nowMin
                 views.setTextViewText(R.id.widget_sub,
@@ -47,7 +54,7 @@ class SuggestionWidget : AppWidgetProvider() {
                 if (dep != null) {
                     val line = data.lines[dep.trip.lineId]
                     views.setTextViewText(R.id.widget_line, line?.shortName ?: "")
-                    views.setInt(R.id.widget_line, "setBackgroundColor", runCatching { android.graphics.Color.parseColor(line?.color) }.getOrDefault(0xFF1565C0.toInt()))
+                    setLineColors(views, line?.color)
                     views.setTextViewText(R.id.widget_main, "${formatTime(dep.time)} · ${dep.trip.headsign}")
                     views.setTextViewText(R.id.widget_sub, "daqui a ${dep.time - nowMin} min")
                 } else {

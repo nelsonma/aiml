@@ -26,6 +26,15 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
     val user: StateFlow<UserData> = store.data
     val history: StateFlow<List<HistoryEntry>> = store.history
     val notificationsEnabled: StateFlow<Boolean> = store.notificationsEnabled
+    val game: StateFlow<GameState> = store.game
+    val profile: StateFlow<Profile> = store.profile
+
+    private val _outcome = MutableStateFlow<MissionOutcome?>(null)
+    /** Resultado da última missão concluída (para o ecrã "Missão cumprida"). */
+    val outcome: StateFlow<MissionOutcome?> = _outcome.asStateFlow()
+
+    private val _toast = MutableStateFlow<String?>(null)
+    val toast: StateFlow<String?> = _toast.asStateFlow()
 
     private val _transit = MutableStateFlow<TransitData?>(null)
     val transit: StateFlow<TransitData?> = _transit.asStateFlow()
@@ -200,6 +209,51 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
         return true
     }
     fun setNotificationsEnabled(on: Boolean) = store.setNotificationsEnabled(on)
+
+    // ---- jogo ----
+    fun saveProfile(p: Profile) = store.setProfile(p.copy(onboarded = true))
+
+    fun startMission(j: Journey, destName: String, deadline: Int?) {
+        store.updateGame { Game.startMission(it, j, destName, deadline, _now.value.toLocalDate()) }
+        _toast.value = "Missão iniciada: ${destName}. Faça check-in na paragem!"
+    }
+
+    fun cancelMission() = store.updateGame { Game.cancelMission(it) }
+
+    fun checkIn() {
+        refreshLocation()
+        val d = _transit.value ?: return
+        val loc = _location.value
+        _toast.value = when (val r = Game.checkIn(store.game.value, d, minutesNow(), loc?.latitude, loc?.longitude)) {
+            is CheckResult.Ok -> { store.setGame(r.state); r.message }
+            is CheckResult.TooFar -> if (r.meters < 0) "Sem localização. Ative o GPS e tente outra vez." else "Ainda está a ${r.meters} m da paragem."
+            is CheckResult.Late -> r.message
+            CheckResult.NoMission -> "Não há missão ativa."
+        }
+    }
+
+    fun completeMission() {
+        refreshLocation()
+        val d = _transit.value ?: return
+        val loc = _location.value
+        val today = _now.value.toLocalDate()
+        val out = Game.complete(store.game.value, d, today, minutesNow(), loc?.latitude, loc?.longitude,
+            store.profile.value.isBirthday(today)) ?: return
+        store.setGame(out.state)
+        _outcome.value = out
+    }
+
+    fun dismissOutcome() { _outcome.value = null }
+    fun consumeToast() { _toast.value = null }
+
+    /** Mostrar a surpresa de aniversário (uma vez por ano). */
+    fun shouldShowBirthday(): Boolean {
+        val p = store.profile.value
+        val today = _now.value.toLocalDate()
+        return p.isBirthday(today) && store.game.value.birthdayShownYear != today.year
+    }
+
+    fun birthdayShown() = store.updateGame { it.copy(birthdayShownYear = _now.value.year) }
 
     fun newId(): String = UUID.randomUUID().toString()
 }

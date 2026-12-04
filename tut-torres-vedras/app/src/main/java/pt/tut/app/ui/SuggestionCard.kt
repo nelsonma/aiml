@@ -52,8 +52,13 @@ fun SuggestionCard(s: Suggestion, data: TransitData, nowMin: Int, onAccept: (Sug
             Text(s.reason, style = MaterialTheme.typography.bodySmall)
             if (expanded) {
                 Spacer(Modifier.height(6.dp))
-                s.answer.journeys.forEachIndexed { i, jj -> JourneyCard(jj, data, i, nowMin) }
-            } else if (s.answer.journeys.size > 1) {
+                val deadline = s.targetTime.takeIf { s.mode == pt.tut.core.RoutineMode.ARRIVE_BY }
+                s.answer.journeys.forEachIndexed { i, jj -> JourneyCard(jj, data, i, nowMin, s.destName, deadline) }
+            } else {
+                LocalStartMission.current?.let { start ->
+                    Button(onClick = { start(j, s.destName, s.targetTime.takeIf { s.mode == pt.tut.core.RoutineMode.ARRIVE_BY }) },
+                        modifier = Modifier.padding(top = 6.dp)) { Text("▶ Começar missão") }
+                }
                 Text("Toque para ver detalhes e alternativas", style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary)
             }

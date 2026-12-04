@@ -14,6 +14,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -29,7 +30,7 @@ fun LineBadge(line: Line?, modifier: Modifier = Modifier) {
     Box(
         modifier.background(c, RoundedCornerShape(6.dp)).padding(horizontal = 8.dp, vertical = 2.dp),
         contentAlignment = Alignment.Center,
-    ) { Text(line?.shortName ?: "?", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp) }
+    ) { Text(line?.shortName ?: "?", color = if (c.luminance() > 0.5f) Color.Black else Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp) }
 }
 
 @Composable
@@ -57,7 +58,7 @@ fun SampleDataBanner(data: TransitData?) {
 
 /** Cartão com uma alternativa de viagem. */
 @Composable
-fun JourneyCard(j: Journey, data: TransitData, index: Int, now: Int) {
+fun JourneyCard(j: Journey, data: TransitData, index: Int, now: Int, destName: String? = null, deadline: Int? = null) {
     fun name(id: String) = data.stops[id]?.name ?: id
     ElevatedCard(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
         Column(Modifier.padding(12.dp)) {
@@ -100,6 +101,11 @@ fun JourneyCard(j: Journey, data: TransitData, index: Int, now: Int) {
                 }
             }
             if (j.walkFromStopMin > 0) WalkRow("${j.walkFromStopMin} min a pé até ao destino")
+            val start = LocalStartMission.current
+            if (start != null && j.leaveAt >= now - 1) {
+                FilledTonalButton(onClick = { start(j, destName ?: name(j.alightingStopId), deadline) },
+                    modifier = Modifier.padding(top = 6.dp)) { Text("▶ Começar missão") }
+            }
         }
     }
 }
@@ -113,13 +119,20 @@ private fun WalkRow(text: String) {
 }
 
 @Composable
-fun AnswerView(answer: Answer?, data: TransitData?, now: Int) {
+fun AnswerView(answer: Answer?, data: TransitData?, now: Int, destName: String? = null, deadline: Int? = null) {
     if (answer == null || data == null) return
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
     ) { Text(answer.summary, Modifier.padding(12.dp)) }
-    answer.journeys.forEachIndexed { i, j -> JourneyCard(j, data, i, now) }
+    val q = answer.question
+    val name = destName ?: when (val d = q?.destination) {
+        is PlaceRef.Place -> d.place.name
+        is PlaceRef.StopRef -> d.stop.name
+        null -> null
+    }
+    val limit = deadline ?: q?.takeIf { it.intent == Intent.ARRIVE_BY }?.time
+    answer.journeys.forEachIndexed { i, j -> JourneyCard(j, data, i, now, name, limit) }
 }
 
 /** Diálogo para escolher uma paragem com pesquisa por nome. */
