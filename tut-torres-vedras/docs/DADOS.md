@@ -7,6 +7,8 @@ as horas de passagem e para apoiar decisões sobre frequências, horários e par
 
 Só depois de o utilizador escolher **Entrar na classificação** (Missões › 🏆 Classificação) e aceitar o aviso.
 Antes disso, tudo fica apenas no telemóvel. A conta é **anónima**: não tem email, número de telefone nem password.
+Para entrar é preciso um **código de convite** (dado por quem partilha a app); o servidor recusa o perfil e as medições
+de quem não o tiver. No perfil fica guardado o código usado, para se poder ver quantas pessoas entraram com ele.
 
 ## O que é enviado
 

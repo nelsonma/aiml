@@ -55,6 +55,8 @@ class BackendException(val status: Int, val errorCode: String?, message: String)
     /** O projeto ainda não aceita contas anónimas. */
     val anonymousDisabled get() = errorCode == "anonymous_provider_disabled"
     val dailyLimit get() = message?.contains("Limite diário") == true
+    /** O código de convite não existe ou foi desativado. */
+    val inviteInvalid get() = errorCode == "TUT01"
     val unauthorized get() = status == 401
 }
 
@@ -95,6 +97,9 @@ object Online {
             else -> Result.failure(IllegalArgumentException("O código da turma só pode ter letras, números e hífen (2 a 12)."))
         }
     }
+
+    /** Código de convite: só letras e números, em maiúsculas (4 a 16). Nulo se não tiver esse formato. */
+    fun cleanInvite(s: String): String? = s.uppercase().filter { it in 'A'..'Z' || it in '0'..'9' }.takeIf { it.length in 4..16 }
 
     /** Tipo de dia para as estatísticas. */
     fun dayType(d: LocalDate): String = when {
@@ -156,10 +161,13 @@ class Backend(
     /** Sessão com token válido (renova se estiver a acabar). */
     fun fresh(s: OnlineSession, nowSec: Long): OnlineSession = if (s.expiresAtSec - nowSec < 120) refresh(s, nowSec) else s
 
-    /** Cria/atualiza o perfil (alcunha e turma). */
-    fun saveProfile(s: OnlineSession, nickname: String, group: String?): OnlineSession {
+    /** Cria/atualiza o perfil (alcunha e turma). Para criar é preciso o código de convite [invite]; para mudar não. */
+    fun saveProfile(s: OnlineSession, nickname: String, group: String?, invite: String? = null): OnlineSession {
         call("POST", "/rest/v1/profiles?on_conflict=id", s.accessToken,
-            buildJsonObject { put("id", s.userId); put("nickname", nickname); put("group_code", group?.let(::JsonPrimitive) ?: JsonNull) },
+            buildJsonObject {
+                put("id", s.userId); put("nickname", nickname); put("group_code", group?.let(::JsonPrimitive) ?: JsonNull)
+                if (invite != null) put("invite_code", invite)
+            },
             prefer = "resolution=merge-duplicates,return=minimal")
         return s.copy(nickname = nickname, groupCode = group, joined = true)
     }

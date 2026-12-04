@@ -51,8 +51,9 @@ telemóvel: no dia de anos aparece uma surpresa e as missões valem XP a dobrar.
 
 ## Classificação online e dados para decisão (2.6)
 
-Em **Missões › 🏆 Classificação** o jogador entra com uma **alcunha** e, se quiser, o **código da turma**
-(conta anónima: sem email nem password). Vê a classificação da semana ou de sempre, de todos, da sua turma, e
+Em **Missões › 🏆 Classificação** o jogador entra com o **código de convite** que recebeu com a app (2.7), uma
+**alcunha** e, se quiser, o **código da turma** (conta anónima: sem email nem password). Sem um código de convite
+válido o servidor não cria o perfil nem aceita medições; os códigos ficam só no servidor (`supabase/005_convite.sql`). Vê a classificação da semana ou de sempre, de todos, da sua turma, e
 turma contra turma (média por aluno). Até entrar, nada sai do telemóvel.
 
 Depois de entrar, a app envia (quando há internet, até 7 dias depois da viagem) as **medições das viagens**:

@@ -1,9 +1,9 @@
 # Estado do projeto (para retomar o trabalho)
 
-Atualizado em 2026-12-04, versão **2.6** publicada.
+Atualizado em 2026-12-04, versão **2.7** publicada.
 
 ## Publicado
-* **2.6 (código 12)** em `dist/`: mapa satélite, percursos a pé pelas ruas (`walk_graph.bin`), missões com
+* **2.7 (código 13)** em `dist/`: mapa satélite, percursos a pé pelas ruas (`walk_graph.bin`), missões com
   deteção automática de entrada/saída (`core/.../RideDetector.kt`), atualizações instaladas pela própria app
   (`AppUpdater.kt`).
 * Publicar: `tools/publish_apk.sh "notas" <versão>` → commit + push de `dist/` e `gradle.properties`
@@ -13,7 +13,11 @@ Atualizado em 2026-12-04, versão **2.6** publicada.
 * URL `https://mvovfrnsyusavxezpfbo.supabase.co`; chave pública (publishable) `sb_publishable_RYasrpfli1MRIDXonUFqMw_G0nyMFVN`
   (é pública por desenho; **nunca** usar a service_role na app).
 * Migrações aplicadas: `tut_modo_rota_schema` (`supabase/001_schema.sql`), `tut_decision_data`
-  (`supabase/002_dados_decisao.sql`) e `tut_admin_previsao` (`supabase/003_admin_previsao.sql`). pg_cron: `tut-anonymize-old-rides` às 03:17.
+  (`supabase/002_dados_decisao.sql`), `tut_admin_previsao` (`supabase/003_admin_previsao.sql`), `tut_delete_account`
+  (`004`) e `tut_convite` (`005`). pg_cron: `tut-anonymize-old-rides` às 03:17 e `tut-clean-orphan-accounts` às 03:27.
+* **Convite (2.7):** `public.invite_codes` (só o dono vê) + gatilho `profiles_invite`: criar perfil exige código ativo
+  (erro `TUT01`); sem perfil não há medições (chaves estrangeiras). Há 1 código ativo, dado ao utilizador no chat —
+  **não o escrever no repositório**. Trocar: inserir um novo e pôr `active = false` no antigo.
 * **Falta o utilizador ligar** Authentication › Sign In / Providers › **Allow anonymous sign-ins** (verificado
   em `/auth/v1/settings`: `anonymous_users:false`). Sem isso a app não consegue entrar.
 * A MCP da Supabase está ligada como conector claude.ai (`mcp__Supabase__*`); o host do projeto está permitido
@@ -27,6 +31,12 @@ Atualizado em 2026-12-04, versão **2.6** publicada.
   "costuma +N min" nos próximos autocarros.
 * Servidor: migrações 001…004 em `supabase/`. Estatísticas só para quem está em `public.admins` (vazia).
 * O caminho "conta anónima" **não foi testado de ponta a ponta** porque está desligado no projeto.
+
+## 2.7 — código de convite (publicada)
+* App: campo "Código de convite" ao entrar na classificação (`ui/OnlineUi.kt`, `TutViewModel.joinOnline`,
+  `OnlineRepo.join`, `Backend.saveProfile(…, invite)`, `Online.cleanInvite`). Mudar alcunha/turma não pede código.
+* Testado contra o projeto real com conta temporária (`TUT_IT_INVITE`): sem código e com código errado → recusado;
+  com o certo → aceite. Conta e linhas de teste apagadas no fim. Não testado num telemóvel.
 
 ## Painel de dados (feito)
 * "Painel TUT Modo Rota": https://claude.ai/artifact/XfmY91MNYRejjpH4iuQbQK (privado do utilizador; artefacto do tipo

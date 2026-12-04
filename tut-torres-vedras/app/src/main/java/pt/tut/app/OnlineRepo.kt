@@ -35,6 +35,7 @@ object OnlineRepo {
 
     private fun message(e: Throwable): String = when {
         e is BackendException && e.anonymousDisabled -> "A classificação online ainda não está ativa. Tenta mais tarde."
+        e is BackendException && e.inviteInvalid -> "Esse código de convite não é válido. Pede-o a quem te passou a app."
         e is BackendException -> "Não foi possível: ${e.message}"
         else -> OFFLINE
     }
@@ -71,16 +72,16 @@ object OnlineRepo {
         }
     }
 
-    /** Entrar (ou mudar alcunha/turma). Devolve a mensagem de erro, ou nulo se correu bem. */
-    suspend fun join(ctx: Context, nickname: String, group: String?): String? = withContext(NonCancellable) {
+    /** Entrar (com o código de convite [invite]) ou mudar alcunha/turma. Devolve a mensagem de erro, ou nulo se correu bem. */
+    suspend fun join(ctx: Context, nickname: String, group: String?, invite: String?): String? = withContext(NonCancellable) {
         mutex.withLock {
             val store = UserStore.get(ctx)
             try {
                 val first = withContext(Dispatchers.IO) {
-                    val wasJoined = store.online.value.joined
                     var s = ensure(store) ?: backend.signInAnonymous(nowSec())
+                    val wasJoined = store.online.value.joined   // lido depois de ensure, que esquece uma conta já apagada
                     store.setOnline(s)                       // guarda já a conta, mesmo que o perfil falhe
-                    s = backend.saveProfile(s, nickname, group)
+                    s = backend.saveProfile(s, nickname, group, invite.takeIf { !wasJoined })
                     store.setOnline(s)
                     !wasJoined
                 }

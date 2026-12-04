@@ -32,8 +32,8 @@ fun LeaderboardCard(vm: TutViewModel, defaultName: String) {
         Column(Modifier.padding(14.dp)) {
             Text("🏆 CLASSIFICAÇÃO", style = GameTitle.copy(fontSize = 16.sp), color = Neon.Gold)
             if (!online.joined) {
-                Text("Compara os teus pontos com os dos teus colegas e ajuda a medir como andam os autocarros de Torres Vedras.",
-                    style = MaterialTheme.typography.bodyMedium)
+                Text("Compara os teus pontos com os dos teus colegas e ajuda a medir como andam os autocarros de Torres Vedras. " +
+                    "Precisas do código de convite que veio com a app.", style = MaterialTheme.typography.bodyMedium)
                 Button(onClick = { edit = true }, modifier = Modifier.padding(top = 8.dp)) { Text("Entrar na classificação") }
             } else {
                 LaunchedEffect(online.userId) { vm.loadBoard() }
@@ -120,6 +120,7 @@ private fun BoardRow(rank: Int, name: String, sub: String, value: String, me: Bo
 private fun JoinDialog(vm: TutViewModel, nickname0: String, group0: String, first: Boolean, onClose: () -> Unit) {
     var nickname by remember { mutableStateOf(nickname0) }
     var group by remember { mutableStateOf(group0) }
+    var invite by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     AlertDialog(
@@ -127,6 +128,8 @@ private fun JoinDialog(vm: TutViewModel, nickname0: String, group0: String, firs
         title = { Text(if (first) "Entrar na classificação" else "Alcunha e turma") },
         text = {
             Column {
+                if (first) OutlinedTextField(invite, { invite = it.take(20).uppercase() }, label = { Text("Código de convite") }, singleLine = true,
+                    supportingText = { Text("Quem te passou a app deu-te este código.") })
                 OutlinedTextField(nickname, { nickname = it.take(20) }, label = { Text("Alcunha") }, singleLine = true,
                     supportingText = { Text("É o que os outros veem. Não uses o teu nome completo.") })
                 OutlinedTextField(group, { group = it.take(12).uppercase() }, label = { Text("Código da turma (opcional)") }, singleLine = true,
@@ -144,7 +147,7 @@ private fun JoinDialog(vm: TutViewModel, nickname0: String, group0: String, firs
         confirmButton = {
             TextButton(enabled = !busy, onClick = {
                 busy = true; error = null
-                vm.joinOnline(nickname, group) { err -> busy = false; if (err == null) onClose() else error = err }
+                vm.joinOnline(nickname, group, invite) { err -> busy = false; if (err == null) onClose() else error = err }
             }) { Text(if (first) "Aceito e entro" else "Guardar") }
         },
         dismissButton = { TextButton(enabled = !busy, onClick = onClose) { Text("Agora não") } },

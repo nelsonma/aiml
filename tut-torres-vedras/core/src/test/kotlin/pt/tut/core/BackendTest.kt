@@ -112,6 +112,25 @@ class BackendTest {
         assertTrue(e.anonymousDisabled)
     }
 
+    @Test fun inviteCodeIsCleanedSentAndRefusalIsRecognised() {
+        assertEquals("TUT7K3M9", Online.cleanInvite(" tut-7k3m 9 "))
+        assertNull(Online.cleanInvite("abc")); assertNull(Online.cleanInvite("  "))
+        var ok = false
+        val http = Fake { _, _, body ->
+            if (ok) HttpResult(201, "")
+            else HttpResult(400, """{"code":"TUT01","details":null,"hint":null,"message":"Código de convite inválido"}""")
+        }
+        val b = Backend("https://x.test", "pub", "2.7", http)
+        val fresh = OnlineSession("u1", "tok", "ref", expiresAtSec = 10_000)
+        val e = runCatching { b.saveProfile(fresh, "Lucas", null, "ERRADO99") }.exceptionOrNull() as BackendException
+        assertTrue(e.inviteInvalid)
+        ok = true
+        assertTrue(b.saveProfile(fresh, "Lucas", "11B", "TUT7K3M9").joined)
+        assertEquals("TUT7K3M9", Json.parseToJsonElement(http.calls[1].third!!).jsonObject["invite_code"]!!.jsonPrimitive.content)
+        b.saveProfile(session, "Lucas M", "11B")                      // mudar a alcunha não leva código
+        assertNull(Json.parseToJsonElement(http.calls[2].third!!).jsonObject["invite_code"])
+    }
+
     @Test fun delayModelAdjustsExpectedTime() {
         val m = DelayModel(listOf(StopDelay("L1", "A", "WEEKDAY", 8, 5, 200, 420), StopDelay("L1", "B", "WEEKDAY", 8, 5, -240, 0)))
         assertEquals(3, m.usualDelayMin("L1", "A", today, 485))
@@ -120,7 +139,7 @@ class BackendTest {
         assertNull(m.expected("L1", "A", today.plusDays(1), 485))     // sábado: sem medições
     }
 
-    /** Teste real contra o projeto (só corre com TUT_IT_URL, TUT_IT_KEY, TUT_IT_EMAIL e TUT_IT_PASSWORD definidos). */
+    /** Teste real contra o projeto (só corre com TUT_IT_URL, TUT_IT_KEY, TUT_IT_EMAIL e TUT_IT_PASSWORD definidos; TUT_IT_INVITE = código de convite). */
     @Test fun integrationAgainstRealProject() {
         val url = System.getenv("TUT_IT_URL") ?: return
         val b = Backend(url, System.getenv("TUT_IT_KEY"), "it")
@@ -129,7 +148,12 @@ class BackendTest {
         var s = b.signInWithPassword(System.getenv("TUT_IT_EMAIL"), System.getenv("TUT_IT_PASSWORD"), now)
         assertTrue(s.signedIn)
         s = b.refresh(s, now)
-        s = b.saveProfile(s, "Teste IT", "IT-TEST")
+        val invite = System.getenv("TUT_IT_INVITE")
+        if (invite != null) {                                       // sem código, ou com um errado, o servidor recusa o perfil
+            assertTrue((runCatching { b.saveProfile(s, "Teste IT", "IT-TEST") }.exceptionOrNull() as BackendException).inviteInvalid)
+            assertTrue((runCatching { b.saveProfile(s, "Teste IT", "IT-TEST", "ERRADO999") }.exceptionOrNull() as BackendException).inviteInvalid)
+        }
+        s = b.saveProfile(s, "Teste IT", "IT-TEST", invite)
         s = b.saveProfile(s, "Teste IT2", "IT-TEST")              // atualizar também funciona
         val r = UUID.randomUUID().toString()
         val g = GameState(

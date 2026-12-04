@@ -461,12 +461,14 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
             { cur.copy(loading = false, error = it.message ?: OnlineRepo.OFFLINE) })
     }
 
-    /** Entrar na classificação / mudar alcunha e turma. [onDone] recebe a mensagem de erro, ou nulo. */
-    fun joinOnline(nickname: String, group: String, onDone: (String?) -> Unit) {
+    /** Entrar na classificação (pede o código de convite) / mudar alcunha e turma. [onDone] recebe a mensagem de erro, ou nulo. */
+    fun joinOnline(nickname: String, group: String, invite: String, onDone: (String?) -> Unit) {
         val nick = Online.cleanNickname(nickname) ?: return onDone("A alcunha tem de ter entre 2 e 20 letras.")
         val g = Online.cleanGroup(group).getOrElse { return onDone(it.message) }
+        val code = if (online.value.joined) null
+            else Online.cleanInvite(invite) ?: return onDone("Escreve o código de convite que te deram com a app.")
         viewModelScope.launch {
-            val err = OnlineRepo.join(getApplication(), nick, g)
+            val err = OnlineRepo.join(getApplication(), nick, g, code)
             onDone(err)
             if (err == null) loadBoard()
         }
