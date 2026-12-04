@@ -28,9 +28,17 @@ Atualizado em 2026-12-04, versão **2.6** publicada.
 * Servidor: migrações 001…004 em `supabase/`. Estatísticas só para quem está em `public.admins` (vazia).
 * O caminho "conta anónima" **não foi testado de ponta a ponta** porque está desligado no projeto.
 
-## Em discussão (NÃO construir sem o utilizador dizer)
-* Onde ver os dados: página web de administração com login (recomendado), servidor MCP para perguntar aos dados,
-  dashboard em tempo real. O servidor já tem as funções protegidas; falta a página e pôr o email do utilizador em `admins`.
+## Painel de dados (feito)
+* "Painel TUT Modo Rota": https://claude.ai/artifact/XfmY91MNYRejjpH4iuQbQK (privado do utilizador; artefacto do tipo
+  Dashboard do Claude). Fontes em `painel/`: `index.html`, `painel.css`, `painel.js`, `consultas/*.sql`, `gerar_demo.py`.
+* Dados reais: 7 consultas SQL só de leitura, feitas pelo conector Supabase de quem abre o painel (lêem as tabelas
+  diretamente; não usam as funções `is_admin()`). Filtro `{{dias}}` (1 a 365) é o único que entra nas consultas.
+* Enquanto não há viagens, mostra ficheiros "Sample" simulados (aviso bem visível) e passa sozinho para os reais.
+  Para os refazer: `python3 painel/gerar_demo.py app/src/main/assets/tut_data.json <pasta>` e voltar a anexar.
+* Limites: quem está fora da conta do utilizador (ex.: Câmara) não recebe dados reais neste painel; para isso é
+  preciso uma cópia com ficheiros fixos ou uma página própria com login. Ainda por decidir com o utilizador.
+* Por fazer no servidor: `segment_stats` arredonda a hora (`::int`) em vez de usar `floor` (o painel já usa `floor`).
+* Servidor MCP próprio: não pedido; o conector Supabase já faz esse papel.
 
 ## Depois
 * Estatística "o autocarro parou / não parou" por paragem (a partir do tempo parado em `stop_passes`).

@@ -1,0 +1,182 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<link rel="stylesheet" href="painel.css">
+
+<div class="tut" id="painel">
+  <header class="tut-head" id="topo">
+    <div class="tut-head-main">
+      <p class="tut-eyebrow">Transportes Urbanos de Torres Vedras · medições da app Modo Rota</p>
+      <h1 class="tut-title">Como andam os autocarros TUT</h1>
+      <p class="tut-lede" id="frase">
+        Com os filtros escolhidos há <b data-draw="lede" data-k="viagens">—</b> viagens medidas e os autocarros passam a horas em
+        <b data-draw="lede" data-k="a_horas">—</b> das paragens. O troço onde se perde mais tempo é
+        <b data-draw="lede" data-k="pior">—</b>.
+      </p>
+    </div>
+    <div class="tut-modo">
+      <span class="tut-chip tut-chip-demo" id="chip-demo" hidden>Demonstração</span>
+      <span class="tut-chip tut-chip-real" id="chip-reais" hidden>Dados reais</span>
+    </div>
+  </header>
+
+  <div class="tut-banner" id="aviso-demo" role="note" hidden>
+    <strong>Dados de demonstração.</strong>
+    Estes números são simulados para mostrar o painel antes de haver viagens medidas: a rede, as paragens e os horários são os
+    reais, tudo o resto é inventado e não descreve o serviço. Quando houver viagens registadas, o painel passa sozinho para os dados reais.
+  </div>
+  <div class="tut-banner tut-banner-info" id="aviso-vazio" role="note" hidden>
+    <strong>Ainda não há viagens medidas.</strong>
+    Escolha «Demonstração» em Dados para ver o painel com números simulados.
+  </div>
+
+  <section class="tut-filtros" id="filtros" aria-label="Filtros">
+    <label class="tut-f"><span>Dados</span>
+      <select class="dash-select" id="f-dados" data-p="dados">
+        <option value="auto">Automático</option><option value="reais">Reais</option><option value="demo">Demonstração</option>
+      </select></label>
+    <label class="tut-f"><span>Período</span>
+      <select class="dash-select" id="f-dias" data-p="dias" data-num>
+        <option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option>
+        <option value="90">Últimos 90 dias</option><option value="365">Último ano</option>
+      </select></label>
+    <label class="tut-f"><span>Linha</span>
+      <select class="dash-select" id="f-linha" data-p="linha">
+        <option value="">Todas as linhas</option>
+        <option value="L794">794 · Roxa (Catefica)</option><option value="L796">796 · Verde (Paúl)</option>
+        <option value="L797">797 · Vermelha (Sarge)</option><option value="L798">798 · Amarela (Serra da Vila)</option>
+        <option value="L799">799 · Azul (Hilarião)</option>
+      </select></label>
+    <label class="tut-f"><span>Dias</span>
+      <select class="dash-select" id="f-dia" data-p="dia">
+        <option value="">Todos os dias</option><option value="WEEKDAY">Dias úteis</option>
+        <option value="SATURDAY">Sábados</option><option value="SUNDAY">Domingos e feriados</option>
+      </select></label>
+    <label class="tut-f"><span>Horas</span>
+      <select class="dash-select" id="f-horas" data-p="horas">
+        <option value="">Todo o dia</option><option value="manha">Manhã (7h–10h)</option>
+        <option value="meio">Meio do dia (10h–16h)</option><option value="tarde">Tarde (16h–20h)</option>
+        <option value="noite">Noite (depois das 20h)</option>
+      </select></label>
+    <label class="tut-f"><span>Troço lento a partir de</span>
+      <select class="dash-select" id="f-limite" data-p="limite" data-num>
+        <option value="30">30 s perdidos</option><option value="60">1 min perdido</option>
+        <option value="120">2 min perdidos</option><option value="180">3 min perdidos</option>
+      </select></label>
+    <button class="tut-btn" id="f-repor" type="button">Repor filtros</button>
+  </section>
+
+  <section class="tut-kpis" id="indicadores" aria-label="Indicadores">
+    <article class="tut-kpi" id="kpi-viagens">
+      <h2 class="tut-kpi-t">Viagens medidas</h2>
+      <div class="tut-kpi-v dash-skeleton" data-draw="kpi" data-k="viagens">—</div>
+      <p class="tut-kpi-s">em <span data-draw="kpi" data-k="dias_medidos">—</span> dias com medições</p>
+    </article>
+    <article class="tut-kpi" id="kpi-pontualidade">
+      <h2 class="tut-kpi-t">Passagens a horas</h2>
+      <div class="tut-kpi-v dash-skeleton" data-draw="kpi" data-k="a_horas_pct">—</div>
+      <p class="tut-kpi-s">entre 1 min antes e 3 min depois do horário, em <span data-draw="kpi" data-k="passagens">—</span> passagens</p>
+    </article>
+    <article class="tut-kpi" id="kpi-atraso">
+      <h2 class="tut-kpi-t">Atraso médio</h2>
+      <div class="tut-kpi-v dash-skeleton" data-draw="kpi" data-k="atraso_medio_min">—</div>
+      <p class="tut-kpi-s">por passagem numa paragem, face ao horário</p>
+    </article>
+    <article class="tut-kpi" id="kpi-lentos">
+      <h2 class="tut-kpi-t">Troços lentos</h2>
+      <div class="tut-kpi-v dash-skeleton" data-draw="kpi" data-k="trocos_lentos">—</div>
+      <p class="tut-kpi-s">de <span data-draw="kpi" data-k="trocos_medidos">—</span> troços medidos entre paragens seguidas</p>
+    </article>
+    <article class="tut-kpi" id="kpi-lotacao">
+      <h2 class="tut-kpi-t">Autocarro cheio ou só em pé</h2>
+      <div class="tut-kpi-v dash-skeleton" data-draw="kpi" data-k="cheios_pct">—</div>
+      <p class="tut-kpi-s">de <span data-draw="kpi" data-k="respostas">—</span> respostas de passageiros</p>
+    </article>
+    <article class="tut-kpi" id="kpi-participantes">
+      <h2 class="tut-kpi-t">Participantes</h2>
+      <div class="tut-kpi-v dash-skeleton" data-draw="kpi" data-k="participantes">—</div>
+      <p class="tut-kpi-s">contas na classificação, em <span data-draw="kpi" data-k="turmas">—</span> turmas</p>
+    </article>
+  </section>
+
+  <div class="tut-grid">
+    <section class="tut-card" id="mapa">
+      <h2 class="tut-h">A rede: onde se usa e onde se perde tempo</h2>
+      <p class="tut-p">Cada círculo é uma paragem; quanto maior, mais entradas e saídas. A traço grosso, os troços onde o autocarro perde mais tempo do que o limite escolhido.</p>
+      <div class="tut-draw tut-map dash-skeleton" data-draw="mapa"></div>
+      <ul class="tut-legend" aria-label="Legenda do mapa">
+        <li><span class="tut-sw tut-sw-stop"></span>Paragem (tamanho = entradas + saídas)</li>
+        <li><span class="tut-sw tut-sw-slow"></span>Troço lento</li>
+        <li><span class="tut-sw tut-sw-line"></span>Percurso das linhas</li>
+      </ul>
+    </section>
+
+    <section class="tut-card" id="trocos">
+      <h2 class="tut-h">Troços onde se perde mais tempo</h2>
+      <p class="tut-p">Tempo real típico entre duas paragens seguidas, menos o tempo do horário. O risco vertical marca o limite escolhido.</p>
+      <div class="tut-draw dash-skeleton" data-draw="trocos"></div>
+    </section>
+
+    <section class="tut-card tut-wide" id="atraso-hora">
+      <h2 class="tut-h">Atraso por linha e hora do dia</h2>
+      <p class="tut-p">Atraso médio, em minutos, das passagens nas paragens. As casas vazias são horas sem nenhuma medição.</p>
+      <div class="tut-draw dash-skeleton" data-draw="horas"></div>
+      <div class="tut-scale" aria-label="Escala de cor"><span>a horas</span><span class="tut-scale-bar"></span><span>8 min ou mais</span></div>
+    </section>
+
+    <section class="tut-card" id="lotacao">
+      <h2 class="tut-h">Lotação ao longo do dia</h2>
+      <p class="tut-p">O que os passageiros responderam a «Como vai o autocarro?», por hora de partida. Colunas mais baixas têm menos respostas.</p>
+      <div class="tut-draw dash-skeleton" data-draw="lotacao"></div>
+      <ul class="tut-legend" aria-label="Legenda da lotação">
+        <li><span class="tut-sw tut-l1"></span>Quase vazio</li><li><span class="tut-sw tut-l2"></span>Há lugares</li>
+        <li><span class="tut-sw tut-l3"></span>Só em pé</li><li><span class="tut-sw tut-l4"></span>Cheio</li>
+      </ul>
+    </section>
+
+    <section class="tut-card" id="origem-destino">
+      <h2 class="tut-h">De onde para onde se viaja</h2>
+      <p class="tut-p">Pares de paragens de entrada e saída mais frequentes nas viagens medidas.</p>
+      <div class="tut-draw dash-skeleton" data-draw="od"></div>
+    </section>
+
+    <section class="tut-card tut-wide" id="atividade">
+      <h2 class="tut-h">Viagens medidas por dia</h2>
+      <p class="tut-p">Quantas viagens os participantes fizeram com a app em cada dia do período.</p>
+      <div class="tut-draw dash-skeleton" data-draw="atividade"></div>
+    </section>
+
+    <section class="tut-card tut-wide" id="paragens">
+      <div class="tut-card-head">
+        <div>
+          <h2 class="tut-h">Paragens: uso, paragens efetivas e atraso</h2>
+          <p class="tut-p">«O autocarro parou» é a parte das passagens medidas em que o autocarro ficou pelo menos 15 s na paragem.</p>
+        </div>
+        <div class="tut-card-ctl">
+          <label class="tut-f"><span>Ordenar</span>
+            <select class="dash-select" id="f-ordem" data-p="ordem">
+              <option value="menos">Menos usadas primeiro</option><option value="mais">Mais usadas primeiro</option>
+              <option value="parou">Onde o autocarro menos pára</option><option value="atraso">Maior atraso</option>
+            </select></label>
+          <label class="tut-f"><span>Mostrar</span>
+            <select class="dash-select" id="f-n" data-p="n" data-num>
+              <option value="10">10 paragens</option><option value="25">25 paragens</option><option value="200">Todas</option>
+            </select></label>
+        </div>
+      </div>
+      <div class="tut-draw dash-skeleton" data-draw="paragens"></div>
+    </section>
+  </div>
+
+  <details class="tut-notas" id="notas">
+    <summary>Como ler estes números e os seus limites</summary>
+    <ul>
+      <li>Só se mede o que acontece com alguém da app a bordo. Um autocarro sem participantes não aparece: horas sem medições não querem dizer que o autocarro andou vazio.</li>
+      <li>A procura medida é a dos participantes (no piloto, alunos), não a de todos os passageiros.</li>
+      <li>Vários participantes no mesmo autocarro contam como uma só passagem.</li>
+      <li>O tempo de cada troço é a mediana por hora, combinada entre horas com peso pelo número de autocarros medidos.</li>
+      <li>Nas paragens intermédias o horário oficial tem resolução de 1 minuto, por isso diferenças abaixo de 30 s num troço não têm significado.</li>
+    </ul>
+  </details>
+</div>
+
+<script src="painel.js"></script>
