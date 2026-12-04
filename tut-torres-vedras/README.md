@@ -103,7 +103,8 @@ ruas do OpenStreetMap). O mapa **fixa a sua posição** e segue-a; ao arrastar d
 
 ## Atualizações
 
-A app consulta `dist/version.json` ao abrir (e em Linhas › Procurar atualizações):
+A app consulta `version.json` no repositório de distribuição (`nelsonma/tut-modo-rota`, só com o APK, os horários
+e esse ficheiro) ao abrir (e em Linhas › Procurar atualizações):
 * **horários novos** são descarregados e aplicados logo, sem instalar nada;
 * **app nova** (desde a 2.3): o APK descarrega-se sozinho em segundo plano e a app instala-o ela própria
   (PackageInstaller), sem browser nem ficheiros. Na 1.ª vez o Android pede para autorizar "instalar apps desta
@@ -111,9 +112,11 @@ A app consulta `dist/version.json` ao abrir (e em Linhas › Procurar atualizaç
   da app (nunca durante uma missão). O progresso mantém-se (a chave de assinatura é sempre a mesma).
 
 Link permanente para instalar/partilhar:
-`https://raw.githubusercontent.com/nelsonma/aiml/claude/torres-vedras-transport-app-hkxf9y/tut-torres-vedras/dist/TUT-Modo-Rota.apk`
+`https://raw.githubusercontent.com/nelsonma/tut-modo-rota/main/TUT-Modo-Rota.apk`
 
-Publicar uma versão: `tools/publish_apk.sh "notas"` (sobe a versão, compila e prepara `dist/`), depois commit e push.
+Publicar uma versão: `DIST_REPO=<clone de tut-modo-rota> tools/publish_apk.sh "notas"` (sobe a versão, compila e copia
+os ficheiros), depois commit e push no repositório de distribuição. A pasta `dist/` deste repositório fica congelada
+na versão-ponte 2.8, que leva quem tem versões antigas a passar a procurar atualizações no repositório novo.
 
 ## Sugestões inteligentes
 

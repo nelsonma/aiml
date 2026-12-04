@@ -1,5 +1,5 @@
-/** Pasta pública com o APK, os horários e version.json (ver tools/publish_apk.sh). */
-val DIST_URL = "https://raw.githubusercontent.com/nelsonma/aiml/claude/torres-vedras-transport-app-hkxf9y/tut-torres-vedras/dist"
+/** Repositório público só de distribuição, com o APK, os horários e version.json (ver tools/publish_apk.sh). */
+val DIST_URL = "https://raw.githubusercontent.com/nelsonma/tut-modo-rota/main"
 
 plugins {
     id("com.android.application")

@@ -9,6 +9,21 @@ Atualizado em 2026-12-04, versão **2.7.1** publicada.
 * Publicar: `tools/publish_apk.sh "notas" <versão>` → commit + push de `dist/` e `gradle.properties`
   (branch `claude/torres-vedras-transport-app-hkxf9y`).
 
+## PENDENTE: mudar a distribuição para `nelsonma/tut-modo-rota` (pedido do utilizador, 2026-12-04)
+* Objetivo: o código-fonte (`nelsonma/aiml`) poder passar a privado; APK, horários e `version.json` ficam num
+  repositório público só de distribuição (ramo `main`). A página de download já não tem link para o código.
+* Feito no código (ainda **não publicado**): `DIST_URL` em `app/build.gradle.kts` e `tools/publish_apk.sh` apontam
+  para `https://raw.githubusercontent.com/nelsonma/tut-modo-rota/main`.
+* Bloqueado: a sessão não consegue criar repositórios (403). O utilizador tem de criar `tut-modo-rota` **público** e
+  dar acesso à app GitHub do Claude; depois `add_repo` com `access: push`.
+* Quando existir, por esta ordem: (1) publicar a 2.8 no repositório novo; (2) confirmar que o `version.json` novo
+  abre sem login; (3) pôr a mesma 2.8 em `dist/` daqui com `version.json` a apontar para os URLs **antigos**
+  (versão-ponte: quem tem ≤ 2.7.1 atualiza por aqui e passa a procurar no novo); (4) trocar o botão da página de
+  download para o URL novo; (5) só depois de os telemóveis terem a 2.8 é que o `aiml` pode passar a privado.
+* **Não publicar nenhuma versão antes de o repositório novo existir e ser público**, senão os telemóveis ficam sem
+  atualizações.
+* Nota: `app/debug.keystore` (chave que assina o APK) está neste repositório público, com a password padrão.
+
 ## Supabase (projeto "TUT App", ref `mvovfrnsyusavxezpfbo`, região eu-west-1)
 * URL `https://mvovfrnsyusavxezpfbo.supabase.co`; chave pública (publishable) `sb_publishable_RYasrpfli1MRIDXonUFqMw_G0nyMFVN`
   (é pública por desenho; **nunca** usar a service_role na app).
