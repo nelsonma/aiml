@@ -359,7 +359,7 @@ fun MapHome(vm: TutViewModel, data: TransitData, requestLocation: () -> Unit, on
     }
 }
 
-/** Missão ativa no mapa: botões "Entrei" / "Saí" à mão. */
+/** Missão ativa no mapa: estado detetado pelo GPS. */
 @Composable
 private fun MissionBar(vm: TutViewModel, data: TransitData, m: ActiveMission, nowMin: Int) {
     Card(Modifier.padding(10.dp).fillMaxWidth().border(2.dp, Neon.Pink, RoundedCornerShape(12.dp))) {
@@ -370,10 +370,9 @@ private fun MissionBar(vm: TutViewModel, data: TransitData, m: ActiveMission, no
                 Text(m.boardedAt?.let { "entrou ${formatTime(it)}" } ?: "${formatTime(m.departure)} em ${data.stops[m.boardingStopId]?.name}",
                     style = MaterialTheme.typography.bodySmall, maxLines = 1)
             }
-            Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (m.boardedAt == null) Button(onClick = vm::boardBus, colors = ButtonDefaults.buttonColors(containerColor = Neon.Pink)) { Text("🚌 Entrei") }
-                Button(onClick = vm::alightBus, colors = ButtonDefaults.buttonColors(containerColor = Neon.Cyan, contentColor = Neon.Night)) { Text("🛑 Saí") }
-                if (m.boardedAt == null && nowMin >= m.departure + 10) OutlinedButton(onClick = vm::reportNoShow) { Text("⚠️ Não passou") }
+            Text(missionStatus(data, m), style = MaterialTheme.typography.bodySmall, color = Neon.Muted, modifier = Modifier.padding(top = 4.dp))
+            if (m.boardedAt == null && m.checkedIn && nowMin >= m.departure + 10) {
+                OutlinedButton(onClick = vm::reportNoShow, modifier = Modifier.padding(top = 4.dp)) { Text("⚠️ O autocarro não passou") }
             }
         }
     }

@@ -28,13 +28,18 @@ tempo a pé até à paragem e conhece os feriados nacionais e o municipal (11 de
 Visual "cidade ao pôr do sol" (noite roxa, rosa e laranja neon, ciano), inspirado no ambiente dos jogos
 de mundo aberto, com design próprio. Cada viagem pode ser uma **missão** (no mapa: destino › opção › ▶ Missão):
 
-1. Ao entrar no autocarro toque em **🚌 Entrei** (+15 XP): fica registada a hora real a que o autocarro passou.
-2. Ao sair toque em **🛑 Saí** (+15 XP, +10 se registou também a entrada = viagem verificada): regista a hora
-   real de chegada e conclui a missão (**MISSÃO CUMPRIDA**, com XP por missão, chegar a horas, mudanças,
-   paragens e linhas novas).
-3. Se o autocarro não aparecer, 10 min depois da hora surge **⚠️ Não passou** (+10 XP).
+Tudo automático, sem botões (o GPS fica ligado durante a missão, no máximo de 10 em 10 s):
 
-Os registos só contam com o GPS junto à paragem. Os botões estão no mapa (barra da missão) e em Missões.
+1. **Na paragem:** dentro da zona da paragem (60 m + imprecisão do GPS) → check-in (+XP se chegar antes).
+2. **Entrou:** esteve na paragem nos últimos 5 min e passa a andar a velocidade de autocarro (≥ 18 km/h) em
+   2 posições seguidas, perto do percurso da linha → regista a hora real de partida (+15 XP).
+3. **Saiu:** depois de entrar, chega à zona da paragem de destino e fica parado/a pé (≤ 9 km/h) 40 s, ou
+   afasta-se dela a pé → regista a hora real de chegada (+15 XP, +10 viagem verificada) e conclui a missão.
+   Se o autocarro passar pela paragem sem parar, não conta.
+4. Se o autocarro não aparecer, 10 min depois da hora, estando na paragem, surge **⚠️ O autocarro não passou** (+10 XP).
+
+Sem GPS na paragem, no autocarro e no destino **não há pontos** (nem missão concluída): chegar ao destino a pé
+ou concluir sem ter viajado não vale. Lógica em `core/.../RideDetector.kt`, com testes.
 Em **Missões › Registos de horário** vê o atraso médio e a % a horas por linha, e pode **partilhar os
 registos em CSV** (data, linha, viagem, paragem, hora do horário, hora real, atraso, GPS), por exemplo
 para os professores ou para a Câmara avaliarem o cumprimento dos horários.

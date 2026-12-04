@@ -26,8 +26,8 @@ import java.time.LocalDateTime
 
 /**
  * Seguimento GPS durante uma missão (serviço em primeiro plano, com notificação visível):
- * mostra a distância à paragem e o tempo que falta, faz o check-in automático na paragem
- * e conclui a missão ao chegar ao destino.
+ * mostra a distância à paragem e o tempo que falta e deteta sozinho o check-in na paragem, a entrada no autocarro
+ * e a saída no destino ([RideDetector]).
  */
 class TrackingService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
@@ -63,34 +63,35 @@ class TrackingService : Service() {
 
         val board = data.stops[m.boardingStopId]
         val dest = data.stops[m.alightingStopId]
-        if (!m.checkedIn && nowMin <= m.departure + 1) {
-            when (val r = Game.checkIn(store.game.value, data, nowMin, loc.latitude, loc.longitude)) {
-                is CheckResult.Ok -> { store.setGame(r.state); update("Check-in automático ✅", r.message); return }
-                else -> {}
+        // entrada e saída do autocarro detetadas automaticamente (zona da paragem + velocidade)
+        val fix = Fix(loc.latitude, loc.longitude, if (loc.hasAccuracy()) loc.accuracy else null,
+            if (loc.hasSpeed()) loc.speed else null, loc.time / 1000, nowMin)
+        val u = RideDetector.update(store.game.value, data, fix, today, store.profile.value.isBirthday(today))
+        if (u.state != store.game.value) store.setGame(u.state)
+        when (val e = u.event) {
+            is RideEvent.AtStop -> { event("Na paragem ✅", e.message) }
+            is RideEvent.Boarded -> { event("🚌 Entrou no autocarro", e.message) }
+            is RideEvent.Arrived -> {
+                LocationBus.outcome.value = e.outcome
+                event("MISSÃO CUMPRIDA 🏁", "+${e.outcome.xpGained} XP · ${m.destName}")
+                stopSelf(); return
             }
+            null -> {}
         }
-        if (m.boardedAt != null && dest != null && nowMin >= m.arrival - 3 &&
-            Geo.distanceMeters(loc.latitude, loc.longitude, dest.lat, dest.lon) <= Game.tolerance(dest)) {
-            // registou a entrada: a saída é registada por quem viaja (hora real), só lembramos
-            update("🛑 Chegou a ${dest.name}?", "Toque em \"Saí\" na app para registar a hora (+${Game.XP_ALIGHT} XP)")
+        val cur = u.state.active ?: run { stopSelf(); return }
+        if (cur.boardedAt == null && cur.checkedIn && nowMin >= cur.departure + 15) {
+            update("⚠️ O autocarro das ${formatTime(cur.departure)} não passou?", "Se ainda está na paragem, registe na app (+${Game.XP_NO_SHOW} XP)")
             return
         }
-        if (dest != null && nowMin >= m.departure && nowMin >= m.arrival - 3) {
-            val d = Geo.distanceMeters(loc.latitude, loc.longitude, dest.lat, dest.lon)
-            if (d <= Game.tolerance(dest)) {
-                val out = Game.complete(store.game.value, data, today, nowMin, loc.latitude, loc.longitude,
-                    store.profile.value.isBirthday(today)) ?: return
-                store.setGame(out.state)
-                LocationBus.outcome.value = out
-                event("MISSÃO CUMPRIDA 🏁", "+${out.xpGained} XP · ${m.destName}")
-                stopSelf()
-                return
-            }
-        }
         // Atualizar a notificação com a distância e o tempo
-        val target = if (!m.checkedIn && nowMin <= m.departure) board else dest
+        val m2 = cur
+        val target = if (m2.boardedAt == null) board else dest
         val dist = target?.let { Geo.distanceMeters(loc.latitude, loc.longitude, it.lat, it.lon).toInt() }
-        val title = if (target == board) "▶ ${m.destName}: vá para ${board?.name}" else "▶ ${m.destName}: a caminho"
+        val title = when {
+            m2.boardedAt != null -> "▶ ${m.destName}: no autocarro"
+            m2.checkedIn -> "▶ ${m.destName}: na paragem, à espera do autocarro"
+            else -> "▶ ${m.destName}: vá para ${board?.name}"
+        }
         val text = buildString {
             if (dist != null) append(if (dist >= 1000) "%.1f km".format(dist / 1000.0) else "$dist m").append(" de ${target.name}")
             if (target == board) append(" · autocarro às ${formatTime(m.departure)} (faltam ${m.departure - nowMin} min)")
@@ -157,5 +158,8 @@ class TrackingService : Service() {
         fun stop(ctx: Context) { ctx.stopService(Intent(ctx, TrackingService::class.java)) }
 
         fun intervalMs(sec: Int) = if (sec <= 1) 1_000L else sec * 1_000L
+
+        /** Numa missão o GPS tem de ser frequente para perceber quando entra/sai do autocarro (máx. 10 s). */
+        fun missionIntervalSec(sec: Int) = if (sec in 1..10) sec else 5
     }
 }

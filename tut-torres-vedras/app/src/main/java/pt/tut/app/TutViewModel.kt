@@ -215,7 +215,7 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
         store.setTrackingIntervalSec(sec)
         restartForegroundUpdates()
         if (store.game.value.active != null) {
-            if (sec > 0) TrackingService.start(getApplication(), sec) else TrackingService.stop(getApplication())
+            TrackingService.start(getApplication(), TrackingService.missionIntervalSec(sec))
         }
     }
 
@@ -388,10 +388,8 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
     fun startMission(j: Journey, destName: String, deadline: Int?) {
         store.updateGame { Game.startMission(it, j, destName, deadline, _now.value.toLocalDate()) }
         _mapJourney.value = j
-        val sec = store.trackingIntervalSec.value
-        if (sec > 0) TrackingService.start(getApplication(), sec)
-        _toast.value = if (sec > 0) "Missão iniciada: ${destName}. O GPS vai fazer o check-in sozinho na paragem."
-            else "Missão iniciada: ${destName}. Faça check-in na paragem!"
+        TrackingService.start(getApplication(), TrackingService.missionIntervalSec(store.trackingIntervalSec.value))
+        _toast.value = "Missão iniciada: ${destName}. O GPS deteta sozinho quando entra e sai do autocarro."
     }
 
     fun cancelMission() {
@@ -411,17 +409,6 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun completeMission() {
-        refreshLocation()
-        val d = _transit.value ?: return
-        val loc = _location.value
-        val today = _now.value.toLocalDate()
-        val out = Game.complete(store.game.value, d, today, minutesNow(), loc?.latitude, loc?.longitude,
-            store.profile.value.isBirthday(today)) ?: return
-        store.setGame(out.state)
-        _outcome.value = out
-        TrackingService.stop(getApplication())
-    }
 
     private fun reportResult(r: CheckResult): String = when (r) {
         is CheckResult.Ok -> { store.setGame(r.state); r.message }
@@ -430,14 +417,6 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
         CheckResult.NoMission -> "Não há missão ativa."
     }
 
-    /** "Entrei no autocarro": regista a hora real de partida. */
-    fun boardBus() {
-        refreshLocation()
-        val d = _transit.value ?: return
-        val l = _location.value
-        _toast.value = reportResult(Game.board(store.game.value, d, minutesNow(), l?.latitude, l?.longitude,
-            l?.accuracy?.toInt(), System.currentTimeMillis() / 1000))
-    }
 
     /** "O autocarro não passou". */
     fun reportNoShow() {
@@ -449,18 +428,6 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
         if (store.game.value.active == null) TrackingService.stop(getApplication())
     }
 
-    /** "Saí do autocarro": regista a hora real de chegada e conclui a missão. */
-    fun alightBus() {
-        refreshLocation()
-        val d = _transit.value ?: return
-        val l = _location.value
-        val today = _now.value.toLocalDate()
-        val out = Game.alight(store.game.value, d, today, minutesNow(), l?.latitude, l?.longitude,
-            l?.accuracy?.toInt(), System.currentTimeMillis() / 1000, store.profile.value.isBirthday(today)) ?: return
-        store.setGame(out.state)
-        _outcome.value = out
-        TrackingService.stop(getApplication())
-    }
 
     /** Partilhar os registos de horário em CSV (para professores / Câmara). */
     fun shareReports(ctx: android.content.Context) {

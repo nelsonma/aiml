@@ -44,6 +44,26 @@ data class ActiveMission(
     /** "Entrei no autocarro": hora real e se o GPS confirmou. */
     val boardedAt: Int? = null,
     val boardGps: Boolean = false,
+    /** Deteção automática (ver [RideDetector]). */
+    val ride: RideTrack = RideTrack(),
+)
+
+/** Estado da deteção automática de entrada/saída do autocarro (guardado entre posições GPS). */
+@Serializable
+data class RideTrack(
+    /** Última vez (epoch s) em que o GPS o viu dentro da zona da paragem de embarque. */
+    val atStopLastSec: Long? = null,
+    /** Posições seguidas a velocidade de autocarro. */
+    val fastFixes: Int = 0,
+    /** Entrou na zona da paragem de destino (epoch s e hora). */
+    val destEnterSec: Long? = null,
+    val destEnterMin: Int? = null,
+    /** Desde quando está parado/a andar a pé na zona de destino. */
+    val slowSinceSec: Long? = null,
+    /** Posição anterior, para calcular a velocidade quando o GPS não a dá. */
+    val lastLat: Double? = null,
+    val lastLon: Double? = null,
+    val lastSec: Long? = null,
 )
 
 /** Registo feito por um passageiro: hora real a que o autocarro passou (ou não passou). */
@@ -270,8 +290,14 @@ object Game {
         val stop = data.stops[m.alightingStopId]
         val verified = lat != null && lon != null && stop != null &&
             Geo.distanceMeters(lat, lon, stop.lat, stop.lon) <= tolerance(stop) && now >= m.departure
+        if (!verified) {
+            // sem GPS no destino não conta: nem pontos, nem missão, nem conquistas
+            return MissionOutcome(state.copy(active = null), 0, listOf(XpLine("Missão sem confirmação GPS (sem pontos)", 0)),
+                emptyList(), emptyList(), null, false)
+        }
         val lines = mutableListOf<XpLine>()
-        if (verified) lines += XpLine("Missão cumprida", 50) else lines += XpLine("Missão (sem confirmação GPS)", 25)
+        // sem GPS no destino não há pontos (evita concluir missões sem as ter feito)
+        if (verified) lines += XpLine("Missão cumprida", 50) else lines += XpLine("Missão sem confirmação GPS (sem pontos)", 0)
         if (verified && m.checkedIn) lines += XpLine("Apanhou o autocarro a horas", 15)
         if (verified && m.deadline != null && now <= m.deadline) lines += XpLine("Chegou antes das ${formatTime(m.deadline)}", 20)
         if (verified && m.transfers > 0) lines += XpLine("Mudança de autocarro", 15 * m.transfers)

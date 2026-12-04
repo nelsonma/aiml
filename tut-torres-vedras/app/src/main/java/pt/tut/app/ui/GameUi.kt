@@ -122,7 +122,7 @@ fun MissionsScreen(vm: TutViewModel, modifier: Modifier = Modifier) {
         } ?: run {
             SectionHeader("MISSÃO")
             Text("Escolha uma viagem (no mapa, toque no destino) e toque em ▶ Começar missão. " +
-                "Toque em \"Entrei\" quando entrar no autocarro e em \"Saí\" no destino: ganha XP e ajuda a medir os atrasos.",
+                "Comece uma missão e viaje: o GPS deteta quando entra e sai do autocarro, dá XP e ajuda a medir os atrasos.",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
 
@@ -209,29 +209,31 @@ fun ActiveMissionCard(m: ActiveMission, d: TransitData, nowMin: Int, vm: TutView
                 else if (wait >= 0) "1. Esteja em $board — faltam $wait min" else "1. Hora do autocarro: ${formatTime(m.departure)}")
             Step(done = m.boardedAt != null, text =
                 m.boardedAt?.let { "Entrou às ${formatTime(it)}" + delayLabel(it - m.departure) }
-                    ?: "2. Ao entrar no autocarro, toque em \"Entrei\" (+${Game.XP_BOARD} XP)")
-            Step(done = false, text = "3. Ao sair em $dest, toque em \"Saí\" (+${Game.XP_ALIGHT} XP" +
+                    ?: "2. Entre no autocarro — o GPS deteta sozinho (+${Game.XP_BOARD} XP)")
+            Step(done = false, text = "3. Saia em $dest — conta sozinho (+${Game.XP_ALIGHT} XP" +
                 (if (m.boardedAt != null) ", +${Game.XP_VERIFIED_TRIP} viagem verificada)" else ")"))
-            Text("Os registos ajudam a saber se os autocarros cumprem o horário. Só contam com o GPS na paragem.",
+            Text("Sem botões: a app usa a zona da paragem e a velocidade para saber quando entra e sai. " +
+                "Só conta se o GPS o vir na paragem, no autocarro e no destino.",
                 style = MaterialTheme.typography.bodySmall, color = Neon.Muted, modifier = Modifier.padding(top = 4.dp))
             Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (m.boardedAt == null) {
-                    Button(onClick = vm::boardBus, colors = ButtonDefaults.buttonColors(containerColor = Neon.Pink)) { Text("🚌 Entrei") }
-                    Spacer(Modifier.width(8.dp))
-                }
-                Button(onClick = vm::alightBus, colors = ButtonDefaults.buttonColors(containerColor = Neon.Cyan, contentColor = Neon.Night)) {
-                    Text("🛑 Saí")
-                }
-                Spacer(Modifier.weight(1f))
+                Text(missionStatus(d, m), style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
                 TextButton(onClick = vm::cancelMission) { Text("Desistir") }
             }
-            if (m.boardedAt == null && nowMin >= m.departure + 10) {
+            if (m.boardedAt == null && m.checkedIn && nowMin >= m.departure + 10) {
                 OutlinedButton(onClick = vm::reportNoShow, modifier = Modifier.padding(top = 4.dp)) {
                     Text("⚠️ O autocarro não passou (+${Game.XP_NO_SHOW} XP)")
                 }
             }
         }
     }
+}
+
+/** Estado atual da missão, em palavras. */
+internal fun missionStatus(d: TransitData, m: ActiveMission): String = when {
+    m.boardedAt != null && m.ride.destEnterSec != null -> "📍 Em ${d.stops[m.alightingStopId]?.name}: ao sair do autocarro a missão fica concluída."
+    m.boardedAt != null -> "🚌 No autocarro, a caminho de ${d.stops[m.alightingStopId]?.name}."
+    m.checkedIn -> "🚏 Na paragem, à espera do autocarro."
+    else -> "🚶 A caminho de ${d.stops[m.boardingStopId]?.name}."
 }
 
 private fun delayLabel(d: Int) = when {
@@ -249,7 +251,7 @@ fun ReportsCard(vm: TutViewModel, d: TransitData, reports: List<TimeReport>) {
             Text("📋 REGISTOS DE HORÁRIO", style = GameTitle.copy(fontSize = 16.sp), color = Neon.Cyan)
             val gps = reports.count { it.gps }
             Text("$gps registos confirmados · ${Game.verifiedTrips(reports)} viagens verificadas", style = MaterialTheme.typography.bodyMedium)
-            if (reports.isEmpty()) Text("Numa missão, toque em \"Entrei\" e \"Saí\" para registar a hora real do autocarro.",
+            if (reports.isEmpty()) Text("Nas missões, a app regista sozinha a hora real a que entra e sai do autocarro.",
                 style = MaterialTheme.typography.bodySmall, color = Neon.Muted)
             DelayStats.byLine(reports).forEach { st ->
                 Row(Modifier.padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {

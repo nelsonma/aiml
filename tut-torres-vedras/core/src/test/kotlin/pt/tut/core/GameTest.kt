@@ -46,7 +46,7 @@ class GameTest {
         assertIs<CheckResult.TooFar>(Game.checkIn(s, data, j.departure - 3, far.lat, far.lon))
         val out = Game.complete(s, data, today, j.arrival, null, null, birthday = false)!!
         assertFalse(out.verified)
-        assertEquals(25, out.xpGained - out.completedChallenges.sumOf { it.xp })
+        assertEquals(0, out.xpGained - out.completedChallenges.sumOf { it.xp })
         assertTrue(out.state.visitedStops.isEmpty())
     }
 
