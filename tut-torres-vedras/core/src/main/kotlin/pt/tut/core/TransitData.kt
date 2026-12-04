@@ -21,7 +21,7 @@ data class FeedFile(
 )
 
 @Serializable
-data class FeedStop(val id: String, val name: String, val lat: Double, val lon: Double)
+data class FeedStop(val id: String, val name: String, val lat: Double, val lon: Double, val approx: Boolean = false)
 
 @Serializable
 data class FeedLine(
@@ -68,6 +68,18 @@ class TransitData(
         trips.flatMap { t -> t.stopTimes.mapIndexed { i, st -> st.stopId to (t to i) } }
             .groupBy({ it.first }, { it.second })
 
+    /** Há paragens com coordenadas apenas estimadas? */
+    val hasApproxStops get() = stops.values.any { it.approx }
+
+    /** Aplica as posições corrigidas pelo utilizador. */
+    fun withStopPositions(positions: Map<String, StopPosition>): TransitData {
+        if (positions.isEmpty()) return this
+        val newStops = stops.mapValues { (id, s) ->
+            positions[id]?.let { s.copy(lat = it.lat, lon = it.lon, approx = false) } ?: s
+        }
+        return TransitData(version, source, isSample, newStops, lines, trips)
+    }
+
     /** Linhas que passam em cada paragem. */
     fun linesAtStop(stopId: String): List<Line> =
         tripsAtStop[stopId].orEmpty().map { it.first.lineId }.distinct().mapNotNull { lines[it] }
@@ -92,7 +104,7 @@ class TransitData(
         fun parse(text: String): TransitData = fromFeed(json.decodeFromString(FeedFile.serializer(), text))
 
         fun fromFeed(feed: FeedFile): TransitData {
-            val stops = feed.stops.associate { it.id to Stop(it.id, it.name, it.lat, it.lon) }
+            val stops = feed.stops.associate { it.id to Stop(it.id, it.name, it.lat, it.lon, it.approx) }
             val lines = feed.lines.associate { it.id to Line(it.id, it.shortName, it.name, it.color) }
             val trips = mutableListOf<Trip>()
             for (line in feed.lines) for (p in line.patterns) {

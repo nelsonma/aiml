@@ -14,9 +14,24 @@ App para ajudar a andar nos autocarros dos Transportes Urbanos de Torres Vedras 
 O planeador encontra viagens diretas e com **um transbordo** (mínimo 3 min para mudar), inclui o
 tempo a pé até à paragem e conhece os feriados nacionais e o municipal (11 de novembro).
 
-> ⚠️ **Os horários incluídos são de exemplo.** Não encontrei um feed público (GTFS) dos TUT.
-> Para usar a sério é preciso introduzir as paragens e os horários oficiais. Ver
-> [docs/FORMATO_DADOS.md](docs/FORMATO_DADOS.md).
+> **Horários:** a app inclui os horários oficiais das linhas TUT 794 (Roxa – Catefica), 796 (Verde – Paúl),
+> 797 (Vermelha – Sarge), 798 (Amarela – Serra da Vila) e 799 (Azul – Hilarião), tirados dos PDFs da
+> Barraqueiro Oeste (https://barraqueiro-oeste.pt/horarios-em-pdf/) em 4 de dezembro de 2026. Fontes e
+> notas em [docs/fontes/NOTAS_PESQUISA.md](docs/fontes/NOTAS_PESQUISA.md).
+> As **coordenadas das paragens são aproximadas** (não foi possível consultar o OpenStreetMap): em cada
+> paragem pode tocar em "Estou nesta paragem" para guardar a posição real. Só estão as paragens com hora
+> nos PDFs. Quando os horários mudarem, gere um novo `tut_data.json` ([formato](docs/FORMATO_DADOS.md)) e
+> importe-o em **Linhas › Dados**.
+
+## Sugestões inteligentes
+
+A app regista (só no telemóvel) cada consulta: dia da semana, hora, sítio onde estava, destino e tipo
+(chegar até / próximo). Ao abrir a app, no **widget** e numa **notificação "saia agora"** sugere logo o
+percurso provável, por exemplo: *"Costuma ir para Escola (segunda), para chegar às 14:00 → esteja na
+paragem Paúl às 12:37"*. Pesa mais as consultas recentes, do mesmo dia da semana, à mesma hora e no mesmo
+sítio; os habituais com hora marcada também contam. As notificações só aparecem com confiança suficiente
+(pelo menos 3 consultas parecidas) e não usam localização em segundo plano. O histórico pode ser apagado
+em **Linhas › Sugestões inteligentes**.
 
 ## Estrutura
 
@@ -26,8 +41,9 @@ core/   Lógica em Kotlin puro (sem Android), com testes
         Assistant.kt        interpreta as perguntas e escreve as respostas
         TransitData.kt      lê o tut_data.json
         ServiceCalendar.kt  dias úteis / sábado / domingo e feriados
+        Suggester.kt        sugestões a partir do histórico, hora, dia e localização
 app/    App Android (Kotlin + Jetpack Compose + Material 3)
-tools/  make_sample_data.py (dados de exemplo), gtfs_to_tut.py (conversor GTFS)
+tools/  make_sample_data.py (dados de exemplo, usados nos testes), gtfs_to_tut.py (conversor GTFS)
 ```
 
 ## Compilar
@@ -47,7 +63,7 @@ Sem Google Play Services: a localização usa o `LocationManager` do Android. mi
 
 ## Próximos passos possíveis
 
-* Carregar os horários oficiais (e manter atualizados por download).
-* Notificação "saia agora" para os habituais; widget no ecrã inicial.
+* Coordenadas reais das paragens (OpenStreetMap) e paragens sem hora nos PDFs.
+* Atualização automática dos horários por download.
 * Mapa com as paragens; transbordos a pé entre paragens próximas.
 * Horários escolares / de verão como tipos de dia adicionais.

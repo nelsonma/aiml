@@ -16,8 +16,9 @@ class SuggestionWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker
 
     override suspend fun doWork(): Result {
         val ctx = applicationContext
-        val data = runCatching { TransitRepository.get(ctx) }.getOrElse { return Result.success() }
         val store = UserStore.get(ctx)
+        val data = runCatching { TransitRepository.get(ctx) }.getOrElse { return Result.success() }
+            .withStopPositions(store.data.value.stopPositions)
         val now = LocalDateTime.now()
         val suggestion: Suggestion? = runCatching {
             Suggester(data).suggest(store.data.value, store.history.value, Suggester.Context(now, null, null), max = 1).firstOrNull()

@@ -78,7 +78,8 @@ fun StopCard(vm: TutViewModel, d: TransitData, stop: Stop, distance: Double?, fa
                 Column(Modifier.weight(1f)) {
                     Text(stop.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     if (distance != null) {
-                        Text("${formatDistance(distance)} · ${Geo.walkMinutes(distance)} min a pé",
+                        Text("${formatDistance(distance)} · ${Geo.walkMinutes(distance)} min a pé" +
+                            if (stop.approx) " · posição aproximada" else "",
                             style = MaterialTheme.typography.bodySmall)
                     }
                 }
@@ -100,6 +101,11 @@ fun StopCard(vm: TutViewModel, d: TransitData, stop: Stop, distance: Double?, fa
                         fontWeight = FontWeight.Bold,
                         color = if (wait <= 5) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
                     )
+                }
+            }
+            if (expanded && stop.approx && distance != null) {
+                TextButton(onClick = { vm.setStopPositionHere(stop.id) }) {
+                    Text("Estou nesta paragem: corrigir a localização")
                 }
             }
             if (!expanded && deps.size == 3) Text("Toque para ver mais", style = MaterialTheme.typography.labelSmall,

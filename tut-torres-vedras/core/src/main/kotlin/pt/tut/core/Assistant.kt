@@ -36,6 +36,16 @@ class QuestionParser(private val data: TransitData, private val places: List<Sav
             val short = TextNorm.normalize(s.name)
                 .replace(Regex("^(paragem|escola secundaria|escola basica|escola|bairro|rua|avenida|av|largo|praca) "), "")
             if (short.length >= 4) c += Candidate(short, PlaceRef.StopRef(s))
+            // "Terminal Rodoviário (Expotorres)" -> "terminal rodoviario" e "expotorres"
+            Regex("^(.*?)\\s*\\((.*)\\)\\s*$").find(s.name)?.let { m ->
+                m.groupValues.drop(1).map { TextNorm.normalize(it) }.filter { it.length >= 4 }
+                    .forEach { c += Candidate(it, PlaceRef.StopRef(s)) }
+            }
+        }
+        // Primeira palavra do nome, quando só existe numa paragem ("terminal", "hilariao"...)
+        val firstWords = data.stops.values.groupBy { TextNorm.normalize(it.name).substringBefore(' ') }
+        for ((w, ss) in firstWords) {
+            if (ss.size == 1 && w.length >= 5 && w !in GENERIC_WORDS) c += Candidate(w, PlaceRef.StopRef(ss.first()))
         }
         c.filter { it.key.isNotBlank() }.sortedByDescending { it.key.length }
     }
@@ -83,6 +93,8 @@ class QuestionParser(private val data: TransitData, private val places: List<Sav
     }
 
     companion object {
+        private val GENERIC_WORDS = setOf("rotunda", "escola", "parque", "centro", "largo", "praca", "avenida", "estrada", "bairro", "quinta")
+
         fun parseTimeIn(normalizedText: String): Int? {
             val t = " $normalizedText "
             if (" meio dia " in t) return 12 * 60

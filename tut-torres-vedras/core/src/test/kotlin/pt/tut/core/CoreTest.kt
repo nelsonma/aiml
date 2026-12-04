@@ -6,7 +6,7 @@ import kotlin.test.*
 
 class CoreTest {
     private val data: TransitData by lazy {
-        val f = listOf("../app/src/main/assets/tut_data.json", "app/src/main/assets/tut_data.json")
+        val f = listOf("src/test/resources/sample_data.json", "core/src/test/resources/sample_data.json")
             .map(::File).first { it.exists() }
         TransitData.parse(f.readText())
     }

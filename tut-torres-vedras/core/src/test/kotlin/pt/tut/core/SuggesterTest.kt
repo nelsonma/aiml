@@ -6,7 +6,7 @@ import kotlin.test.*
 
 class SuggesterTest {
     private val data = TransitData.parse(
-        listOf("../app/src/main/assets/tut_data.json", "app/src/main/assets/tut_data.json").map(::File).first { it.exists() }.readText()
+        listOf("src/test/resources/sample_data.json", "core/src/test/resources/sample_data.json").map(::File).first { it.exists() }.readText()
     )
     private val casa = SavedPlace("casa", "Casa", "CATE", 39.0822, -9.2472)
     private val escola = SavedPlace("escola", "Escola", "ESMT")

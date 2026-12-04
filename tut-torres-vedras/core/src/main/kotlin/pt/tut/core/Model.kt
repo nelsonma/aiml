@@ -5,7 +5,8 @@ import kotlinx.serialization.Serializable
 /** Tipo de dia para efeitos de horário. Feriados usam o horário de domingo. */
 enum class DayType { WEEKDAY, SATURDAY, SUNDAY_HOLIDAY }
 
-data class Stop(val id: String, val name: String, val lat: Double, val lon: Double)
+/** [approx] = coordenadas estimadas (ainda não confirmadas no local). */
+data class Stop(val id: String, val name: String, val lat: Double, val lon: Double, val approx: Boolean = false)
 
 data class Line(val id: String, val shortName: String, val name: String, val color: String)
 
@@ -76,7 +77,12 @@ data class Routine(
 )
 
 @Serializable
+data class StopPosition(val lat: Double, val lon: Double)
+
+@Serializable
 data class UserData(
+    /** Posições de paragens corrigidas pelo utilizador ("estou nesta paragem"). */
+    val stopPositions: Map<String, StopPosition> = emptyMap(),
     val favoriteStopIds: List<String> = emptyList(),
     val places: List<SavedPlace> = emptyList(),
     val routines: List<Routine> = emptyList(),

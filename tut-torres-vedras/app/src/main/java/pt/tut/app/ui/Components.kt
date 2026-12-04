@@ -34,6 +34,16 @@ fun LineBadge(line: Line?, modifier: Modifier = Modifier) {
 
 @Composable
 fun SampleDataBanner(data: TransitData?) {
+    if (data != null && !data.isSample && data.hasApproxStops) {
+        Surface(color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.fillMaxWidth()) {
+            Text(
+                "Horários oficiais TUT (Barraqueiro Oeste). A posição de algumas paragens é aproximada: " +
+                    "quando estiver numa, abra-a e toque em \"Estou nesta paragem\".",
+                Modifier.padding(8.dp), style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+            )
+        }
+    }
     if (data?.isSample == true) {
         Surface(color = MaterialTheme.colorScheme.errorContainer, modifier = Modifier.fillMaxWidth()) {
             Text(

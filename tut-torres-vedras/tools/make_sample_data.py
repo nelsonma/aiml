@@ -73,6 +73,6 @@ feed = {
     "stops": [{"id": i, "name": n, "lat": la, "lon": lo} for i, n, la, lo in stops],
     "lines": lines,
 }
-out = pathlib.Path(__file__).resolve().parent.parent / "app/src/main/assets/tut_data.json"
+out = pathlib.Path(__file__).resolve().parent.parent / "core/src/test/resources/sample_data.json"
 out.write_text(json.dumps(feed, ensure_ascii=False, indent=1))
 print("escrito", out)

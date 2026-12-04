@@ -12,6 +12,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import pt.tut.core.*
@@ -42,6 +44,7 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
     /** Percursos sugeridos automaticamente (histórico + localização + hora). */
     val suggestions: StateFlow<List<Suggestion>> = _suggestions.asStateFlow()
 
+    private var baseData: TransitData? = null
     private var planner: Planner? = null
     private var assistant: Assistant? = null
     private var suggester: Suggester? = null
@@ -50,6 +53,10 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { loadData() }
         viewModelScope.launch {
             while (true) { delay(30_000); _now.value = LocalDateTime.now() }
+        }
+        // Reaplica as posições de paragens corrigidas pelo utilizador
+        viewModelScope.launch {
+            store.data.map { it.stopPositions }.distinctUntilChanged().collect { baseData?.let(::setData) }
         }
         // Recalcula as sugestões quando muda a localização, a hora, os dados ou o histórico
         viewModelScope.launch {
@@ -75,7 +82,9 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
             .onFailure { _loadError.value = "Erro a ler os horários: ${it.message}" }
     }
 
-    private fun setData(d: TransitData) {
+    private fun setData(base: TransitData) {
+        baseData = base
+        val d = base.withStopPositions(store.data.value.stopPositions)
         val p = Planner(d)
         planner = p
         assistant = Assistant(d, p)
@@ -183,6 +192,13 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
     fun saveRoutine(r: Routine) = store.update { u -> u.copy(routines = u.routines.filterNot { it.id == r.id } + r) }
     fun deleteRoutine(id: String) = store.update { u -> u.copy(routines = u.routines.filterNot { it.id == id }) }
     fun clearHistory() = store.clearHistory()
+
+    /** "Estou nesta paragem": guarda a posição atual como a posição real da paragem. */
+    fun setStopPositionHere(stopId: String): Boolean {
+        val l = _location.value ?: return false
+        store.update { u -> u.copy(stopPositions = u.stopPositions + (stopId to StopPosition(l.latitude, l.longitude))) }
+        return true
+    }
     fun setNotificationsEnabled(on: Boolean) = store.setNotificationsEnabled(on)
 
     fun newId(): String = UUID.randomUUID().toString()

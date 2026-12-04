@@ -1,575 +1,270 @@
 {
- "version": "exemplo-2026-12",
- "source": "Dados de exemplo gerados por tools/make_sample_data.py – NÃO são os horários oficiais TUT.",
- "isSample": true,
+ "version": "2026-12-04 (PDFs Barraqueiro Oeste: 794 em vigor desde 05-01-2026; 796/798/799 desde 07-02-2026; 797 desde 01-07-2026)",
+ "source": "Horários oficiais TUT em PDF publicados pela Barraqueiro Oeste (https://barraqueiro-oeste.pt/horarios-em-pdf/ , ficheiros /wp-content/uploads/2026/10/794.pdf, 796.pdf, 797.pdf, 798.pdf, 799.pdf), descarregados a 2026-12-04. Inclui apenas as paragens com horário no PDF (pontos de passagem). ATENÇÃO: coordenadas das paragens são APROXIMADAS (estimativa manual, não OSM) – rever.",
+ "isSample": false,
  "stops": [
   {
    "id": "TERM",
-   "name": "Terminal Rodoviário",
-   "lat": 39.0925,
-   "lon": -9.2615
+   "name": "Terminal Rodoviário (Expotorres)",
+   "lat": 39.0886,
+   "lon": -9.2668,
+   "approx": true
   },
   {
-   "id": "CP",
-   "name": "Estação Ferroviária",
-   "lat": 39.0948,
-   "lon": -9.2648
-  },
-  {
-   "id": "P25A",
-   "name": "Praça 25 de Abril",
-   "lat": 39.0911,
-   "lon": -9.2592
-  },
-  {
-   "id": "CAST",
-   "name": "Castelo",
-   "lat": 39.0933,
-   "lon": -9.2575
-  },
-  {
-   "id": "MERC",
-   "name": "Mercado Municipal",
-   "lat": 39.09,
-   "lon": -9.262
-  },
-  {
-   "id": "HOSP",
-   "name": "Hospital",
-   "lat": 39.0858,
-   "lon": -9.264
-  },
-  {
-   "id": "ESHN",
-   "name": "Escola Secundária Henriques Nogueira",
-   "lat": 39.096,
-   "lon": -9.2555
-  },
-  {
-   "id": "ESMT",
-   "name": "Escola Secundária Madeira Torres",
-   "lat": 39.0835,
-   "lon": -9.269
+   "id": "HDELG",
+   "name": "Av. Gen. Humberto Delgado",
+   "lat": 39.0975,
+   "lon": -9.264,
+   "approx": true
   },
   {
    "id": "ARENA",
    "name": "Arena Shopping",
-   "lat": 39.1,
-   "lon": -9.2665
+   "lat": 39.0995,
+   "lon": -9.268,
+   "approx": true
+  },
+  {
+   "id": "HILAR",
+   "name": "Hilarião",
+   "lat": 39.1075,
+   "lon": -9.272,
+   "approx": true
+  },
+  {
+   "id": "GRACA",
+   "name": "Graça",
+   "lat": 39.0925,
+   "lon": -9.2585,
+   "approx": true
+  },
+  {
+   "id": "FISICA",
+   "name": "Física",
+   "lat": 39.0938,
+   "lon": -9.2618,
+   "approx": true
+  },
+  {
+   "id": "SCUT",
+   "name": "SCUT",
+   "lat": 39.0968,
+   "lon": -9.2605,
+   "approx": true
+  },
+  {
+   "id": "SARGE",
+   "name": "Sarge – Quinta Vale d'Amor",
+   "lat": 39.105,
+   "lon": -9.25,
+   "approx": true
+  },
+  {
+   "id": "VARENES",
+   "name": "Varandas de Arenes",
+   "lat": 39.101,
+   "lon": -9.26,
+   "approx": true
+  },
+  {
+   "id": "CSAUDE",
+   "name": "Centro de Saúde",
+   "lat": 39.087,
+   "lon": -9.26,
+   "approx": true
+  },
+  {
+   "id": "BARRO",
+   "name": "Barro (Escola Primária)",
+   "lat": 39.08,
+   "lon": -9.247,
+   "approx": true
+  },
+  {
+   "id": "SERRAV",
+   "name": "Serra da Vila",
+   "lat": 39.073,
+   "lon": -9.24,
+   "approx": true
+  },
+  {
+   "id": "CAERO",
+   "name": "CAERO / Cenfim",
+   "lat": 39.086,
+   "lon": -9.264,
+   "approx": true
+  },
+  {
+   "id": "VARAT",
+   "name": "Varatojo",
+   "lat": 39.0985,
+   "lon": -9.243,
+   "approx": true
+  },
+  {
+   "id": "CHAGAS",
+   "name": "Chagas (Paúl)",
+   "lat": 39.111,
+   "lon": -9.234,
+   "approx": true
+  },
+  {
+   "id": "PAUL",
+   "name": "Paúl",
+   "lat": 39.112,
+   "lon": -9.231,
+   "approx": true
+  },
+  {
+   "id": "MATOSV",
+   "name": "Matos Velhos",
+   "lat": 39.105,
+   "lon": -9.24,
+   "approx": true
   },
   {
    "id": "FORTE",
    "name": "Forte de São Vicente",
-   "lat": 39.101,
-   "lon": -9.256
+   "lat": 39.1012,
+   "lon": -9.256,
+   "approx": true
   },
   {
-   "id": "SPED",
-   "name": "São Pedro",
-   "lat": 39.0975,
-   "lon": -9.25
+   "id": "MERCADO",
+   "name": "Mercado Municipal",
+   "lat": 39.0915,
+   "lon": -9.262,
+   "approx": true
   },
   {
-   "id": "VARA",
-   "name": "Varatojo",
-   "lat": 39.0985,
-   "lon": -9.241
+   "id": "ESGON",
+   "name": "Escola São Gonçalo",
+   "lat": 39.084,
+   "lon": -9.264,
+   "approx": true
   },
   {
-   "id": "CHOUP",
-   "name": "Choupal",
-   "lat": 39.089,
-   "lon": -9.254
+   "id": "PQVALV",
+   "name": "Parque Coronel Vítor Alves",
+   "lat": 39.083,
+   "lon": -9.26,
+   "approx": true
   },
   {
-   "id": "ARNE",
-   "name": "Arneiros",
+   "id": "ACRAL",
+   "name": "ACRAL",
+   "lat": 39.081,
+   "lon": -9.257,
+   "approx": true
+  },
+  {
+   "id": "JPEREIRA",
+   "name": "João Pereira",
    "lat": 39.079,
-   "lon": -9.256
+   "lon": -9.254,
+   "approx": true
   },
   {
-   "id": "CATE",
-   "name": "Catefica",
-   "lat": 39.082,
-   "lon": -9.247
+   "id": "ARNEIROS",
+   "name": "Arneiros",
+   "lat": 39.07,
+   "lon": -9.256,
+   "approx": true
   },
   {
-   "id": "PISC",
-   "name": "Piscinas Municipais",
-   "lat": 39.087,
-   "lon": -9.27
+   "id": "LOURIC",
+   "name": "Louriceira",
+   "lat": 39.072,
+   "lon": -9.248,
+   "approx": true
   },
   {
-   "id": "EXPO",
-   "name": "Expotorres",
-   "lat": 39.0815,
-   "lon": -9.262
+   "id": "ORJARICA",
+   "name": "Orjariça",
+   "lat": 39.075,
+   "lon": -9.245,
+   "approx": true
+  },
+  {
+   "id": "CATEFICA",
+   "name": "Rotunda das Uvas (Catefica)",
+   "lat": 39.078,
+   "lon": -9.244,
+   "approx": true
+  },
+  {
+   "id": "QPRIOR",
+   "name": "Rotunda da Quinta do Prior",
+   "lat": 39.08,
+   "lon": -9.25,
+   "approx": true
+  },
+  {
+   "id": "ESMT",
+   "name": "Escola Secundária Madeira Torres",
+   "lat": 39.0855,
+   "lon": -9.2665,
+   "approx": true
   }
  ],
  "lines": [
   {
-   "id": "L1",
-   "shortName": "1",
-   "name": "Circular Centro (exemplo)",
-   "color": "#E53935",
-   "patterns": [
-    {
-     "id": "L1-c",
-     "headsign": "Circular",
-     "stops": [
-      {
-       "stop": "TERM",
-       "offset": 0
-      },
-      {
-       "stop": "P25A",
-       "offset": 3
-      },
-      {
-       "stop": "CAST",
-       "offset": 5
-      },
-      {
-       "stop": "FORTE",
-       "offset": 9
-      },
-      {
-       "stop": "ESHN",
-       "offset": 12
-      },
-      {
-       "stop": "SPED",
-       "offset": 15
-      },
-      {
-       "stop": "CHOUP",
-       "offset": 20
-      },
-      {
-       "stop": "MERC",
-       "offset": 24
-      },
-      {
-       "stop": "TERM",
-       "offset": 27
-      }
-     ],
-     "schedules": [
-      {
-       "days": [
-        "WEEKDAY"
-       ],
-       "every": {
-        "from": "07:00",
-        "to": "20:00",
-        "minutes": 20
-       }
-      },
-      {
-       "days": [
-        "SATURDAY"
-       ],
-       "every": {
-        "from": "08:00",
-        "to": "14:00",
-        "minutes": 40
-       }
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "L2",
-   "shortName": "2",
-   "name": "Terminal – Expotorres (exemplo)",
-   "color": "#1E88E5",
-   "patterns": [
-    {
-     "id": "L2-ida",
-     "headsign": "Expotorres",
-     "stops": [
-      {
-       "stop": "TERM",
-       "offset": 0
-      },
-      {
-       "stop": "MERC",
-       "offset": 2
-      },
-      {
-       "stop": "HOSP",
-       "offset": 6
-      },
-      {
-       "stop": "ESMT",
-       "offset": 10
-      },
-      {
-       "stop": "PISC",
-       "offset": 13
-      },
-      {
-       "stop": "EXPO",
-       "offset": 17
-      }
-     ],
-     "schedules": [
-      {
-       "days": [
-        "WEEKDAY"
-       ],
-       "every": {
-        "from": "07:10",
-        "to": "19:40",
-        "minutes": 30
-       }
-      },
-      {
-       "days": [
-        "SATURDAY"
-       ],
-       "every": {
-        "from": "08:10",
-        "to": "13:10",
-        "minutes": 60
-       }
-      }
-     ]
-    },
-    {
-     "id": "L2-volta",
-     "headsign": "Terminal",
-     "stops": [
-      {
-       "stop": "EXPO",
-       "offset": 0
-      },
-      {
-       "stop": "PISC",
-       "offset": 4
-      },
-      {
-       "stop": "ESMT",
-       "offset": 7
-      },
-      {
-       "stop": "HOSP",
-       "offset": 11
-      },
-      {
-       "stop": "MERC",
-       "offset": 15
-      },
-      {
-       "stop": "TERM",
-       "offset": 17
-      }
-     ],
-     "schedules": [
-      {
-       "days": [
-        "WEEKDAY"
-       ],
-       "every": {
-        "from": "07:30",
-        "to": "20:00",
-        "minutes": 30
-       }
-      },
-      {
-       "days": [
-        "SATURDAY"
-       ],
-       "every": {
-        "from": "08:30",
-        "to": "13:30",
-        "minutes": 60
-       }
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "L3",
-   "shortName": "3",
-   "name": "Estação – Varatojo (exemplo)",
-   "color": "#43A047",
-   "patterns": [
-    {
-     "id": "L3-ida",
-     "headsign": "Varatojo",
-     "stops": [
-      {
-       "stop": "CP",
-       "offset": 0
-      },
-      {
-       "stop": "TERM",
-       "offset": 3
-      },
-      {
-       "stop": "P25A",
-       "offset": 6
-      },
-      {
-       "stop": "ESHN",
-       "offset": 10
-      },
-      {
-       "stop": "SPED",
-       "offset": 13
-      },
-      {
-       "stop": "VARA",
-       "offset": 18
-      }
-     ],
-     "schedules": [
-      {
-       "days": [
-        "WEEKDAY"
-       ],
-       "every": {
-        "from": "07:05",
-        "to": "19:35",
-        "minutes": 30
-       }
-      },
-      {
-       "days": [
-        "SATURDAY"
-       ],
-       "every": {
-        "from": "08:05",
-        "to": "13:05",
-        "minutes": 60
-       }
-      },
-      {
-       "days": [
-        "SUNDAY",
-        "HOLIDAY"
-       ],
-       "every": {
-        "from": "09:05",
-        "to": "12:05",
-        "minutes": 120
-       }
-      }
-     ]
-    },
-    {
-     "id": "L3-volta",
-     "headsign": "Estação",
-     "stops": [
-      {
-       "stop": "VARA",
-       "offset": 0
-      },
-      {
-       "stop": "SPED",
-       "offset": 5
-      },
-      {
-       "stop": "ESHN",
-       "offset": 8
-      },
-      {
-       "stop": "P25A",
-       "offset": 12
-      },
-      {
-       "stop": "TERM",
-       "offset": 15
-      },
-      {
-       "stop": "CP",
-       "offset": 18
-      }
-     ],
-     "schedules": [
-      {
-       "days": [
-        "WEEKDAY"
-       ],
-       "every": {
-        "from": "07:25",
-        "to": "19:55",
-        "minutes": 30
-       }
-      },
-      {
-       "days": [
-        "SATURDAY"
-       ],
-       "every": {
-        "from": "08:25",
-        "to": "13:25",
-        "minutes": 60
-       }
-      },
-      {
-       "days": [
-        "SUNDAY",
-        "HOLIDAY"
-       ],
-       "every": {
-        "from": "09:25",
-        "to": "12:25",
-        "minutes": 120
-       }
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "L4",
-   "shortName": "4",
-   "name": "Terminal – Catefica (exemplo)",
-   "color": "#FB8C00",
-   "patterns": [
-    {
-     "id": "L4-ida",
-     "headsign": "Catefica",
-     "stops": [
-      {
-       "stop": "TERM",
-       "offset": 0
-      },
-      {
-       "stop": "MERC",
-       "offset": 2
-      },
-      {
-       "stop": "CHOUP",
-       "offset": 6
-      },
-      {
-       "stop": "ARNE",
-       "offset": 11
-      },
-      {
-       "stop": "CATE",
-       "offset": 15
-      }
-     ],
-     "schedules": [
-      {
-       "days": [
-        "WEEKDAY"
-       ],
-       "every": {
-        "from": "07:15",
-        "to": "19:15",
-        "minutes": 45
-       }
-      },
-      {
-       "days": [
-        "SATURDAY"
-       ],
-       "every": {
-        "from": "09:15",
-        "to": "12:15",
-        "minutes": 90
-       }
-      }
-     ]
-    },
-    {
-     "id": "L4-volta",
-     "headsign": "Terminal",
-     "stops": [
-      {
-       "stop": "CATE",
-       "offset": 0
-      },
-      {
-       "stop": "ARNE",
-       "offset": 4
-      },
-      {
-       "stop": "CHOUP",
-       "offset": 9
-      },
-      {
-       "stop": "MERC",
-       "offset": 13
-      },
-      {
-       "stop": "TERM",
-       "offset": 15
-      }
-     ],
-     "schedules": [
-      {
-       "days": [
-        "WEEKDAY"
-       ],
-       "every": {
-        "from": "07:35",
-        "to": "19:35",
-        "minutes": 45
-       }
-      },
-      {
-       "days": [
-        "SATURDAY"
-       ],
-       "every": {
-        "from": "09:35",
-        "to": "12:35",
-        "minutes": 90
-       }
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "L5",
-   "shortName": "5",
-   "name": "Estação – Madeira Torres (exemplo)",
+   "id": "L794",
+   "shortName": "794",
+   "name": "Linha Roxa – Catefica (via Arneiros)",
    "color": "#8E24AA",
    "patterns": [
     {
-     "id": "L5-ida",
-     "headsign": "Madeira Torres",
+     "id": "794-1",
+     "headsign": "Catefica via Arneiros (circular, volta ao Terminal)",
      "stops": [
       {
-       "stop": "CP",
+       "stop": "TERM",
        "offset": 0
       },
       {
-       "stop": "ARENA",
+       "stop": "ESGON",
+       "offset": 3
+      },
+      {
+       "stop": "PQVALV",
        "offset": 4
       },
       {
-       "stop": "FORTE",
+       "stop": "ACRAL",
+       "offset": 6
+      },
+      {
+       "stop": "JPEREIRA",
        "offset": 8
       },
       {
-       "stop": "ESHN",
-       "offset": 11
+       "stop": "ARNEIROS",
+       "offset": 13
       },
       {
-       "stop": "CAST",
-       "offset": 14
+       "stop": "LOURIC",
+       "offset": 17
       },
       {
-       "stop": "P25A",
-       "offset": 16
+       "stop": "ORJARICA",
+       "offset": 18
       },
       {
-       "stop": "HOSP",
+       "stop": "CATEFICA",
+       "offset": 20
+      },
+      {
+       "stop": "QPRIOR",
        "offset": 21
       },
       {
        "stop": "ESMT",
-       "offset": 25
+       "offset": 27
+      },
+      {
+       "stop": "TERM",
+       "offset": 30
       }
      ],
      "schedules": [
@@ -577,49 +272,67 @@
        "days": [
         "WEEKDAY"
        ],
-       "every": {
-        "from": "07:20",
-        "to": "19:20",
-        "minutes": 40
-       }
+       "departures": [
+        "07:00",
+        "08:10",
+        "12:00",
+        "14:00",
+        "19:00"
+       ]
+      },
+      {
+       "days": [
+        "SATURDAY",
+        "SUNDAY",
+        "HOLIDAY"
+       ],
+       "departures": [
+        "08:00",
+        "13:00",
+        "19:00"
+       ]
       }
      ]
     },
     {
-     "id": "L5-volta",
-     "headsign": "Estação",
+     "id": "794-2",
+     "headsign": "Catefica (circular, volta ao Terminal)",
      "stops": [
       {
-       "stop": "ESMT",
+       "stop": "TERM",
        "offset": 0
       },
       {
-       "stop": "HOSP",
+       "stop": "ESGON",
+       "offset": 3
+      },
+      {
+       "stop": "PQVALV",
        "offset": 4
       },
       {
-       "stop": "P25A",
-       "offset": 9
+       "stop": "ACRAL",
+       "offset": 6
       },
       {
-       "stop": "CAST",
+       "stop": "JPEREIRA",
+       "offset": 8
+      },
+      {
+       "stop": "CATEFICA",
+       "offset": 10
+      },
+      {
+       "stop": "QPRIOR",
        "offset": 11
       },
       {
-       "stop": "ESHN",
-       "offset": 14
-      },
-      {
-       "stop": "FORTE",
+       "stop": "ESMT",
        "offset": 17
       },
       {
-       "stop": "ARENA",
-       "offset": 21
-      },
-      {
-       "stop": "CP",
-       "offset": 25
+       "stop": "TERM",
+       "offset": 20
       }
      ],
      "schedules": [
@@ -627,11 +340,380 @@
        "days": [
         "WEEKDAY"
        ],
-       "every": {
-        "from": "07:45",
-        "to": "19:45",
-        "minutes": 40
-       }
+       "departures": [
+        "07:40",
+        "09:00",
+        "10:00",
+        "11:00",
+        "13:00",
+        "15:00",
+        "16:00",
+        "17:00",
+        "18:00",
+        "20:00"
+       ]
+      },
+      {
+       "days": [
+        "SATURDAY",
+        "SUNDAY",
+        "HOLIDAY"
+       ],
+       "departures": [
+        "10:00",
+        "16:00",
+        "17:00"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "L796",
+   "shortName": "796",
+   "name": "Linha Verde – Paúl",
+   "color": "#43A047",
+   "patterns": [
+    {
+     "id": "796-1",
+     "headsign": "Paúl (circular, volta ao Terminal)",
+     "stops": [
+      {
+       "stop": "TERM",
+       "offset": 0
+      },
+      {
+       "stop": "VARAT",
+       "offset": 5
+      },
+      {
+       "stop": "CHAGAS",
+       "offset": 15
+      },
+      {
+       "stop": "PAUL",
+       "offset": 17
+      },
+      {
+       "stop": "MATOSV",
+       "offset": 20
+      },
+      {
+       "stop": "FORTE",
+       "offset": 25
+      },
+      {
+       "stop": "MERCADO",
+       "offset": 30
+      },
+      {
+       "stop": "TERM",
+       "offset": 35
+      }
+     ],
+     "schedules": [
+      {
+       "days": [
+        "WEEKDAY"
+       ],
+       "departures": [
+        "06:50",
+        "07:35",
+        "08:20",
+        "09:20",
+        "10:20",
+        "11:20",
+        "12:20",
+        "13:20",
+        "14:20",
+        "15:20",
+        "16:20",
+        "17:20",
+        "18:20",
+        "19:20"
+       ]
+      },
+      {
+       "days": [
+        "SATURDAY",
+        "SUNDAY",
+        "HOLIDAY"
+       ],
+       "departures": [
+        "08:00",
+        "10:00",
+        "13:00",
+        "16:00",
+        "18:00",
+        "20:00"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "L797",
+   "shortName": "797",
+   "name": "Linha Vermelha – Sarge",
+   "color": "#E53935",
+   "patterns": [
+    {
+     "id": "797-1",
+     "headsign": "Sarge (circular, volta ao Terminal)",
+     "stops": [
+      {
+       "stop": "TERM",
+       "offset": 0
+      },
+      {
+       "stop": "FISICA",
+       "offset": 3
+      },
+      {
+       "stop": "SCUT",
+       "offset": 8
+      },
+      {
+       "stop": "SARGE",
+       "offset": 18
+      },
+      {
+       "stop": "VARENES",
+       "offset": 23
+      },
+      {
+       "stop": "ARENA",
+       "offset": 28
+      },
+      {
+       "stop": "HDELG",
+       "offset": 34
+      },
+      {
+       "stop": "TERM",
+       "offset": 40
+      }
+     ],
+     "schedules": [
+      {
+       "days": [
+        "WEEKDAY"
+       ],
+       "departures": [
+        "06:45",
+        "07:30",
+        "08:20",
+        "09:20",
+        "10:20",
+        "11:20",
+        "12:20",
+        "13:20",
+        "14:20",
+        "15:20",
+        "16:20",
+        "17:20",
+        "18:20",
+        "19:20"
+       ]
+      },
+      {
+       "days": [
+        "SATURDAY",
+        "SUNDAY",
+        "HOLIDAY"
+       ],
+       "departures": [
+        "08:00",
+        "10:00",
+        "12:00",
+        "14:00",
+        "16:00",
+        "18:00"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "L798",
+   "shortName": "798",
+   "name": "Linha Amarela – Serra da Vila",
+   "color": "#FDD835",
+   "patterns": [
+    {
+     "id": "798-1",
+     "headsign": "Serra da Vila (circular, volta ao Terminal)",
+     "stops": [
+      {
+       "stop": "TERM",
+       "offset": 0
+      },
+      {
+       "stop": "CSAUDE",
+       "offset": 10
+      },
+      {
+       "stop": "BARRO",
+       "offset": 15
+      },
+      {
+       "stop": "SERRAV",
+       "offset": 20
+      },
+      {
+       "stop": "BARRO",
+       "offset": 25
+      },
+      {
+       "stop": "CSAUDE",
+       "offset": 30
+      },
+      {
+       "stop": "CAERO",
+       "offset": 31
+      },
+      {
+       "stop": "TERM",
+       "offset": 40
+      }
+     ],
+     "schedules": [
+      {
+       "days": [
+        "WEEKDAY"
+       ],
+       "departures": [
+        "06:45",
+        "07:30",
+        "08:15",
+        "09:15",
+        "10:15",
+        "11:15",
+        "12:15",
+        "13:15",
+        "14:15",
+        "15:15",
+        "16:15",
+        "17:15",
+        "18:15",
+        "19:15"
+       ]
+      },
+      {
+       "days": [
+        "SATURDAY",
+        "SUNDAY",
+        "HOLIDAY"
+       ],
+       "departures": [
+        "07:00",
+        "09:00",
+        "12:00",
+        "15:00",
+        "17:00",
+        "19:00"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "L799",
+   "shortName": "799",
+   "name": "Linha Azul – Hilarião",
+   "color": "#1E88E5",
+   "patterns": [
+    {
+     "id": "799-1",
+     "headsign": "Hilarião (circular, volta ao Terminal)",
+     "stops": [
+      {
+       "stop": "TERM",
+       "offset": 0
+      },
+      {
+       "stop": "HDELG",
+       "offset": 5
+      },
+      {
+       "stop": "ARENA",
+       "offset": 10
+      },
+      {
+       "stop": "HILAR",
+       "offset": 16
+      },
+      {
+       "stop": "ARENA",
+       "offset": 22
+      },
+      {
+       "stop": "GRACA",
+       "offset": 31
+      },
+      {
+       "stop": "TERM",
+       "offset": 40
+      }
+     ],
+     "schedules": [
+      {
+       "days": [
+        "WEEKDAY"
+       ],
+       "departures": [
+        "06:00",
+        "06:30",
+        "07:00",
+        "07:30",
+        "08:00",
+        "08:30",
+        "09:00",
+        "09:30",
+        "10:00",
+        "10:30",
+        "11:00",
+        "11:30",
+        "12:00",
+        "12:30",
+        "13:00",
+        "13:30",
+        "14:00",
+        "14:30",
+        "15:00",
+        "15:30",
+        "16:00",
+        "16:30",
+        "17:00",
+        "17:30",
+        "18:00",
+        "18:30",
+        "19:00",
+        "19:30",
+        "20:00",
+        "20:30"
+       ]
+      },
+      {
+       "days": [
+        "SATURDAY",
+        "SUNDAY",
+        "HOLIDAY"
+       ],
+       "departures": [
+        "07:00",
+        "09:00",
+        "11:00",
+        "13:00",
+        "15:00",
+        "17:00",
+        "19:00",
+        "20:00"
+       ]
       }
      ]
     }
