@@ -1,8 +1,13 @@
 # Estado do projeto (para retomar o trabalho)
 
-Atualizado em 2026-12-04, versão **2.8** publicada.
+Atualizado em 2026-12-04, versão **2.9** publicada.
 
 ## Publicado
+* **2.9 (código 17)** em `nelsonma/tut-modo-rota`: no painel de viagem do mapa (`ui/MapScreen.kt`) há um botão
+  **✓ OK** (ou "✓ OK · começar missão") depois de escolher a opção; o título com ✕ e o OK ficam fixos e só o meio
+  faz scroll; com OK (sem missão: a pé, amanhã) o painel encolhe para uma barra (`ChosenBar`) com "Outras opções" /
+  "Terminar"; os painéis sobre o mapa são meio transparentes (`glassCard()`, alfa 0,72) para se ver o percurso por trás.
+  Não testado em telemóvel por mim: se a transparência não chegar, a alternativa falada foi dividir o ecrã em dois.
 * **2.8 (código 15)** em `nelsonma/tut-modo-rota` (assinatura "Cernio Labs" em Linhas › Dados e no aviso de nova versão): mapa satélite, percursos a pé pelas ruas (`walk_graph.bin`), missões com
   deteção automática de entrada/saída (`core/.../RideDetector.kt`), atualizações instaladas pela própria app
   (`AppUpdater.kt`).

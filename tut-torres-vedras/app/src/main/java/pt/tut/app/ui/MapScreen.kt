@@ -122,6 +122,9 @@ fun MapHome(vm: TutViewModel, data: TransitData, requestLocation: () -> Unit, on
     }
     LaunchedEffect(result) { selectedIdx = 0 }
     val selected = result?.options?.getOrNull(selectedIdx)
+    // opção confirmada com "OK": o painel encolhe para uma barra e o percurso fica no mapa
+    var confirmed by remember { mutableStateOf(false) }
+    LaunchedEffect(target, arriveBy, dayOffset) { confirmed = false }
 
     // autocarros previstos: atualiza a cada 5 s
     LaunchedEffect(showBuses, data) {
@@ -326,11 +329,19 @@ fun MapHome(vm: TutViewModel, data: TransitData, requestLocation: () -> Unit, on
             }
             when {
                 busInfo != null -> BusCard(data, busInfo!!, nowMin) { busInfo = null }
+                target != null && confirmed && selected != null -> ChosenBar(
+                    data, selected,
+                    destName = targetName ?: target!!.stopId?.let { data.stops[it]?.name } ?: result?.destStopId?.let { data.stops[it]?.name } ?: "destino",
+                    tomorrow = dayOffset == 1,
+                    onChange = { confirmed = false },
+                    onClose = { target = null; arriveBy = null; dayOffset = 0; follow = true },
+                )
                 target != null -> TripPanel(
                     vm, data, target!!, targetName, result, selectedIdx, { selectedIdx = it },
                     arriveBy, { arriveBy = it }, dayOffset, { dayOffset = it },
                     favorite = target!!.stopId in user.favoriteStopIds, hasLocation = hasLoc,
                     requestLocation = requestLocation, nowMin = nowMin,
+                    onConfirm = { confirmed = true; follow = true },
                     onClose = { target = null; arriveBy = null; dayOffset = 0; follow = true },
                 )
                 game.active != null && !Game.isExpired(game.active!!, now.toLocalDate(), nowMin) -> MissionBar(vm, data, game.active!!, nowMin)
@@ -354,6 +365,36 @@ fun MapHome(vm: TutViewModel, data: TransitData, requestLocation: () -> Unit, on
                     Text("👆 Toque numa paragem ou em qualquer sítio do mapa para ver como lá chegar.",
                         Modifier.padding(14.dp), style = MaterialTheme.typography.bodyMedium)
                 }
+            }
+        }
+    }
+}
+
+/** Painéis por cima do mapa: meio transparentes, para se continuar a ver o percurso escolhido por trás. */
+@Composable
+private fun glassCard() = CardDefaults.cardColors(containerColor = Neon.SurfaceHigh.copy(alpha = 0.72f))
+
+/** Opção confirmada com "OK" (a pé, ou de autocarro para amanhã): barra pequena, com o percurso desenhado no mapa. */
+@Composable
+private fun ChosenBar(data: TransitData, o: TripOption, destName: String, tomorrow: Boolean, onChange: () -> Unit, onClose: () -> Unit) {
+    Card(Modifier.padding(10.dp).fillMaxWidth().border(2.dp, Neon.Cyan, RoundedCornerShape(12.dp)), colors = glassCard()) {
+        Column(Modifier.padding(start = 12.dp, end = 4.dp, top = 10.dp, bottom = 2.dp)) {
+            val j = o.journey
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (j == null) Text("🚶", Modifier.padding(end = 6.dp))
+                else j.legs.forEach { LineBadge(data.lines[it.trip.lineId], Modifier.padding(end = 6.dp)) }
+                Text("▶ $destName", fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f).padding(end = 8.dp), maxLines = 1)
+            }
+            Text(
+                (if (tomorrow) "Amanhã · " else "") +
+                    (if (j == null) "A pé, ${o.walkOnlyMin ?: o.durationMin} min"
+                    else "Apanhar em ${data.stops[j.boardingStopId]?.name} às ${formatTime(j.departure)}") +
+                    " · chegada às ${formatTime(o.arriveAt)}",
+                style = MaterialTheme.typography.bodySmall, color = Neon.Muted, modifier = Modifier.padding(top = 2.dp, end = 8.dp), maxLines = 2)
+            Row {
+                TextButton(onClick = onChange) { Text("Outras opções") }
+                Spacer(Modifier.weight(1f))
+                TextButton(onClick = onClose) { Text("Terminar") }
             }
         }
     }
@@ -422,7 +463,7 @@ private fun TripPanel(
     vm: TutViewModel, data: TransitData, target: MapTarget, placeName: String?, result: TripResult?,
     selectedIdx: Int, onSelect: (Int) -> Unit,
     arriveBy: Int?, setArriveBy: (Int?) -> Unit, dayOffset: Int, setDayOffset: (Int) -> Unit,
-    favorite: Boolean, hasLocation: Boolean, requestLocation: () -> Unit, nowMin: Int, onClose: () -> Unit,
+    favorite: Boolean, hasLocation: Boolean, requestLocation: () -> Unit, nowMin: Int, onConfirm: () -> Unit, onClose: () -> Unit,
 ) {
     var pickTime by remember { mutableStateOf(false) }
     var showDeps by remember(target) { mutableStateOf(false) }
@@ -432,8 +473,9 @@ private fun TripPanel(
     val title = placeName ?: stop?.name ?: near?.let { "Perto de ${it.name}" } ?: "Ponto no mapa"
     val destName = placeName ?: stop?.name ?: near?.name ?: "destino"
 
-    Card(Modifier.padding(start = 8.dp, end = 8.dp, bottom = 8.dp).fillMaxWidth()) {
-        Column(Modifier.padding(12.dp).heightIn(max = 430.dp).verticalScroll(rememberScrollState())) {
+    Card(Modifier.padding(start = 8.dp, end = 8.dp, bottom = 8.dp).fillMaxWidth(), colors = glassCard()) {
+        // o título (com fechar) e o botão OK ficam sempre à vista; só o meio faz scroll
+        Column(Modifier.padding(12.dp).heightIn(max = 430.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("📍 $title", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 2)
                 if (stop != null) TextButton(onClick = { vm.toggleFavorite(stop.id) }) {
@@ -441,6 +483,8 @@ private fun TripPanel(
                 }
                 TextButton(onClick = onClose) { Text("✕") }
             }
+            val sel = result?.options?.getOrNull(selectedIdx)
+            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 FilterChip(selected = arriveBy == null, onClick = { setArriveBy(null); setDayOffset(0) }, label = { Text("Sair agora") })
                 FilterChip(selected = arriveBy != null, onClick = { pickTime = true },
@@ -457,12 +501,6 @@ private fun TripPanel(
             result?.message?.let { Text(it, Modifier.padding(vertical = 6.dp), style = MaterialTheme.typography.bodyMedium) }
             result?.options?.forEachIndexed { i, o ->
                 OptionRow(data, o, i == selectedIdx, nowMin.takeIf { dayOffset == 0 }) { onSelect(i) }
-            }
-            val sel = result?.options?.getOrNull(selectedIdx)
-            if (sel != null) Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                val j = sel.journey
-                if (j != null && start != null && dayOffset == 0) Button(onClick = { start(j, destName, arriveBy) }) { Text("▶ Missão") }
-                if (dayOffset == 1 || sel.leaveAt - 2 > nowMin) OutlinedButton(onClick = { vm.remindTrip(sel, destName, dayOffset) }) { Text("🔔 Avisar para sair") }
             }
             val routineStop = stop?.id ?: result?.destStopId
             if (routineStop != null && result?.options?.isNotEmpty() == true) {
@@ -491,6 +529,15 @@ private fun TripPanel(
                         }
                     }
                 }
+            }
+            }
+            // confirmar a opção escolhida: de autocarro hoje começa a missão; a pé (ou para amanhã) fixa o percurso no mapa
+            if (sel != null) {
+                val j = sel.journey
+                if (j != null && start != null && dayOffset == 0)
+                    Button(onClick = { start(j, destName, arriveBy) }, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) { Text("✓ OK · começar missão") }
+                else Button(onClick = onConfirm, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) { Text("✓ OK") }
+                if (dayOffset == 1 || sel.leaveAt - 2 > nowMin) OutlinedButton(onClick = { vm.remindTrip(sel, destName, dayOffset) }) { Text("🔔 Avisar para sair") }
             }
         }
     }
