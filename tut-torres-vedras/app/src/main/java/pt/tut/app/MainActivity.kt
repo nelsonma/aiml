@@ -85,7 +85,7 @@ fun TutApp(vm: TutViewModel) {
     LaunchedEffect(profile, now.toLocalDate()) { if (vm.shouldShowBirthday()) showBirthday = true }
 
     CompositionLocalProvider(
-        LocalStartMission provides { j, dest, deadline -> vm.startMission(j, dest, deadline); tab = Tab.MISSIONS },
+        LocalStartMission provides { j, dest, deadline -> vm.startMission(j, dest, deadline); tab = Tab.MAP },
         LocalShowOnMap provides { j -> vm.showOnMap(j); tab = Tab.MAP },
     ) {
         Scaffold(

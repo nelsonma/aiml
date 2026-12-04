@@ -36,7 +36,39 @@ data class ActiveMission(
     val transfers: Int,
     val epochDay: Long,
     val checkedIn: Boolean = false,
+    /** Primeira e última viagem (para os registos de horário). */
+    val firstTripId: String = "",
+    val firstLineId: String = "",
+    val lastTripId: String = "",
+    val lastLineId: String = "",
+    /** "Entrei no autocarro": hora real e se o GPS confirmou. */
+    val boardedAt: Int? = null,
+    val boardGps: Boolean = false,
 )
+
+/** Registo feito por um passageiro: hora real a que o autocarro passou (ou não passou). */
+@Serializable
+enum class ReportKind { BOARD, ALIGHT, NO_SHOW }
+
+@Serializable
+data class TimeReport(
+    val epochDay: Long,
+    val kind: ReportKind,
+    val lineId: String,
+    val tripId: String,
+    val stopId: String,
+    /** Hora do horário (minutos desde a meia-noite). */
+    val scheduled: Int,
+    /** Hora real registada (nula em NO_SHOW). */
+    val actual: Int?,
+    /** O GPS confirmou que estava na paragem. */
+    val gps: Boolean,
+    val accuracyM: Int? = null,
+    val recordedAtEpochSec: Long = 0,
+) {
+    /** Minutos de atraso (negativo = adiantado). */
+    val delayMin get() = actual?.let { it - scheduled }
+}
 
 @Serializable
 data class CompletedMission(
@@ -61,6 +93,8 @@ data class GameState(
     val claimedChallenges: Set<String> = emptySet(),  // "semana:id"
     val active: ActiveMission? = null,
     val birthdayShownYear: Int? = null,
+    /** Registos de horário (os mais recentes; para estatísticas e para partilhar). */
+    val reports: List<TimeReport> = emptyList(),
 )
 
 data class LevelInfo(val level: Int, val title: String, val xpInLevel: Int, val xpForNext: Int) {
@@ -118,6 +152,8 @@ object Game {
             lineIds = j.legs.map { it.trip.lineId }.distinct(),
             stopIds = j.legs.flatMap { listOf(it.fromStopId, it.toStopId) }.distinct(),
             transfers = j.transfers, epochDay = today.toEpochDay(),
+            firstTripId = j.legs.first().trip.id, firstLineId = j.legs.first().trip.lineId,
+            lastTripId = j.legs.last().trip.id, lastLineId = j.legs.last().trip.lineId,
         ))
 
     fun cancelMission(state: GameState) = state.copy(active = null)
@@ -143,6 +179,82 @@ object Game {
         return CheckResult.Ok(
             state.copy(xp = state.xp + xp, active = m.copy(checkedIn = true)), xp,
             if (early >= 2) "Na paragem com $early min de avanço! +$xp XP" else "Mesmo a tempo! +$xp XP",
+        )
+    }
+
+    // ---------- Registos de horário ("Entrei" / "Saí" / "Não passou") ----------
+
+    const val XP_BOARD = 15
+    const val XP_ALIGHT = 15
+    const val XP_VERIFIED_TRIP = 10
+    const val XP_NO_SHOW = 10
+    /** Margem extra em metros para os registos (o autocarro pode já ter andado um pouco). */
+    const val REPORT_EXTRA_M = 150.0
+    const val MAX_REPORTS = 1000
+
+    private fun addReport(s: GameState, r: TimeReport) = s.copy(reports = (s.reports + r).takeLast(MAX_REPORTS))
+
+    private fun delayText(delay: Int) = when {
+        delay > 1 -> "$delay min de atraso"
+        delay < -1 -> "${-delay} min adiantado"
+        else -> "a horas"
+    }
+
+    /** "Entrei no autocarro": regista a hora real de partida na paragem de embarque. */
+    fun board(state: GameState, data: TransitData, now: Int, lat: Double?, lon: Double?, accuracyM: Int?, epochSec: Long): CheckResult {
+        val m = state.active ?: return CheckResult.NoMission
+        if (m.boardedAt != null) return CheckResult.Ok(state, 0, "A entrada já está registada.")
+        if (now < m.departure - 10) return CheckResult.Late("Ainda faltam ${m.departure - now} min para o autocarro das ${formatTime(m.departure)}.")
+        if (now > m.departure + 60) return CheckResult.Late("Já passou muito tempo desde a hora do autocarro (${formatTime(m.departure)}).")
+        val stop = data.stops[m.boardingStopId]
+        if (lat == null || lon == null || stop == null) return CheckResult.TooFar(-1)
+        val d = Geo.distanceMeters(lat, lon, stop.lat, stop.lon)
+        if (d > tolerance(stop) + REPORT_EXTRA_M) return CheckResult.TooFar(d.toInt())
+        val r = TimeReport(m.epochDay, ReportKind.BOARD, m.firstLineId, m.firstTripId, m.boardingStopId, m.departure, now, true, accuracyM, epochSec)
+        val s = addReport(state, r).copy(xp = state.xp + XP_BOARD, active = m.copy(boardedAt = now, boardGps = true, checkedIn = true))
+        return CheckResult.Ok(s, XP_BOARD, "Entrada registada: o autocarro passou às ${formatTime(now)}, ${delayText(now - m.departure)}. +$XP_BOARD XP")
+    }
+
+    /** "O autocarro não passou": só na paragem, 10 min depois da hora. Termina a missão. */
+    fun noShow(state: GameState, data: TransitData, now: Int, lat: Double?, lon: Double?, accuracyM: Int?, epochSec: Long): CheckResult {
+        val m = state.active ?: return CheckResult.NoMission
+        if (m.boardedAt != null) return CheckResult.Late("Já registou que entrou no autocarro.")
+        if (now < m.departure + 10) return CheckResult.Late("Espere até às ${formatTime(m.departure + 10)}: o autocarro pode vir um pouco atrasado.")
+        val stop = data.stops[m.boardingStopId]
+        if (lat == null || lon == null || stop == null) return CheckResult.TooFar(-1)
+        val d = Geo.distanceMeters(lat, lon, stop.lat, stop.lon)
+        if (d > tolerance(stop)) return CheckResult.TooFar(d.toInt())
+        val r = TimeReport(m.epochDay, ReportKind.NO_SHOW, m.firstLineId, m.firstTripId, m.boardingStopId, m.departure, null, true, accuracyM, epochSec)
+        val s = addReport(state, r).copy(xp = state.xp + XP_NO_SHOW, active = null)
+        return CheckResult.Ok(s, XP_NO_SHOW, "Registado: o autocarro das ${formatTime(m.departure)} não passou até às ${formatTime(now)}. Obrigado! +$XP_NO_SHOW XP")
+    }
+
+    /**
+     * "Saí do autocarro": regista a hora real de chegada (com GPS na paragem de saída) e conclui a missão.
+     * Devolve o resultado da missão com as linhas de XP do registo incluídas.
+     */
+    fun alight(
+        state: GameState, data: TransitData, today: LocalDate, now: Int,
+        lat: Double?, lon: Double?, accuracyM: Int?, epochSec: Long, birthday: Boolean,
+    ): MissionOutcome? {
+        val m = state.active ?: return null
+        val stop = data.stops[m.alightingStopId]
+        val gps = lat != null && lon != null && stop != null && now >= m.departure &&
+            Geo.distanceMeters(lat, lon, stop.lat, stop.lon) <= tolerance(stop) + REPORT_EXTRA_M
+        val extra = mutableListOf<XpLine>()
+        var s = state
+        if (gps) {
+            s = addReport(s, TimeReport(m.epochDay, ReportKind.ALIGHT, m.lastLineId, m.lastTripId, m.alightingStopId, m.arrival, now, true, accuracyM, epochSec))
+            extra += XpLine("Registo de chegada (${delayText(now - m.arrival)})", XP_ALIGHT)
+            if (m.boardGps) extra += XpLine("Viagem verificada: entrada + saída", XP_VERIFIED_TRIP)
+        }
+        if (m.boardedAt != null) extra.add(0, XpLine("Registo de entrada (já contado)", 0))
+        val out = complete(s, data, today, now, lat, lon, birthday) ?: return null
+        val extraXp = extra.sumOf { it.xp }
+        return out.copy(
+            state = out.state.copy(xp = out.state.xp + extraXp),
+            xpGained = out.xpGained + extraXp,
+            breakdown = out.breakdown + extra.filter { it.xp > 0 },
         )
     }
 
@@ -232,6 +344,8 @@ object Game {
         Achievement("night", "Noctívago", "Missão com partida depois das 20:00", "🌙"),
         Achievement("weekend", "Fim de semana", "Missão ao sábado ou domingo", "🎉"),
         Achievement("birthday", "Aniversariante", "Missão no dia de anos", "🎂"),
+        Achievement("reporter10", "Repórter dos horários", "10 registos de horário confirmados pelo GPS", "📋"),
+        Achievement("verified5", "Inspetor", "5 viagens verificadas (entrada + saída)", "🔍"),
     )
 
     private fun achieved(id: String, s: GameState, data: TransitData, today: LocalDate, last: CompletedMission, birthday: Boolean): Boolean {
@@ -252,9 +366,17 @@ object Game {
             "night" -> last.verified && last.departure >= 20 * 60
             "weekend" -> last.verified && last.dayOfWeek >= 6
             "birthday" -> birthday
+            "reporter10" -> s.reports.count { it.gps } >= 10
+            "verified5" -> verifiedTrips(s.reports) >= 5
             else -> false
         }
     }
+
+    /** Viagens com entrada e saída registadas (mesmo dia; conta pares BOARD→ALIGHT). */
+    fun verifiedTrips(reports: List<TimeReport>): Int =
+        reports.groupBy { it.epochDay }.values.sumOf { day ->
+            minOf(day.count { it.kind == ReportKind.BOARD && it.gps }, day.count { it.kind == ReportKind.ALIGHT && it.gps })
+        }
 
     // ---------- Desafios semanais ----------
 
@@ -280,7 +402,40 @@ object Game {
             if (line != null) add(Challenge("line-${line.id}", "Apanhar a ${line.name}", 1, 90,
                 verified.count { line.id in it.lineIds }.coerceAtMost(1)))
             add(Challenge("three-days", "Missões em 3 dias diferentes", 3, 100, week.map { it.epochDay }.toSet().size))
+            add(Challenge("report3", "Registar entrada e saída em 3 viagens", 3, 120,
+                verifiedTrips(s.reports.filter { it.epochDay in monday..monday + 6 })))
         }
         return pool.shuffled(rnd).take(3).map { it.copy(progress = it.progress.coerceAtMost(it.target)) }
+    }
+}
+
+/** Estatísticas dos registos de horário por linha. */
+data class LineDelayStats(val lineId: String, val count: Int, val avgDelayMin: Double, val onTimePct: Int, val maxDelayMin: Int, val noShows: Int)
+
+object DelayStats {
+    /** "A horas" = entre 1 min adiantado e 3 min de atraso. */
+    fun byLine(reports: List<TimeReport>): List<LineDelayStats> =
+        reports.filter { it.gps }.groupBy { it.lineId }.map { (line, rs) ->
+            val delays = rs.mapNotNull { it.delayMin }
+            LineDelayStats(
+                lineId = line,
+                count = rs.size,
+                avgDelayMin = if (delays.isEmpty()) 0.0 else delays.average(),
+                onTimePct = if (delays.isEmpty()) 0 else delays.count { it in -1..3 } * 100 / delays.size,
+                maxDelayMin = delays.maxOrNull() ?: 0,
+                noShows = rs.count { it.kind == ReportKind.NO_SHOW },
+            )
+        }.sortedBy { it.lineId }
+
+    /** CSV para partilhar (ex.: com os professores ou a Câmara). */
+    fun toCsv(reports: List<TimeReport>, data: TransitData?): String = buildString {
+        append("data,tipo,linha,viagem,paragem,hora_horario,hora_real,atraso_min,gps,precisao_m\n")
+        for (r in reports) {
+            val date = java.time.LocalDate.ofEpochDay(r.epochDay)
+            val line = data?.lines?.get(r.lineId)?.shortName ?: r.lineId
+            val stop = (data?.stops?.get(r.stopId)?.name ?: r.stopId).replace("\"", "'")
+            append("$date,${r.kind},$line,${r.tripId},\"$stop\",${formatTime(r.scheduled)},")
+            append("${r.actual?.let(::formatTime) ?: ""},${r.delayMin ?: ""},${r.gps},${r.accuracyM ?: ""}\n")
+        }
     }
 }

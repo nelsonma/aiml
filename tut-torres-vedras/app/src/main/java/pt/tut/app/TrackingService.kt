@@ -69,6 +69,12 @@ class TrackingService : Service() {
                 else -> {}
             }
         }
+        if (m.boardedAt != null && dest != null && nowMin >= m.arrival - 3 &&
+            Geo.distanceMeters(loc.latitude, loc.longitude, dest.lat, dest.lon) <= Game.tolerance(dest)) {
+            // registou a entrada: a saída é registada por quem viaja (hora real), só lembramos
+            update("🛑 Chegou a ${dest.name}?", "Toque em \"Saí\" na app para registar a hora (+${Game.XP_ALIGHT} XP)")
+            return
+        }
         if (dest != null && nowMin >= m.departure && nowMin >= m.arrival - 3) {
             val d = Geo.distanceMeters(loc.latitude, loc.longitude, dest.lat, dest.lon)
             if (d <= Game.tolerance(dest)) {

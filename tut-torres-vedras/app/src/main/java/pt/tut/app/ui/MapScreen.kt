@@ -89,6 +89,7 @@ fun MapHome(vm: TutViewModel, data: TransitData, requestLocation: () -> Unit, on
     val journey by vm.mapJourney.collectAsStateWithLifecycle()
     val user by vm.user.collectAsStateWithLifecycle()
     val now by vm.now.collectAsStateWithLifecycle()
+    val game by vm.game.collectAsStateWithLifecycle()
     val nowMin = now.hour * 60 + now.minute
 
     var satellite by rememberSaveable { mutableStateOf(true) }
@@ -112,6 +113,9 @@ fun MapHome(vm: TutViewModel, data: TransitData, requestLocation: () -> Unit, on
         targetName = p.name
         vm.consumeMapTarget()
     }
+    // ao começar uma missão, fecha o painel para mostrar a barra da missão
+    val activeKey = game.active?.let { it.firstTripId + it.departure }
+    LaunchedEffect(activeKey) { if (activeKey != null) { target = null; arriveBy = null; dayOffset = 0 } }
     val hasLoc = loc != null
     val result: TripResult? = remember(target, arriveBy, dayOffset, hasLoc, data) {
         target?.let { t -> vm.planTrip(t.lat, t.lon, t.stopId, arriveBy, dayOffset) }
@@ -323,6 +327,7 @@ fun MapHome(vm: TutViewModel, data: TransitData, requestLocation: () -> Unit, on
                     requestLocation = requestLocation, nowMin = nowMin,
                     onClose = { target = null; arriveBy = null; dayOffset = 0; follow = true },
                 )
+                game.active != null && !Game.isExpired(game.active!!, now.toLocalDate(), nowMin) -> MissionBar(vm, data, game.active!!, nowMin)
                 journey != null -> Card(Modifier.padding(10.dp).fillMaxWidth()) {
                     val jj = journey!!
                     Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -343,6 +348,26 @@ fun MapHome(vm: TutViewModel, data: TransitData, requestLocation: () -> Unit, on
                     Text("👆 Toque numa paragem ou em qualquer sítio do mapa para ver como lá chegar.",
                         Modifier.padding(14.dp), style = MaterialTheme.typography.bodyMedium)
                 }
+            }
+        }
+    }
+}
+
+/** Missão ativa no mapa: botões "Entrei" / "Saí" à mão. */
+@Composable
+private fun MissionBar(vm: TutViewModel, data: TransitData, m: ActiveMission, nowMin: Int) {
+    Card(Modifier.padding(10.dp).fillMaxWidth().border(2.dp, Neon.Pink, RoundedCornerShape(12.dp))) {
+        Column(Modifier.padding(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                m.lineIds.forEach { LineBadge(data.lines[it], Modifier.padding(end = 6.dp)) }
+                Text("▶ ${m.destName}", fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), maxLines = 1)
+                Text(m.boardedAt?.let { "entrou ${formatTime(it)}" } ?: "${formatTime(m.departure)} em ${data.stops[m.boardingStopId]?.name}",
+                    style = MaterialTheme.typography.bodySmall, maxLines = 1)
+            }
+            Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (m.boardedAt == null) Button(onClick = vm::boardBus, colors = ButtonDefaults.buttonColors(containerColor = Neon.Pink)) { Text("🚌 Entrei") }
+                Button(onClick = vm::alightBus, colors = ButtonDefaults.buttonColors(containerColor = Neon.Cyan, contentColor = Neon.Night)) { Text("🛑 Saí") }
+                if (m.boardedAt == null && nowMin >= m.departure + 10) OutlinedButton(onClick = vm::reportNoShow) { Text("⚠️ Não passou") }
             }
         }
     }

@@ -26,15 +26,21 @@ tempo a pé até à paragem e conhece os feriados nacionais e o municipal (11 de
 ## Modo Rota (jogo)
 
 Visual "cidade ao pôr do sol" (noite roxa, rosa e laranja neon, ciano), inspirado no ambiente dos jogos
-de mundo aberto, com design próprio. Cada viagem pode ser uma **missão**:
+de mundo aberto, com design próprio. Cada viagem pode ser uma **missão** (no mapa: destino › opção › ▶ Missão):
 
-1. Numa viagem sugerida ou pesquisada toque em **▶ Começar missão**.
-2. Na paragem, antes do autocarro, toque em **Estou na paragem** (o GPS confirma) → +25 XP (+10 se chegar com avanço).
-3. No destino toque em **Cheguei** → ecrã **MISSÃO CUMPRIDA** com o XP: missão, a horas, chegou antes da hora pedida,
-   mudança de autocarro, paragens e linhas novas. Sem confirmação do GPS conta só metade do XP base.
+1. Ao entrar no autocarro toque em **🚌 Entrei** (+15 XP): fica registada a hora real a que o autocarro passou.
+2. Ao sair toque em **🛑 Saí** (+15 XP, +10 se registou também a entrada = viagem verificada): regista a hora
+   real de chegada e conclui a missão (**MISSÃO CUMPRIDA**, com XP por missão, chegar a horas, mudanças,
+   paragens e linhas novas).
+3. Se o autocarro não aparecer, 10 min depois da hora surge **⚠️ Não passou** (+10 XP).
+
+Os registos só contam com o GPS junto à paragem. Os botões estão no mapa (barra da missão) e em Missões.
+Em **Missões › Registos de horário** vê o atraso médio e a % a horas por linha, e pode **partilhar os
+registos em CSV** (data, linha, viagem, paragem, hora do horário, hora real, atraso, GPS), por exemplo
+para os professores ou para a Câmara avaliarem o cumprimento dos horários.
 
 Há **níveis** (Novato → Passageiro → Explorador → … → Lenda de Torres Vedras), **séries** de dias úteis
-seguidos, 15 **conquistas** e 3 **desafios semanais** que mudam todas as semanas.
+seguidos, 17 **conquistas** (incluindo Repórter dos horários e Inspetor) e 3 **desafios semanais** que mudam todas as semanas.
 Na primeira utilização a app pergunta o nome e (opcionalmente) a data de nascimento, guardados só no
 telemóvel: no dia de anos aparece uma surpresa e as missões valem XP a dobrar.
 

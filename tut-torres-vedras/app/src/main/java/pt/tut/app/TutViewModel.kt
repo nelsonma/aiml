@@ -385,6 +385,56 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
         TrackingService.stop(getApplication())
     }
 
+    private fun reportResult(r: CheckResult): String = when (r) {
+        is CheckResult.Ok -> { store.setGame(r.state); r.message }
+        is CheckResult.TooFar -> if (r.meters < 0) "Sem localização. Ative o GPS e tente outra vez." else "O GPS diz que está a ${r.meters} m da paragem."
+        is CheckResult.Late -> r.message
+        CheckResult.NoMission -> "Não há missão ativa."
+    }
+
+    /** "Entrei no autocarro": regista a hora real de partida. */
+    fun boardBus() {
+        refreshLocation()
+        val d = _transit.value ?: return
+        val l = _location.value
+        _toast.value = reportResult(Game.board(store.game.value, d, minutesNow(), l?.latitude, l?.longitude,
+            l?.accuracy?.toInt(), System.currentTimeMillis() / 1000))
+    }
+
+    /** "O autocarro não passou". */
+    fun reportNoShow() {
+        refreshLocation()
+        val d = _transit.value ?: return
+        val l = _location.value
+        _toast.value = reportResult(Game.noShow(store.game.value, d, minutesNow(), l?.latitude, l?.longitude,
+            l?.accuracy?.toInt(), System.currentTimeMillis() / 1000))
+        if (store.game.value.active == null) TrackingService.stop(getApplication())
+    }
+
+    /** "Saí do autocarro": regista a hora real de chegada e conclui a missão. */
+    fun alightBus() {
+        refreshLocation()
+        val d = _transit.value ?: return
+        val l = _location.value
+        val today = _now.value.toLocalDate()
+        val out = Game.alight(store.game.value, d, today, minutesNow(), l?.latitude, l?.longitude,
+            l?.accuracy?.toInt(), System.currentTimeMillis() / 1000, store.profile.value.isBirthday(today)) ?: return
+        store.setGame(out.state)
+        _outcome.value = out
+        TrackingService.stop(getApplication())
+    }
+
+    /** Partilhar os registos de horário em CSV (para professores / Câmara). */
+    fun shareReports(ctx: android.content.Context) {
+        val csv = DelayStats.toCsv(store.game.value.reports, _transit.value)
+        val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+            type = "text/csv"
+            putExtra(android.content.Intent.EXTRA_SUBJECT, "Registos de horário TUT")
+            putExtra(android.content.Intent.EXTRA_TEXT, csv)
+        }
+        ctx.startActivity(android.content.Intent.createChooser(send, "Partilhar registos"))
+    }
+
     fun dismissOutcome() { _outcome.value = null }
     fun consumeToast() { _toast.value = null }
 

@@ -122,9 +122,11 @@ fun MissionsScreen(vm: TutViewModel, modifier: Modifier = Modifier) {
         } ?: run {
             SectionHeader("MISSÃO")
             Text("Escolha uma viagem (no mapa, toque no destino) e toque em ▶ Começar missão. " +
-                "Faça check-in na paragem antes do autocarro e toque em \"Cheguei\" no destino para ganhar XP.",
+                "Toque em \"Entrei\" quando entrar no autocarro e em \"Saí\" no destino: ganha XP e ajuda a medir os atrasos.",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+
+        ReportsCard(vm, d, game.reports)
 
         // ---- Desafios da semana ----
         SectionHeader("DESAFIOS DA SEMANA")
@@ -203,20 +205,61 @@ fun ActiveMissionCard(m: ActiveMission, d: TransitData, nowMin: Int, vm: TutView
             val wait = m.departure - nowMin
             Spacer(Modifier.height(8.dp))
             Step(done = m.checkedIn, text =
-                if (m.checkedIn) "Check-in feito na paragem"
-                else if (wait >= 0) "1. Esteja em $board — faltam $wait min" else "1. O autocarro já partiu")
-            Step(done = false, text = "2. Ao chegar, toque em \"Cheguei\"")
-            Row(Modifier.padding(top = 8.dp)) {
-                if (!m.checkedIn && wait >= -1) {
-                    Button(onClick = vm::checkIn, colors = ButtonDefaults.buttonColors(containerColor = Neon.Pink)) { Text("Estou na paragem") }
+                if (m.checkedIn) "Na paragem $board"
+                else if (wait >= 0) "1. Esteja em $board — faltam $wait min" else "1. Hora do autocarro: ${formatTime(m.departure)}")
+            Step(done = m.boardedAt != null, text =
+                m.boardedAt?.let { "Entrou às ${formatTime(it)}" + delayLabel(it - m.departure) }
+                    ?: "2. Ao entrar no autocarro, toque em \"Entrei\" (+${Game.XP_BOARD} XP)")
+            Step(done = false, text = "3. Ao sair em $dest, toque em \"Saí\" (+${Game.XP_ALIGHT} XP" +
+                (if (m.boardedAt != null) ", +${Game.XP_VERIFIED_TRIP} viagem verificada)" else ")"))
+            Text("Os registos ajudam a saber se os autocarros cumprem o horário. Só contam com o GPS na paragem.",
+                style = MaterialTheme.typography.bodySmall, color = Neon.Muted, modifier = Modifier.padding(top = 4.dp))
+            Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (m.boardedAt == null) {
+                    Button(onClick = vm::boardBus, colors = ButtonDefaults.buttonColors(containerColor = Neon.Pink)) { Text("🚌 Entrei") }
                     Spacer(Modifier.width(8.dp))
                 }
-                Button(onClick = vm::completeMission, colors = ButtonDefaults.buttonColors(containerColor = Neon.Cyan, contentColor = Neon.Night)) {
-                    Text("Cheguei")
+                Button(onClick = vm::alightBus, colors = ButtonDefaults.buttonColors(containerColor = Neon.Cyan, contentColor = Neon.Night)) {
+                    Text("🛑 Saí")
                 }
                 Spacer(Modifier.weight(1f))
                 TextButton(onClick = vm::cancelMission) { Text("Desistir") }
             }
+            if (m.boardedAt == null && nowMin >= m.departure + 10) {
+                OutlinedButton(onClick = vm::reportNoShow, modifier = Modifier.padding(top = 4.dp)) {
+                    Text("⚠️ O autocarro não passou (+${Game.XP_NO_SHOW} XP)")
+                }
+            }
+        }
+    }
+}
+
+private fun delayLabel(d: Int) = when {
+    d > 1 -> " · $d min de atraso"
+    d < -1 -> " · ${-d} min adiantado"
+    else -> " · a horas"
+}
+
+/** Os meus registos de horário: atraso médio por linha e partilha em CSV. */
+@Composable
+fun ReportsCard(vm: TutViewModel, d: TransitData, reports: List<TimeReport>) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    Card(Modifier.fillMaxWidth().padding(top = 12.dp)) {
+        Column(Modifier.padding(14.dp)) {
+            Text("📋 REGISTOS DE HORÁRIO", style = GameTitle.copy(fontSize = 16.sp), color = Neon.Cyan)
+            val gps = reports.count { it.gps }
+            Text("$gps registos confirmados · ${Game.verifiedTrips(reports)} viagens verificadas", style = MaterialTheme.typography.bodyMedium)
+            if (reports.isEmpty()) Text("Numa missão, toque em \"Entrei\" e \"Saí\" para registar a hora real do autocarro.",
+                style = MaterialTheme.typography.bodySmall, color = Neon.Muted)
+            DelayStats.byLine(reports).forEach { st ->
+                Row(Modifier.padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+                    LineBadge(d.lines[st.lineId], Modifier.padding(end = 8.dp))
+                    Text("atraso médio ${"%.1f".format(st.avgDelayMin)} min · ${st.onTimePct}% a horas" +
+                        (if (st.noShows > 0) " · ${st.noShows} não passou" else "") + " · ${st.count} reg.",
+                        style = MaterialTheme.typography.bodySmall)
+                }
+            }
+            if (reports.isNotEmpty()) TextButton(onClick = { vm.shareReports(ctx) }) { Text("Partilhar registos (CSV)") }
         }
     }
 }
