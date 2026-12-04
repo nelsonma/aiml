@@ -39,6 +39,9 @@ import kotlin.random.Random
 /** Permite a qualquer cartão de viagem iniciar uma missão: (viagem, destino, hora limite). */
 val LocalStartMission = staticCompositionLocalOf<((Journey, String, Int?) -> Unit)?> { null }
 
+/** Mostrar uma viagem no mapa. */
+val LocalShowOnMap = staticCompositionLocalOf<((Journey) -> Unit)?> { null }
+
 private val GameTitle = TextStyle(fontWeight = FontWeight.Black, fontStyle = FontStyle.Italic)
 
 /** Cabeçalho com gradiente de pôr do sol, nome do jogador e nível. */

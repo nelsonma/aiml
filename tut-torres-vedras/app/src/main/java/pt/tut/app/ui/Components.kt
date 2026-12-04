@@ -85,10 +85,15 @@ fun JourneyCard(j: Journey, data: TransitData, index: Int, now: Int, destName: S
             }
             if (j.walkToStopMin > 0) WalkRow("${j.walkToStopMin} min a pé até à paragem")
             j.legs.forEachIndexed { i, leg ->
-                if (i > 0) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 2.dp)) {
-                    Icon(Icons.Filled.SwapHoriz, null, Modifier.size(18.dp))
-                    Text(" Mudar em ${name(leg.fromStopId)} (espera ${leg.departure - j.legs[i - 1].arrival} min)",
-                        style = MaterialTheme.typography.bodySmall)
+                if (i > 0) {
+                    val walk = j.transferWalkMin.getOrNull(i - 1) ?: 0
+                    val prev = j.legs[i - 1]
+                    if (walk > 0) WalkRow("$walk min a pé de ${name(prev.toStopId)} até ${name(leg.fromStopId)}")
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 2.dp)) {
+                        Icon(Icons.Filled.SwapHoriz, null, Modifier.size(18.dp))
+                        Text(" Mudar em ${name(leg.fromStopId)} (espera ${leg.departure - prev.arrival - walk} min)",
+                            style = MaterialTheme.typography.bodySmall)
+                    }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 2.dp)) {
                     LineBadge(data.lines[leg.trip.lineId])
@@ -102,9 +107,13 @@ fun JourneyCard(j: Journey, data: TransitData, index: Int, now: Int, destName: S
             }
             if (j.walkFromStopMin > 0) WalkRow("${j.walkFromStopMin} min a pé até ao destino")
             val start = LocalStartMission.current
-            if (start != null && j.leaveAt >= now - 1) {
-                FilledTonalButton(onClick = { start(j, destName ?: name(j.alightingStopId), deadline) },
-                    modifier = Modifier.padding(top = 6.dp)) { Text("▶ Começar missão") }
+            val showMap = LocalShowOnMap.current
+            Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (start != null && j.leaveAt >= now - 1) {
+                    FilledTonalButton(onClick = { start(j, destName ?: name(j.alightingStopId), deadline) }) { Text("▶ Começar missão") }
+                    Spacer(Modifier.width(8.dp))
+                }
+                if (showMap != null) OutlinedButton(onClick = { showMap(j) }) { Text("Ver no mapa") }
             }
         }
     }
@@ -125,6 +134,12 @@ fun AnswerView(answer: Answer?, data: TransitData?, now: Int, destName: String? 
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
     ) { Text(answer.summary, Modifier.padding(12.dp)) }
+    answer.walkOnlyMin?.let { w ->
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 4.dp)) {
+            Icon(Icons.AutoMirrored.Filled.DirectionsWalk, null, tint = MaterialTheme.colorScheme.secondary)
+            Text("  Todo a pé: cerca de $w min", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.secondary)
+        }
+    }
     val q = answer.question
     val name = destName ?: when (val d = q?.destination) {
         is PlaceRef.Place -> d.place.name

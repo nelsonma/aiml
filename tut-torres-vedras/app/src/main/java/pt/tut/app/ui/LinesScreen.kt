@@ -105,6 +105,18 @@ fun LinesScreen(vm: TutViewModel, modifier: Modifier = Modifier) {
             Text("Avisar quando for hora de sair", Modifier.weight(1f))
             Switch(checked = notif, onCheckedChange = { vm.setNotificationsEnabled(it) })
         }
+        val tracking by vm.trackingIntervalSec.collectAsStateWithLifecycle()
+        Text("Seguimento GPS", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 16.dp))
+        Text(
+            "Atualiza a posição com a app aberta e, durante uma missão, também com o ecrã desligado " +
+                "(aparece uma notificação). Faz o check-in e conclui a missão sozinho. Tempo real gasta mais bateria.",
+            style = MaterialTheme.typography.bodySmall,
+        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf(0 to "Desligado", 1 to "Tempo real", 5 to "5 s", 15 to "15 s", 30 to "30 s", 60 to "60 s").forEach { (v, label) ->
+                FilterChip(selected = tracking == v, onClick = { vm.setTrackingIntervalSec(v) }, label = { Text(label) })
+            }
+        }
         Text("Consultas guardadas: ${history.size}", style = MaterialTheme.typography.bodySmall)
         OutlinedButton(onClick = { vm.clearHistory() }, enabled = history.isNotEmpty(), modifier = Modifier.padding(top = 4.dp)) {
             Text("Apagar histórico")

@@ -38,6 +38,30 @@ seguidos, 15 **conquistas** e 3 **desafios semanais** que mudam todas as semanas
 Na primeira utilização a app pergunta o nome e (opcionalmente) a data de nascimento, guardados só no
 telemóvel: no dia de anos aparece uma surpresa e as missões valem XP a dobrar.
 
+## Mapa, percursos a pé e seguimento GPS
+
+* **Mapa** (em Perto › Mapa, OpenStreetMap): todas as paragens com a cor da linha; tocar numa paragem mostra
+  as próximas partidas. "Ver no mapa" numa viagem desenha os troços de autocarro com a cor de cada linha e os
+  troços a pé a tracejado, desde a sua posição.
+* **Mistura de autocarro e a pé:** o planeador considera as paragens até ~800 m (caminhar até uma paragem
+  mais longe pode compensar), mudanças de autocarro a pé entre paragens até ~450 m, e diz quando ir
+  **todo a pé** é tão rápido como o autocarro.
+* **Seguimento GPS** (Linhas › Seguimento GPS): desligado, tempo real (1 s) ou a cada 5/15/30/60 s. Com a app
+  aberta atualiza a posição; durante uma missão continua com o ecrã desligado (serviço com notificação), faz o
+  check-in sozinho na paragem e conclui a missão ao chegar.
+
+## Atualizações
+
+A app consulta `dist/version.json` ao abrir (e em Linhas › Procurar atualizações):
+* **horários novos** são descarregados e aplicados logo, sem instalar nada;
+* **app nova**: aparece "Nova versão… Atualizar", que descarrega o APK; instala por cima e o progresso mantém-se
+  (a chave de assinatura é sempre a mesma).
+
+Link permanente para instalar/partilhar:
+`https://raw.githubusercontent.com/nelsonma/aiml/claude/torres-vedras-transport-app-hkxf9y/tut-torres-vedras/dist/TUT-Modo-Rota.apk`
+
+Publicar uma versão: `tools/publish_apk.sh "notas"` (sobe a versão, compila e prepara `dist/`), depois commit e push.
+
 ## Sugestões inteligentes
 
 A app regista (só no telemóvel) cada consulta: dia da semana, hora, sítio onde estava, destino e tipo

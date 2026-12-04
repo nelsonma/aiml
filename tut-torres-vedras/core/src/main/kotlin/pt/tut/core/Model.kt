@@ -37,7 +37,10 @@ data class Journey(
     val legs: List<Leg>,
     val walkToStopMin: Int,
     val walkFromStopMin: Int,
+    /** Minutos a pé entre paragens em cada mudança (0 = mesma paragem). */
+    val transferWalkMin: List<Int> = emptyList(),
 ) {
+    val totalWalkMin get() = walkToStopMin + walkFromStopMin + transferWalkMin.sum()
     val boardingStopId get() = legs.first().fromStopId
     val alightingStopId get() = legs.last().toStopId
     val departure get() = legs.first().departure

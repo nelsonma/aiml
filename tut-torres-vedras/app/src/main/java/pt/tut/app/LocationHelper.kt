@@ -18,6 +18,34 @@ object LocationHelper {
         ContextCompat.checkSelfPermission(ctx, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
             ContextCompat.checkSelfPermission(ctx, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
 
+    /**
+     * Atualizações contínuas: [intervalMs] = 1000 para tempo real, ou a cada X segundos.
+     * Devolve o listener para depois parar com [stopUpdates].
+     */
+    @SuppressLint("MissingPermission")
+    fun startUpdates(ctx: Context, intervalMs: Long, onResult: (Location) -> Unit): LocationListener? {
+        if (!hasPermission(ctx)) return null
+        val lm = ctx.getSystemService(LocationManager::class.java) ?: return null
+        val listener = object : LocationListener {
+            override fun onLocationChanged(location: Location) = onResult(location)
+            @Deprecated("Deprecated in Java")
+            override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
+            override fun onProviderEnabled(provider: String) {}
+            override fun onProviderDisabled(provider: String) {}
+        }
+        val providers = lm.getProviders(true)
+        if (LocationManager.GPS_PROVIDER in providers)
+            lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, intervalMs, 0f, listener, Looper.getMainLooper())
+        if (LocationManager.NETWORK_PROVIDER in providers)
+            lm.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, maxOf(intervalMs, 5_000L), 0f, listener, Looper.getMainLooper())
+        return listener
+    }
+
+    fun stopUpdates(ctx: Context, listener: LocationListener?) {
+        if (listener == null) return
+        runCatching { ctx.getSystemService(LocationManager::class.java)?.removeUpdates(listener) }
+    }
+
     /** Devolve logo a última posição conhecida (se houver) e depois uma posição atualizada. */
     @SuppressLint("MissingPermission")
     fun requestCurrent(ctx: Context, onResult: (Location) -> Unit) {

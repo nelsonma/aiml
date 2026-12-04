@@ -28,6 +28,7 @@ fun NearbyScreen(vm: TutViewModel, requestLocation: () -> Unit, modifier: Modifi
     val now by vm.now.collectAsStateWithLifecycle()
     val error by vm.loadError.collectAsStateWithLifecycle()
     val suggestions by vm.suggestions.collectAsStateWithLifecycle()
+    val mapMode by vm.mapMode.collectAsStateWithLifecycle()
     val ctx = LocalContext.current
 
     Column(modifier.fillMaxSize()) {
@@ -47,10 +48,17 @@ fun NearbyScreen(vm: TutViewModel, requestLocation: () -> Unit, modifier: Modifi
         val l = loc
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                if (l == null) "A procurar a sua localização…" else "Paragens mais próximas",
+                if (l == null) "A procurar a sua localização…" else if (mapMode) "Mapa" else "Paragens mais próximas",
                 style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f),
             )
+            FilterChip(selected = !mapMode, onClick = { vm.setMapMode(false) }, label = { Text("Lista") })
+            Spacer(Modifier.width(6.dp))
+            FilterChip(selected = mapMode, onClick = { vm.setMapMode(true) }, label = { Text("Mapa") })
             IconButton(onClick = { vm.refreshLocation() }) { Icon(Icons.Filled.MyLocation, "Atualizar localização") }
+        }
+        if (mapMode) {
+            StopsMap(vm, d, Modifier.fillMaxSize())
+            return@Column
         }
         // Sem localização: mostra as favoritas (ou todas) por ordem alfabética
         val stops: List<Pair<Stop, Double?>> =

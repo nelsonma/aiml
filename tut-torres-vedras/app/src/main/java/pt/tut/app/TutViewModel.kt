@@ -46,8 +46,19 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
     private val _loadError = MutableStateFlow<String?>(null)
     val loadError: StateFlow<String?> = _loadError.asStateFlow()
 
-    private val _location = MutableStateFlow<Location?>(null)
+    private val _location = LocationBus.location
     val location: StateFlow<Location?> = _location.asStateFlow()
+    val trackingIntervalSec: StateFlow<Int> = store.trackingIntervalSec
+    val trackingActive: StateFlow<Boolean> = LocationBus.trackingActive.asStateFlow()
+
+    private val _mapJourney = MutableStateFlow<Journey?>(null)
+    /** Viagem a desenhar no mapa. */
+    val mapJourney: StateFlow<Journey?> = _mapJourney.asStateFlow()
+    private val _mapMode = MutableStateFlow(false)
+    /** Ecrã "Perto" em modo mapa. */
+    val mapMode: StateFlow<Boolean> = _mapMode.asStateFlow()
+
+    private var foregroundListener: android.location.LocationListener? = null
 
     private val _now = MutableStateFlow(LocalDateTime.now())
     /** Hora atual, atualizada a cada 30 s para refrescar os "daqui a X min". */
@@ -64,6 +75,10 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
 
     init {
         viewModelScope.launch { loadData(); checkUpdates(silent = true) }
+        // Missões concluídas automaticamente pelo seguimento GPS
+        viewModelScope.launch {
+            LocationBus.outcome.collect { o -> if (o != null) { _outcome.value = o; LocationBus.outcome.value = null } }
+        }
         viewModelScope.launch {
             while (true) { delay(30_000); _now.value = LocalDateTime.now() }
         }
@@ -137,8 +152,43 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
 
     fun refreshLocation() {
         _now.value = LocalDateTime.now()
-        LocationHelper.requestCurrent(getApplication()) { _location.value = it }
+        LocationHelper.requestCurrent(getApplication()) { LocationBus.offer(it) }
     }
+
+    // ---- seguimento GPS ----
+    private var inForeground = false
+
+    /** Chamado pela Activity em onResume/onPause. */
+    fun onForeground(visible: Boolean) {
+        inForeground = visible
+        restartForegroundUpdates()
+    }
+
+    private fun restartForegroundUpdates() {
+        LocationHelper.stopUpdates(getApplication(), foregroundListener)
+        foregroundListener = null
+        val sec = store.trackingIntervalSec.value
+        if (inForeground && sec > 0) {
+            foregroundListener = LocationHelper.startUpdates(getApplication(), TrackingService.intervalMs(sec)) { LocationBus.offer(it) }
+        }
+    }
+
+    fun setTrackingIntervalSec(sec: Int) {
+        store.setTrackingIntervalSec(sec)
+        restartForegroundUpdates()
+        if (store.game.value.active != null) {
+            if (sec > 0) TrackingService.start(getApplication(), sec) else TrackingService.stop(getApplication())
+        }
+    }
+
+    override fun onCleared() {
+        LocationHelper.stopUpdates(getApplication(), foregroundListener)
+        super.onCleared()
+    }
+
+    // ---- mapa ----
+    fun setMapMode(on: Boolean) { _mapMode.value = on }
+    fun showOnMap(j: Journey?) { _mapJourney.value = j; if (j != null) _mapMode.value = true }
 
     // ---- tempo ----
     fun dayType(): DayType = ServiceCalendar.dayType(_now.value.toLocalDate())
@@ -233,10 +283,17 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
 
     fun startMission(j: Journey, destName: String, deadline: Int?) {
         store.updateGame { Game.startMission(it, j, destName, deadline, _now.value.toLocalDate()) }
-        _toast.value = "Missão iniciada: ${destName}. Faça check-in na paragem!"
+        _mapJourney.value = j
+        val sec = store.trackingIntervalSec.value
+        if (sec > 0) TrackingService.start(getApplication(), sec)
+        _toast.value = if (sec > 0) "Missão iniciada: ${destName}. O GPS vai fazer o check-in sozinho na paragem."
+            else "Missão iniciada: ${destName}. Faça check-in na paragem!"
     }
 
-    fun cancelMission() = store.updateGame { Game.cancelMission(it) }
+    fun cancelMission() {
+        store.updateGame { Game.cancelMission(it) }
+        TrackingService.stop(getApplication())
+    }
 
     fun checkIn() {
         refreshLocation()
@@ -259,6 +316,7 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
             store.profile.value.isBirthday(today)) ?: return
         store.setGame(out.state)
         _outcome.value = out
+        TrackingService.stop(getApplication())
     }
 
     fun dismissOutcome() { _outcome.value = null }

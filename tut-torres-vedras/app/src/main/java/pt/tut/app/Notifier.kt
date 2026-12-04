@@ -18,7 +18,7 @@ import java.time.LocalDateTime
 
 /** Notificação "saia agora" para os percursos habituais. */
 object Notifier {
-    private const val CHANNEL = "leave_now"
+    const val CHANNEL = "leave_now"
     /** Avisar quando faltam até X minutos para sair. */
     const val LEAD_MIN = 20
 

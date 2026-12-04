@@ -1,0 +1,8 @@
+{
+ "versionCode": 3,
+ "versionName": "1.1",
+ "apkUrl": "https://raw.githubusercontent.com/nelsonma/aiml/claude/torres-vedras-transport-app-hkxf9y/tut-torres-vedras/dist/TUT-Modo-Rota.apk",
+ "notes": "Mapa com todas as paragens, percursos a pé e mudanças entre paragens próximas, seguimento GPS em tempo real e atualizações automáticas.",
+ "dataVersion": "2026-12-04 (PDFs Barraqueiro Oeste: 794 em vigor desde 05-01-2026; 796/798/799 desde 07-02-2026; 797 desde 01-07-2026)",
+ "dataUrl": "https://raw.githubusercontent.com/nelsonma/aiml/claude/torres-vedras-transport-app-hkxf9y/tut-torres-vedras/dist/tut_data.json"
+}

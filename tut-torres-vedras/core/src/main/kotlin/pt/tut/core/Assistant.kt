@@ -111,7 +111,13 @@ class QuestionParser(private val data: TransitData, private val places: List<Sav
     }
 }
 
-data class Answer(val summary: String, val journeys: List<Journey>, val question: ParsedQuestion?)
+data class Answer(
+    val summary: String,
+    val journeys: List<Journey>,
+    val question: ParsedQuestion?,
+    /** Minutos para fazer o percurso todo a pé (quando é razoável). */
+    val walkOnlyMin: Int? = null,
+)
 
 /** Junta o intérprete de perguntas, o planeador e os dados do utilizador. */
 class Assistant(private val data: TransitData, private val planner: Planner = Planner(data)) {
@@ -150,9 +156,27 @@ class Assistant(private val data: TransitData, private val planner: Planner = Pl
         intent: Intent, time: Int?, origins: List<StopAccess>, dests: List<StopAccess>, destName: String,
         dayType: DayType, now: Int, q: ParsedQuestion?,
     ): Answer {
-        if (origins.any { o -> dests.any { it.stopId == o.stopId } }) {
+        if (origins.any { o -> o.walkMin <= 2 && dests.any { it.stopId == o.stopId && it.walkMin <= 2 } }) {
             return Answer("Já está junto de $destName.", emptyList(), q)
         }
+        val base = planBus(intent, time, origins, dests, destName, dayType, now, q)
+        // Alternativa a pé: compensa quando é curta ou mais rápida do que o autocarro
+        val walk = origins.flatMap { o -> dests.mapNotNull { d -> planner.walkBetween(o.stopId, d.stopId)?.let { o.walkMin + it + d.walkMin } } }
+            .minOrNull()?.takeIf { it <= 45 } ?: return base
+        val best = base.journeys.firstOrNull()
+        val busDoorToDoor = best?.let { it.arriveAt - maxOf(it.leaveAt, now) }
+        return when {
+            best == null -> base.copy(summary = "A pé demora cerca de $walk min até $destName. " + base.summary, walkOnlyMin = walk)
+            walk <= 12 || busDoorToDoor != null && walk <= busDoorToDoor ->
+                base.copy(summary = base.summary + " A pé demora cerca de $walk min, pode compensar.", walkOnlyMin = walk)
+            else -> base.copy(walkOnlyMin = walk)
+        }
+    }
+
+    private fun planBus(
+        intent: Intent, time: Int?, origins: List<StopAccess>, dests: List<StopAccess>, destName: String,
+        dayType: DayType, now: Int, q: ParsedQuestion?,
+    ): Answer {
         return when (intent) {
             Intent.ARRIVE_BY -> {
                 val deadline = time ?: now

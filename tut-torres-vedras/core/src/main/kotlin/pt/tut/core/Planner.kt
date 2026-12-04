@@ -9,7 +9,22 @@ class Planner(
     private val minTransferMin: Int = 3,
     /** Máximo de minutos de espera num transbordo. */
     private val maxTransferWaitMin: Int = 60,
+    /** Distância máxima a pé entre duas paragens para mudar de autocarro. */
+    private val maxTransferWalkMeters: Double = 450.0,
 ) {
+    /** Paragens próximas umas das outras (para mudar de autocarro a pé). */
+    val walkLinks: Map<String, List<StopAccess>> = data.stops.values.associate { a ->
+        a.id to data.stops.values.filter { it.id != a.id }
+            .map { b -> b to Geo.distanceMeters(a.lat, a.lon, b.lat, b.lon) }
+            .filter { it.second <= maxTransferWalkMeters }
+            .map { (b, d) -> StopAccess(b.id, Geo.walkMinutes(d)) }
+    }
+
+    /** Minutos a pé entre duas paragens. */
+    fun walkBetween(a: String, b: String): Int? {
+        val sa = data.stops[a] ?: return null; val sb = data.stops[b] ?: return null
+        return Geo.walkMinutes(Geo.distanceMeters(sa.lat, sa.lon, sb.lat, sb.lon))
+    }
 
     /** Próximas partidas numa paragem (exclui viagens que terminam nesta paragem). */
     fun nextDepartures(stopId: String, dayType: DayType, fromTime: Int, limit: Int = 10): List<Departure> =
@@ -70,19 +85,27 @@ class Planner(
                         result += Journey(listOf(leg1), o.walkMin, dw)
                         break // não faz sentido continuar no mesmo autocarro depois do destino
                     }
-                    // transbordo em X
-                    for ((t2, m) in data.tripsAtStop[x.stopId].orEmpty()) {
-                        if (t2.dayType != dayType || t2.lineId == t1.lineId && t2.headsign == t1.headsign) continue
-                        val wait = t2.stopTimes[m].time - x.time
-                        if (wait < minTransferMin || wait > maxTransferWaitMin) continue
-                        val st2 = t2.stopTimes
-                        for (n in m + 1..st2.lastIndex) {
-                            val dw2 = destWalk[st2[n].stopId] ?: continue
-                            result += Journey(
-                                listOf(leg1, Leg(t2, x.stopId, st2[n].stopId, st2[m].time, st2[n].time)),
-                                o.walkMin, dw2,
-                            )
-                            break
+                    // transbordo em X, ou numa paragem próxima (a pé)
+                    val transferPoints = listOf(StopAccess(x.stopId, 0)) + walkLinks[x.stopId].orEmpty()
+                    for (tp in transferPoints) {
+                        if (tp.stopId in destWalk && tp.walkMin > 0) {
+                            // sair em X e ir a pé até ao destino: já coberto pelo acesso a pé do destino
+                            continue
+                        }
+                        val ready = x.time + tp.walkMin + if (tp.walkMin == 0) minTransferMin else 1
+                        for ((t2, m) in data.tripsAtStop[tp.stopId].orEmpty()) {
+                            if (t2.dayType != dayType || t2.lineId == t1.lineId && t2.headsign == t1.headsign) continue
+                            val dep2 = t2.stopTimes[m].time
+                            if (dep2 < ready || dep2 - x.time > maxTransferWaitMin) continue
+                            val st2 = t2.stopTimes
+                            for (n in m + 1..st2.lastIndex) {
+                                val dw2 = destWalk[st2[n].stopId] ?: continue
+                                result += Journey(
+                                    listOf(leg1, Leg(t2, tp.stopId, st2[n].stopId, dep2, st2[n].time)),
+                                    o.walkMin, dw2, listOf(tp.walkMin),
+                                )
+                                break
+                            }
                         }
                     }
                 }

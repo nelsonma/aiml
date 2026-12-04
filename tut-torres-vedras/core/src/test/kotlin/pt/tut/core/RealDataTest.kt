@@ -63,3 +63,35 @@ class RealDataTest {
         println(s.first().reason + " → " + s.first().answer.summary)
     }
 }
+
+class WalkingTest {
+    private val data = TransitData.parse(
+        listOf("../app/src/main/assets/tut_data.json", "app/src/main/assets/tut_data.json").map(::File).first { it.exists() }.readText()
+    )
+    private val planner = Planner(data)
+
+    @Test fun walkLinksAreSymmetricAndShort() {
+        for ((a, links) in planner.walkLinks) for (l in links) {
+            assertTrue(planner.walkLinks.getValue(l.stopId).any { it.stopId == a })
+            assertTrue(l.walkMin <= 8)
+        }
+    }
+
+    @Test fun transferWalkRespectsTime() {
+        val all = planner.allJourneys(data.stops.keys.take(6).map { StopAccess(it, 0) }, data.stops.keys.drop(10).map { StopAccess(it, 0) }, DayType.WEEKDAY)
+        for (j in all.filter { it.transfers == 1 }) {
+            val w = j.transferWalkMin.single()
+            assertTrue(j.legs[1].departure >= j.legs[0].arrival + w, "$j")
+            if (w > 0) assertNotEquals(j.legs[0].toStopId, j.legs[1].fromStopId)
+        }
+    }
+
+    @Test fun walkOnlyOfferedForShortTrips() {
+        val a = Assistant(data)
+        val term = data.stops.getValue("TERM")
+        val ans = a.answer("quando passa o próximo para a escola são gonçalo", UserData(), term.lat, term.lon, DayType.WEEKDAY, 10 * 60)
+        assertNotNull(ans.walkOnlyMin, ans.summary)
+        assertTrue(ans.summary.contains("A pé"), ans.summary)
+        println(ans.summary)
+    }
+}

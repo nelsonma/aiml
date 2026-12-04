@@ -32,6 +32,12 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         vm.refreshLocation()
+        vm.onForeground(true)
+    }
+
+    override fun onPause() {
+        vm.onForeground(false)
+        super.onPause()
     }
 }
 
@@ -71,7 +77,10 @@ fun TutApp(vm: TutViewModel) {
     var showBirthday by remember { mutableStateOf(false) }
     LaunchedEffect(profile, now.toLocalDate()) { if (vm.shouldShowBirthday()) showBirthday = true }
 
-    CompositionLocalProvider(LocalStartMission provides { j, dest, deadline -> vm.startMission(j, dest, deadline); tab = Tab.MISSIONS }) {
+    CompositionLocalProvider(
+        LocalStartMission provides { j, dest, deadline -> vm.startMission(j, dest, deadline); tab = Tab.MISSIONS },
+        LocalShowOnMap provides { j -> vm.showOnMap(j); tab = Tab.NEARBY },
+    ) {
         Scaffold(
             topBar = { GameHeader(vm) },
             snackbarHost = { SnackbarHost(snackbar) },

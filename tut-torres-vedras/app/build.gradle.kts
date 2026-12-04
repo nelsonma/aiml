@@ -1,3 +1,6 @@
+/** Pasta pública com o APK, os horários e version.json (ver tools/publish_apk.sh). */
+val DIST_URL = "https://raw.githubusercontent.com/nelsonma/aiml/claude/torres-vedras-transport-app-hkxf9y/tut-torres-vedras/dist"
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -13,11 +16,11 @@ android {
         applicationId = "pt.tut.torresvedras"
         minSdk = 26
         targetSdk = 35
-        // Cada compilação no GitHub Actions tem um número maior, para as atualizações instalarem por cima
-        versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
-        versionName = "1.0." + (System.getenv("GITHUB_RUN_NUMBER") ?: "0")
-        // Onde a app procura versões novas (APK e horários)
-        buildConfigField("String", "UPDATE_URL", "\"https://raw.githubusercontent.com/nelsonma/aiml/tut-apk/version.json\"")
+        // Versão em gradle.properties (tutVersionCode / tutVersionName): sobe a cada publicação
+        versionCode = (project.findProperty("tutVersionCode") as String).toInt()
+        versionName = project.findProperty("tutVersionName") as String
+        // Onde a app procura versões novas (APK e horários): pasta dist/ publicada no GitHub
+        buildConfigField("String", "UPDATE_URL", "\"$DIST_URL/version.json\"")
     }
 
     // Chave de depuração fixa (não é secreta): assim as atualizações instalam por cima da versão
@@ -60,4 +63,5 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
     implementation("androidx.work:work-runtime-ktx:2.10.0")
+    implementation("org.osmdroid:osmdroid-android:6.1.20")
 }

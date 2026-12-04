@@ -8,7 +8,7 @@ import kotlinx.serialization.json.Json
 import java.net.HttpURLConnection
 import java.net.URL
 
-/** Conteúdo de version.json, publicado pelo GitHub Actions no ramo tut-apk. */
+/** Conteúdo de dist/version.json (publicado com tools/publish_apk.sh). */
 @Serializable
 data class RemoteVersion(
     val versionCode: Int,

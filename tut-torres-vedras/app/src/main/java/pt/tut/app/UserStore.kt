@@ -58,6 +58,15 @@ class UserStore private constructor(context: Context) {
     private val _notifications = MutableStateFlow(prefs.getBoolean(KEY_NOTIF, true))
     val notificationsEnabled: StateFlow<Boolean> = _notifications.asStateFlow()
 
+    private val _tracking = MutableStateFlow(prefs.getInt(KEY_TRACKING, 0))
+    /** Seguimento GPS: 0 = desligado, 1 = tempo real, ou intervalo em segundos. */
+    val trackingIntervalSec: StateFlow<Int> = _tracking.asStateFlow()
+
+    fun setTrackingIntervalSec(s: Int) {
+        _tracking.value = s
+        prefs.edit().putInt(KEY_TRACKING, s).apply()
+    }
+
     @Synchronized
     fun update(transform: (UserData) -> UserData) {
         val new = transform(_data.value)
@@ -97,6 +106,7 @@ class UserStore private constructor(context: Context) {
         private const val KEY_HISTORY = "history"
         private const val KEY_NOTIF = "notifications"
         private const val KEY_GAME = "game"
+        private const val KEY_TRACKING = "tracking_interval"
         private const val KEY_PROFILE = "profile"
         private const val KEY_LAST_NOTIF = "last_notification"
         private const val MAX_HISTORY = 400

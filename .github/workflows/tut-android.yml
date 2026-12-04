@@ -2,7 +2,7 @@ name: TUT Torres Vedras – Android
 
 on:
   push:
-    paths: ["tut-torres-vedras/**", ".github/workflows/tut-android.yml"]
+    paths: ["tut-torres-vedras/**", "!tut-torres-vedras/dist/**", ".github/workflows/tut-android.yml"]
   pull_request:
     paths: ["tut-torres-vedras/**", ".github/workflows/tut-android.yml"]
   release:
