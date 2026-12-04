@@ -15,7 +15,7 @@ create table if not exists public.profiles (
 alter table public.profiles enable row level security;
 drop policy if exists "own profile" on public.profiles;
 create policy "own profile" on public.profiles
-  for all to authenticated using (id = auth.uid()) with check (id = auth.uid());
+  for all to authenticated using (id = (select auth.uid())) with check (id = (select auth.uid()));
 
 -- ---------------------------------------------------------------- pontos (XP)
 -- Cada ganho de XP é um evento; o servidor limita por dia para não haver batota fácil.
@@ -32,12 +32,12 @@ create table if not exists public.xp_events (
 create index if not exists xp_events_day on public.xp_events(day);
 alter table public.xp_events enable row level security;
 drop policy if exists "read own xp" on public.xp_events;
-create policy "read own xp" on public.xp_events for select to authenticated using (user_id = auth.uid());
+create policy "read own xp" on public.xp_events for select to authenticated using (user_id = (select auth.uid()));
 drop policy if exists "add own xp" on public.xp_events;
 create policy "add own xp" on public.xp_events for insert to authenticated
-  with check (user_id = auth.uid() and day = (now() at time zone 'Europe/Lisbon')::date);
+  with check (user_id = (select auth.uid()) and day = (now() at time zone 'Europe/Lisbon')::date);
 
-create or replace function public.xp_daily_cap() returns trigger language plpgsql as $$
+create or replace function public.xp_daily_cap() returns trigger language plpgsql set search_path = public as $$
 begin
   if (select coalesce(sum(amount), 0) from public.xp_events where user_id = new.user_id and day = new.day) + new.amount > 400 then
     raise exception 'Limite diário de XP atingido';
@@ -67,13 +67,13 @@ create table if not exists public.time_reports (
 create index if not exists time_reports_line on public.time_reports(line_id, service_day);
 alter table public.time_reports enable row level security;
 drop policy if exists "read own reports" on public.time_reports;
-create policy "read own reports" on public.time_reports for select to authenticated using (user_id = auth.uid());
+create policy "read own reports" on public.time_reports for select to authenticated using (user_id = (select auth.uid()));
 drop policy if exists "add own reports" on public.time_reports;
 create policy "add own reports" on public.time_reports for insert to authenticated
-  with check (user_id = auth.uid() and service_day between (now() at time zone 'Europe/Lisbon')::date - 1
+  with check (user_id = (select auth.uid()) and service_day between (now() at time zone 'Europe/Lisbon')::date - 1
                                                      and (now() at time zone 'Europe/Lisbon')::date);
 
-create or replace function public.reports_daily_cap() returns trigger language plpgsql as $$
+create or replace function public.reports_daily_cap() returns trigger language plpgsql set search_path = public as $$
 begin
   if (select count(*) from public.time_reports where user_id = new.user_id and service_day = new.service_day) >= 30 then
     raise exception 'Limite diário de relatórios atingido';
@@ -95,7 +95,7 @@ create table if not exists public.shared_paths (
 alter table public.shared_paths enable row level security;
 drop policy if exists "own paths" on public.shared_paths;
 create policy "own paths" on public.shared_paths for all to authenticated
-  using (user_id = auth.uid()) with check (user_id = auth.uid());
+  using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 -- quem tem o código pode abrir o trajeto (sem ver de quem é)
 create or replace function public.get_shared_path(p_code text)
 returns table (title text, payload jsonb, nickname text, created_at timestamptz)
@@ -165,3 +165,5 @@ revoke all on function public.get_shared_path(text), public.leaderboard(text, te
   public.group_leaderboard(text), public.line_delays(int), public.delete_my_data() from public, anon;
 grant execute on function public.get_shared_path(text), public.leaderboard(text, text, int),
   public.group_leaderboard(text), public.line_delays(int), public.delete_my_data() to authenticated;
+revoke all on function public.xp_daily_cap(), public.reports_daily_cap() from public, anon, authenticated;
+create index if not exists shared_paths_user on public.shared_paths(user_id);
