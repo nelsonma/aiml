@@ -3,9 +3,10 @@ name: TUT Torres Vedras – Android
 on:
   push:
     paths: ["tut-torres-vedras/**", ".github/workflows/tut-android.yml"]
-    tags: ["tut-v*"]
   pull_request:
     paths: ["tut-torres-vedras/**", ".github/workflows/tut-android.yml"]
+  release:
+    types: [published]
   workflow_dispatch:
 
 jobs:
@@ -34,11 +35,10 @@ jobs:
           name: tut-torres-vedras-debug-apk
           path: tut-torres-vedras/TUT-Modo-Rota.apk
       - name: Publicar Release
-        if: startsWith(github.ref, 'refs/tags/tut-v')
+        if: github.event_name == 'release'
         uses: softprops/action-gh-release@v2
         with:
-          name: TUT Torres Vedras – Modo Rota ${{ github.ref_name }}
-          make_latest: true
+          tag_name: ${{ github.event.release.tag_name }}
           files: tut-torres-vedras/TUT-Modo-Rota.apk
           body: |
             App Android para os autocarros urbanos de Torres Vedras (TUT), com o Modo Rota.
