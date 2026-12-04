@@ -9,10 +9,6 @@ on:
     types: [published]
   workflow_dispatch:
 
-env:
-  APP_BRANCH: claude/torres-vedras-transport-app-hkxf9y
-  RAW: https://raw.githubusercontent.com/${{ github.repository }}/tut-apk
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -38,30 +34,6 @@ jobs:
         with:
           name: tut-torres-vedras-debug-apk
           path: tut-torres-vedras/TUT-Modo-Rota.apk
-
-      # Publica o APK, os horários e version.json no ramo "tut-apk" (sempre um só commit),
-      # servidos em raw.githubusercontent.com: é este o link a partilhar e o que a app consulta.
-      - name: Publicar no ramo tut-apk
-        if: github.event_name == 'push' && github.ref == format('refs/heads/{0}', env.APP_BRANCH)
-        env:
-          MSG: ${{ github.event.head_commit.message }}
-        run: |
-          set -e
-          PUB=$(mktemp -d)
-          cp TUT-Modo-Rota.apk app/src/main/assets/tut_data.json "$PUB/"
-          DATA_VERSION=$(jq -r .version app/src/main/assets/tut_data.json)
-          NOTES=$(printf '%s' "$MSG" | head -n 1)
-          jq -n --argjson code "$GITHUB_RUN_NUMBER" --arg name "1.0.$GITHUB_RUN_NUMBER" \
-            --arg apk "$RAW/TUT-Modo-Rota.apk" --arg notes "$NOTES" \
-            --arg dv "$DATA_VERSION" --arg du "$RAW/tut_data.json" \
-            '{versionCode:$code, versionName:$name, apkUrl:$apk, notes:$notes, dataVersion:$dv, dataUrl:$du}' > "$PUB/version.json"
-          cat "$PUB/version.json"
-          cd "$PUB"
-          git init -q -b tut-apk
-          git add .
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit -q -m "TUT Modo Rota 1.0.$GITHUB_RUN_NUMBER"
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" tut-apk
 
       - name: Anexar APK à Release
         if: github.event_name == 'release'
