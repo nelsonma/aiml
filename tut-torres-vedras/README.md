@@ -74,8 +74,10 @@ ruas do OpenStreetMap). O mapa **fixa a sua posição** e segue-a; ao arrastar d
 
 A app consulta `dist/version.json` ao abrir (e em Linhas › Procurar atualizações):
 * **horários novos** são descarregados e aplicados logo, sem instalar nada;
-* **app nova**: aparece "Nova versão… Atualizar", que descarrega o APK; instala por cima e o progresso mantém-se
-  (a chave de assinatura é sempre a mesma).
+* **app nova** (desde a 2.3): o APK descarrega-se sozinho em segundo plano e a app instala-o ela própria
+  (PackageInstaller), sem browser nem ficheiros. Na 1.ª vez o Android pede para autorizar "instalar apps desta
+  origem" e uma confirmação; depois disso, no Android 12+, as atualizações instalam-se sem perguntar quando se sai
+  da app (nunca durante uma missão). O progresso mantém-se (a chave de assinatura é sempre a mesma).
 
 Link permanente para instalar/partilhar:
 `https://raw.githubusercontent.com/nelsonma/aiml/claude/torres-vedras-transport-app-hkxf9y/tut-torres-vedras/dist/TUT-Modo-Rota.apk`

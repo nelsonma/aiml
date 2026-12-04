@@ -144,11 +144,40 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
             loadData()
             _toast.value = "Horários atualizados (${r.dataVersion.take(40)})."
         }
-        if (UpdateChecker.isNewerApp(r)) _update.value = r
-        else if (!silent) _toast.value = "Tem a versão mais recente (${BuildConfig.VERSION_NAME})."
+        if (UpdateChecker.isNewerApp(r)) {
+            _update.value = r
+            // descarrega logo em segundo plano; instala quando o utilizador quiser ou ao sair da app
+            AppUpdater.download(getApplication(), r)
+            if (!silent && AppUpdater.state.value is AppUpdater.State.Ready) installUpdate()
+        } else if (!silent) _toast.value = "Tem a versão mais recente (${BuildConfig.VERSION_NAME})."
     }
 
     fun dismissUpdate() { _update.value = null }
+
+    val appUpdate = AppUpdater.state
+
+    /** Instalar a atualização já descarregada (pede autorização na 1.ª vez). */
+    fun installUpdate() {
+        val ctx = getApplication<Application>()
+        if (!AppUpdater.canInstall(ctx)) {
+            _toast.value = "Autorize a app a instalar atualizações e volte atrás."
+            AppUpdater.openInstallPermission(ctx); return
+        }
+        when (AppUpdater.state.value) {
+            is AppUpdater.State.Ready -> AppUpdater.install(ctx)
+            is AppUpdater.State.Failed, AppUpdater.State.Idle -> _update.value?.let { r ->
+                viewModelScope.launch { if (AppUpdater.download(ctx, r)) AppUpdater.install(ctx) }
+            }
+            else -> {}
+        }
+    }
+
+    /** A app foi para segundo plano: se puder atualizar sem perguntar, instala agora (sem interromper). */
+    fun onBackground() {
+        val ctx = getApplication<Application>()
+        if (AppUpdater.state.value is AppUpdater.State.Ready && AppUpdater.canUpdateSilently(ctx) && AppUpdater.canInstall(ctx) &&
+            store.game.value.active == null) AppUpdater.install(ctx)
+    }
 
     fun refreshLocation() {
         _now.value = LocalDateTime.now()

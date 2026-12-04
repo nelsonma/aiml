@@ -42,6 +42,11 @@ class MainActivity : ComponentActivity() {
         vm.onForeground(false)
         super.onPause()
     }
+
+    override fun onStop() {
+        vm.onBackground()
+        super.onStop()
+    }
 }
 
 private enum class Tab(val label: String, val icon: ImageVector) {
@@ -132,17 +137,33 @@ fun TutApp(vm: TutViewModel) {
     }
 
     val update by vm.update.collectAsState()
+    val upState by vm.appUpdate.collectAsState()
     update?.let { u ->
         AlertDialog(
             onDismissRequest = vm::dismissUpdate,
             title = { Text("Nova versão ${u.versionName}") },
-            text = { Text((u.notes.ifBlank { "Há uma versão nova da app." }) +
-                "\n\nInstala por cima: o teu XP e conquistas mantêm-se.") },
+            text = {
+                Column {
+                    Text(u.notes.ifBlank { "Há uma versão nova da app." })
+                    Spacer(Modifier.height(8.dp))
+                    when (val st = upState) {
+                        is AppUpdater.State.Downloading -> {
+                            Text("A descarregar… ${(st.progress * 100).toInt()}%")
+                            LinearProgressIndicator(progress = { st.progress }, modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
+                        }
+                        is AppUpdater.State.Ready -> Text("Pronta a instalar. O teu XP e conquistas mantêm-se." +
+                            if (AppUpdater.canUpdateSilently(ctx)) "\nSe escolheres mais tarde, instala-se sozinha quando saíres da app." else "")
+                        is AppUpdater.State.Installing -> Text("A instalar… a app vai fechar e atualizar.")
+                        is AppUpdater.State.Failed -> Text(st.message, color = MaterialTheme.colorScheme.error)
+                        AppUpdater.State.Idle -> Text("O teu XP e conquistas mantêm-se.")
+                    }
+                }
+            },
             confirmButton = {
-                TextButton(onClick = {
-                    vm.dismissUpdate()
-                    runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(u.apkUrl))) }
-                }) { Text("Atualizar") }
+                TextButton(
+                    enabled = upState !is AppUpdater.State.Downloading && upState !is AppUpdater.State.Installing,
+                    onClick = { vm.installUpdate() },
+                ) { Text("Instalar agora") }
             },
             dismissButton = { TextButton(onClick = vm::dismissUpdate) { Text("Mais tarde") } },
         )
