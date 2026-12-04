@@ -53,7 +53,6 @@ private enum class Tab(val label: String, val icon: ImageVector) {
 /** Ecrãs secundários dentro de "Mais". */
 private enum class More(val label: String, val icon: ImageVector) {
     NEARBY("Paragens perto (lista)", Icons.Filled.NearMe),
-    ASK("Perguntar", Icons.Filled.QuestionAnswer),
     FAVORITES("Favoritos e habituais", Icons.Filled.Star),
     LINES("Linhas e definições", Icons.Filled.DirectionsBus),
 }
@@ -75,8 +74,6 @@ fun TutApp(vm: TutViewModel) {
     LaunchedEffect(notifEnabled) {
         if (notifEnabled && Build.VERSION.SDK_INT >= 33 && !Notifier.canNotify(ctx)) notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
-    // Pedido de "pergunta" vindo de outro ecrã (ex.: botão de um sítio)
-    var pendingQuestion by remember { mutableStateOf<String?>(null) }
 
     val profile by vm.profile.collectAsState()
     val outcome by vm.outcome.collectAsState()
@@ -125,8 +122,7 @@ fun TutApp(vm: TutViewModel) {
                         val m = Modifier.weight(1f)
                         when (more!!) {
                             More.NEARBY -> NearbyScreen(vm, requestLocation, m)
-                            More.ASK -> AskScreen(vm, pendingQuestion, { pendingQuestion = null }, m)
-                            More.FAVORITES -> FavoritesScreen(vm, requestLocation, onAsk = { pendingQuestion = it; more = More.ASK }, modifier = m)
+                            More.FAVORITES -> FavoritesScreen(vm, requestLocation, onGoTo = { p -> vm.requestMapTarget(p); tab = Tab.MAP }, modifier = m)
                             More.LINES -> LinesScreen(vm, m)
                         }
                     }

@@ -15,7 +15,7 @@ import pt.tut.app.TutViewModel
 import pt.tut.core.*
 
 @Composable
-fun FavoritesScreen(vm: TutViewModel, requestLocation: () -> Unit, onAsk: (String) -> Unit, modifier: Modifier = Modifier) {
+fun FavoritesScreen(vm: TutViewModel, requestLocation: () -> Unit, onGoTo: (SavedPlace) -> Unit, modifier: Modifier = Modifier) {
     val data by vm.transit.collectAsStateWithLifecycle()
     val user by vm.user.collectAsStateWithLifecycle()
     val now by vm.now.collectAsStateWithLifecycle()
@@ -32,7 +32,7 @@ fun FavoritesScreen(vm: TutViewModel, requestLocation: () -> Unit, onAsk: (Strin
         // ---------- Habituais ----------
         SectionTitle("Habituais")
         if (user.routines.isEmpty()) {
-            Hint("Ainda não tem habituais. Em \"Perguntar\", faça uma pergunta ou escolha uma viagem e toque em \"Guardar como habitual\".")
+            Hint("Ainda não tem habituais. No mapa, toque no destino e depois em \"💾 Guardar como habitual\".")
         }
         user.routines.forEach { r ->
             Card(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
@@ -57,7 +57,7 @@ fun FavoritesScreen(vm: TutViewModel, requestLocation: () -> Unit, onAsk: (Strin
 
         // ---------- Os meus sítios ----------
         SectionTitle("Os meus sítios")
-        Hint("Guarde sítios como Casa, Escola ou Trabalho. Pode usá-los nas perguntas: \"Tenho de estar na escola às 14h\".")
+        Hint("Guarde sítios como Casa, Escola ou Trabalho. O botão 🚌 mostra no mapa como lá chegar.")
         user.places.forEach { p ->
             ListItem(
                 headlineContent = { Text(p.name) },
@@ -65,8 +65,8 @@ fun FavoritesScreen(vm: TutViewModel, requestLocation: () -> Unit, onAsk: (Strin
                 leadingContent = { Icon(placeIcon(p.name), null) },
                 trailingContent = {
                     Row {
-                        IconButton(onClick = { onAsk("Quando passa o próximo para ${p.name.lowercase()}?") }) {
-                            Icon(Icons.Filled.DirectionsBus, "Próximo autocarro para ${p.name}")
+                        IconButton(onClick = { onGoTo(p) }) {
+                            Icon(Icons.Filled.DirectionsBus, "Como ir para ${p.name}")
                         }
                         IconButton(onClick = { editingPlace = p }) { Icon(Icons.Filled.Edit, "Editar") }
                     }

@@ -7,7 +7,6 @@ App para ajudar a andar nos autocarros dos Transportes Urbanos de Torres Vedras 
 | Ecrã | Funções |
 |---|---|
 | **Perto** | Usa a localização atual para mostrar as paragens mais próximas, a distância a pé, as linhas e as próximas partidas ("daqui a X min"). A estrela guarda a paragem nos favoritos. |
-| **Perguntar** | Responde a perguntas em português, por exemplo:<br>• *"Tenho de estar na escola às 14h"*: diz a que horas tem de estar na paragem, com **duas alternativas mais cedo**<br>• *"Para casa, quando passa o próximo?"*<br>• *"Do terminal para o Hilarião às 9h30"*<br>Também tem um formulário (de / para / próximo, chegar até, partir às). Qualquer resposta pode ser **guardada como habitual**. |
 | **Favoritos** | **Habituais** (um toque mostra os horários), **os meus sítios** (Casa, Escola, Trabalho… ligados a uma paragem e, se quiser, à localização real para contar o tempo a pé) e **paragens favoritas** com as próximas partidas. |
 | **Linhas** | Percurso de cada linha e horário por paragem (dias úteis / sábado / domingo e feriado). Importar horários novos. |
 
@@ -50,11 +49,11 @@ ruas do OpenStreetMap). O mapa **fixa a sua posição** e segue-a; ao arrastar d
   tracejado.
 * **⏰ Chegar às…** escolhe a hora a que quer chegar, **hoje ou amanhã**, para planear mais tarde: mostra
   as 3 opções que chegam a tempo e que deixam sair mais tarde.
-* Em cada opção: **▶ Missão** e **🔔 Avisar para sair** (notificação 2 min antes). Numa paragem: ☆ favorita
+* Em cada opção: **▶ Missão**, **🔔 Avisar para sair** (notificação 2 min antes) e **💾 Guardar como habitual**. Numa paragem: ☆ favorita
   e os próximos autocarros.
 * **🚌 Autocarros:** os autocarros em circulação aparecem na **posição prevista pelo horário** (não é GPS;
   se vier atrasado a app não sabe). Tocar num mostra a próxima paragem.
-* Barra de baixo: **Mapa · Missões · Mais** (lista de paragens perto, perguntar, favoritos e habituais,
+* Barra de baixo: **Mapa · Missões · Mais** (lista de paragens perto, favoritos e habituais,
   linhas e definições).
 * Imagens de satélite: Esri World Imagery (© Esri, Maxar, Earthstar Geographics).
 

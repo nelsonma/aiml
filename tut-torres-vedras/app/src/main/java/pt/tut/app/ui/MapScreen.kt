@@ -95,6 +95,7 @@ fun MapHome(vm: TutViewModel, data: TransitData, requestLocation: () -> Unit, on
     var showBuses by rememberSaveable { mutableStateOf(true) }
     var follow by remember { mutableStateOf(true) }
     var target by remember { mutableStateOf<MapTarget?>(null) }
+    var targetName by remember { mutableStateOf<String?>(null) }
     var arriveBy by remember { mutableStateOf<Int?>(null) }
     var dayOffset by remember { mutableIntStateOf(0) }
     var selectedIdx by remember { mutableIntStateOf(0) }
@@ -102,6 +103,15 @@ fun MapHome(vm: TutViewModel, data: TransitData, requestLocation: () -> Unit, on
     var buses by remember { mutableStateOf<List<BusPosition>>(emptyList()) }
     var lastFramed by remember { mutableStateOf<Any?>(null) }
 
+    val request by vm.mapTargetRequest.collectAsStateWithLifecycle()
+    LaunchedEffect(request) {
+        val p = request ?: return@LaunchedEffect
+        val lat = p.lat; val lon = p.lon
+        target = if (lat != null && lon != null) MapTarget(lat, lon, null)
+            else data.stops[p.stopId]?.let { MapTarget(it.lat, it.lon, it.id) }
+        targetName = p.name
+        vm.consumeMapTarget()
+    }
     val hasLoc = loc != null
     val result: TripResult? = remember(target, arriveBy, dayOffset, hasLoc, data) {
         target?.let { t -> vm.planTrip(t.lat, t.lon, t.stopId, arriveBy, dayOffset) }
@@ -118,7 +128,7 @@ fun MapHome(vm: TutViewModel, data: TransitData, requestLocation: () -> Unit, on
     val stopLines = remember(data) { data.stops.keys.associateWith { data.linesAtStop(it) } }
     val stopsOverlay = remember { StopsOverlay(density) }
     val busOverlay = remember { BusOverlay(density) }
-    stopsOverlay.onTap = { id -> data.stops[id]?.let { s -> target = MapTarget(s.lat, s.lon, s.id); busInfo = null } }
+    stopsOverlay.onTap = { id -> data.stops[id]?.let { s -> target = MapTarget(s.lat, s.lon, s.id); targetName = null; busInfo = null } }
     busOverlay.onTap = { busInfo = it }
 
     val map = remember {
@@ -146,7 +156,7 @@ fun MapHome(vm: TutViewModel, data: TransitData, requestLocation: () -> Unit, on
     val tapOverlay = remember {
         MapEventsOverlay(object : MapEventsReceiver {
             override fun singleTapConfirmedHelper(p: GeoPoint): Boolean {
-                target = MapTarget(p.latitude, p.longitude, null); busInfo = null; return true
+                target = MapTarget(p.latitude, p.longitude, null); targetName = null; busInfo = null; return true
             }
             override fun longPressHelper(p: GeoPoint) = false
         })
@@ -307,7 +317,7 @@ fun MapHome(vm: TutViewModel, data: TransitData, requestLocation: () -> Unit, on
             when {
                 busInfo != null -> BusCard(data, busInfo!!, nowMin) { busInfo = null }
                 target != null -> TripPanel(
-                    vm, data, target!!, result, selectedIdx, { selectedIdx = it },
+                    vm, data, target!!, targetName, result, selectedIdx, { selectedIdx = it },
                     arriveBy, { arriveBy = it }, dayOffset, { dayOffset = it },
                     favorite = target!!.stopId in user.favoriteStopIds, hasLocation = hasLoc,
                     requestLocation = requestLocation, nowMin = nowMin,
@@ -378,7 +388,7 @@ private fun BusCard(data: TransitData, b: BusPosition, nowMin: Int, onClose: () 
 /** Painel do destino: as 3 opções, "Sair agora" / "Chegar às…", hoje ou amanhã. */
 @Composable
 private fun TripPanel(
-    vm: TutViewModel, data: TransitData, target: MapTarget, result: TripResult?,
+    vm: TutViewModel, data: TransitData, target: MapTarget, placeName: String?, result: TripResult?,
     selectedIdx: Int, onSelect: (Int) -> Unit,
     arriveBy: Int?, setArriveBy: (Int?) -> Unit, dayOffset: Int, setDayOffset: (Int) -> Unit,
     favorite: Boolean, hasLocation: Boolean, requestLocation: () -> Unit, nowMin: Int, onClose: () -> Unit,
@@ -388,8 +398,8 @@ private fun TripPanel(
     val start = LocalStartMission.current
     val stop = target.stopId?.let { data.stops[it] }
     val near = result?.destStopId?.let { data.stops[it] }
-    val title = stop?.name ?: near?.let { "Perto de ${it.name}" } ?: "Ponto no mapa"
-    val destName = stop?.name ?: near?.name ?: "destino"
+    val title = placeName ?: stop?.name ?: near?.let { "Perto de ${it.name}" } ?: "Ponto no mapa"
+    val destName = placeName ?: stop?.name ?: near?.name ?: "destino"
 
     Card(Modifier.padding(start = 8.dp, end = 8.dp, bottom = 8.dp).fillMaxWidth()) {
         Column(Modifier.padding(12.dp).heightIn(max = 430.dp).verticalScroll(rememberScrollState())) {
@@ -422,6 +432,19 @@ private fun TripPanel(
                 val j = sel.journey
                 if (j != null && start != null && dayOffset == 0) Button(onClick = { start(j, destName, arriveBy) }) { Text("▶ Missão") }
                 if (dayOffset == 1 || sel.leaveAt - 2 > nowMin) OutlinedButton(onClick = { vm.remindTrip(sel, destName, dayOffset) }) { Text("🔔 Avisar para sair") }
+            }
+            val routineStop = stop?.id ?: result?.destStopId
+            if (routineStop != null && result?.options?.isNotEmpty() == true) {
+                TextButton(onClick = {
+                    vm.saveRoutine(Routine(
+                        id = java.util.UUID.randomUUID().toString(),
+                        name = "Ir para $destName",
+                        destinationStopId = routineStop,
+                        mode = if (arriveBy != null) RoutineMode.ARRIVE_BY else RoutineMode.NEXT,
+                        time = arriveBy,
+                    ))
+                    vm.showToast("Guardado nos habituais: Ir para $destName" + (arriveBy?.let { " (chegar às ${formatTime(it)})" } ?: ""))
+                }) { Text("💾 Guardar como habitual") }
             }
             if (stop != null) {
                 TextButton(onClick = { showDeps = !showDeps }) { Text(if (showDeps) "Esconder horários ▴" else "Próximos autocarros nesta paragem ▾") }

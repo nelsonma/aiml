@@ -204,6 +204,12 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
         return CatchPlanner.plan(d, p, l.latitude, l.longitude, stopId, busTime, minutesNow(), dayType())
     }
 
+    /** Pedido para abrir o mapa com um destino (ex.: "Casa" nos favoritos). */
+    private val _mapTargetRequest = MutableStateFlow<SavedPlace?>(null)
+    val mapTargetRequest: StateFlow<SavedPlace?> = _mapTargetRequest.asStateFlow()
+    fun requestMapTarget(p: SavedPlace) { _mapJourney.value = null; _mapTargetRequest.value = p }
+    fun consumeMapTarget() { _mapTargetRequest.value = null }
+
     /** Opções para ir da minha posição até uma paragem ou ponto do mapa. [dayOffset] 0 = hoje, 1 = amanhã. */
     fun planTrip(toLat: Double, toLon: Double, toStopId: String?, arriveBy: Int?, dayOffset: Int): TripResult? {
         val d = _transit.value ?: return null
@@ -325,6 +331,7 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
         u.copy(places = u.places.filterNot { it.id == id }, routines = u.routines.filterNot { it.destinationPlaceId == id })
     }
 
+    fun showToast(msg: String) { _toast.value = msg }
     fun saveRoutine(r: Routine) = store.update { u -> u.copy(routines = u.routines.filterNot { it.id == r.id } + r) }
     fun deleteRoutine(id: String) = store.update { u -> u.copy(routines = u.routines.filterNot { it.id == id }) }
     fun clearHistory() = store.clearHistory()

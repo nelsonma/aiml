@@ -1,8 +1,8 @@
 {
- "versionCode": 6,
- "versionName": "2.0",
+ "versionCode": 7,
+ "versionName": "2.1",
  "apkUrl": "https://raw.githubusercontent.com/nelsonma/aiml/claude/torres-vedras-transport-app-hkxf9y/tut-torres-vedras/dist/TUT-Modo-Rota.apk",
- "notes": "Novo ecrã principal: mapa em satélite (como o Google) que fixa a sua posição. Toque numa paragem ou em qualquer sítio para ver as 3 opções mais rápidas; Chegar às… hoje ou amanhã para planear mais tarde; autocarros no mapa na posição prevista pelo horário. Menu simplificado: Mapa, Missões, Mais.",
+ "notes": "Removido o ecrã Perguntar. Os habituais guardam-se no mapa (💾 Guardar como habitual) e o botão 🚌 dos Meus sítios abre o mapa com as opções para lá.",
  "dataVersion": "2026-12-04 (horários: PDFs Barraqueiro Oeste; paragens e percursos: OpenStreetMap)",
  "dataUrl": "https://raw.githubusercontent.com/nelsonma/aiml/claude/torres-vedras-transport-app-hkxf9y/tut-torres-vedras/dist/tut_data.json"
 }

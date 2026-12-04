@@ -121,7 +121,7 @@ fun MissionsScreen(vm: TutViewModel, modifier: Modifier = Modifier) {
             } else ActiveMissionCard(m, d, nowMin, vm)
         } ?: run {
             SectionHeader("MISSÃO")
-            Text("Escolha uma viagem (em Perto, Perguntar ou na sugestão) e toque em ▶ Começar missão. " +
+            Text("Escolha uma viagem (no mapa, toque no destino) e toque em ▶ Começar missão. " +
                 "Faça check-in na paragem antes do autocarro e toque em \"Cheguei\" no destino para ganhar XP.",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
