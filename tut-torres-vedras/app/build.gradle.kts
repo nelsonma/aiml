@@ -13,8 +13,20 @@ android {
         applicationId = "pt.tut.torresvedras"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        // Cada compilação no GitHub Actions tem um número maior, para as atualizações instalarem por cima
+        versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
+        versionName = "1.0." + (System.getenv("GITHUB_RUN_NUMBER") ?: "0")
+    }
+
+    // Chave de depuração fixa (não é secreta): assim as atualizações instalam por cima da versão
+    // anterior e o progresso do jogo não se perde.
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
     }
 
     buildTypes {
