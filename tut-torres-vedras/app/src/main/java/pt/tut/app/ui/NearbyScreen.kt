@@ -70,6 +70,7 @@ fun NearbyScreen(vm: TutViewModel, requestLocation: () -> Unit, modifier: Modifi
 fun StopCard(vm: TutViewModel, d: TransitData, stop: Stop, distance: Double?, favorite: Boolean, nowMin: Int) {
     var expanded by remember { mutableStateOf(false) }
     val deps = remember(stop.id, nowMin, expanded, d) { vm.nextDepartures(stop.id, if (expanded) 12 else 3) }
+    val live by vm.live.collectAsStateWithLifecycle()
     Card(Modifier.fillMaxWidth().padding(vertical = 4.dp).clickable { expanded = !expanded }) {
         Column(Modifier.padding(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -95,7 +96,10 @@ fun StopCard(vm: TutViewModel, d: TransitData, stop: Stop, distance: Double?, fa
                     val usual = vm.usualDelayText(dep.trip.lineId, stop.id, dep.time)
                     Column(Modifier.weight(1f).padding(start = 8.dp)) {
                         Text(dep.trip.headsign)
-                        if (usual.isNotEmpty()) Text("📊 $usual", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                        val ld = live[dep.trip.id]
+                        if (ld != null) Text("📡 Em direto: ${formatTime(dep.time + ld.delayMin)} (${RealTime.delayText(ld.delayMin)})",
+                            style = MaterialTheme.typography.labelSmall, color = Neon.Gold)
+                        else if (usual.isNotEmpty()) Text("📊 $usual", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                     }
                     val wait = dep.time - nowMin
                     Text(

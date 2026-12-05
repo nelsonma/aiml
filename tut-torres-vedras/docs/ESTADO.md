@@ -3,6 +3,7 @@
 Atualizado em 2026-12-04, versão **2.9** publicada.
 
 ## Publicado
+* **2.10 (código 18)** em `nelsonma/tut-modo-rota`: tempo real experimental (ver "2.10 — tempo real experimental").
 * **2.9 (código 17)** em `nelsonma/tut-modo-rota`: no painel de viagem do mapa (`ui/MapScreen.kt`) há um botão
   **✓ OK** (ou "✓ OK · começar missão") depois de escolher a opção; o título com ✕ e o OK ficam fixos e só o meio
   faz scroll; com OK (sem missão: a pé, amanhã) o painel encolhe para uma barra (`ChosenBar`) com "Outras opções" /
@@ -36,6 +37,40 @@ Atualizado em 2026-12-04, versão **2.9** publicada.
   isso não há oficial para comparar. As outras 4 a verificar no terreno: Av. Liberdade Junto Seat (360 m da oficial
   com o mesmo nome), Sarge – Quinta Vale d'Amor (368 m), Arneiros (280 m), Rua António Leal D'Ascenção (145 m).
   Nada foi alterado nos dados da app.
+
+## 2.10 — tempo real experimental (feito em 2026-12-05)
+Pedido do utilizador: durante o piloto, quando alguém cria uma missão para agora, saber logo o atraso; aplicar o
+atraso ao resto dessa volta do autocarro (a volta seguinte volta ao horário, porque acerta no Terminal); guardar o
+que se vê para estudar os atrasos; **os pedidos saem do Supabase, nunca dos telemóveis**.
+* **Servidor** (`supabase/006_tempo_real.sql`, `007_tempo_real_rpc.sql`; migrações `tut_tempo_real`,
+  `tut_tempo_real_rpc`…`rpc3`): função `public.rt_live(p_line, p_stop)` (só `authenticated` com perfil, ou seja,
+  quem tem convite). Faz o que um browser faz: GET `Search.aspx` (sessão guardada 15 min em `rt_settings`) e POST
+  `GetNextSchedules` com `origin = "zona_paragem"`, através da extensão `http` do Postgres. Cache de 20 s por
+  (linha, paragem oficial), máximo 20 pedidos/min no total (`rt_settings`), um pedido de cada vez (advisory lock).
+  `rt_parse(html)` lê a lista: botões com `MarkETA` são previsões em direto. Guarda `rt_fetches` (pedidos) e
+  `rt_observations` (previsões: linha, paragem, hora prevista, veículo, lat/lon, `back`, `next_planned`). Não guarda
+  quem pediu. `rt_stop_map` liga 103 pares (paragem nossa, linha) à paragem oficial (≤ 150 m; da 796 só Terminal e GNR).
+  **Desligar:** `update public.rt_settings set enabled = false;`
+* Uma Edge Function não serve: `myinfo.4cloud.pt` só aceita TLS 1.2 com cifras CBC, que o Deno recusa. A função
+  `rt` que chegou a ser publicada foi substituída por um aviso 410; pode ser apagada no painel do Supabase.
+* **Correspondência previsão → volta** (`core/RealTime.kt`, testes em `RealTimeTest.kt`): a lista oficial vem pela
+  ordem do horário; cada previsão traz `next` (hora de horário seguinte) e `back` (posições antes dela). A app procura
+  `next` nas nossas passagens dessa linha na paragem (tolerância 6 min) e recua `back`. Atraso = previsão − horário;
+  fora de −5…+60 min é ignorado. Vale para a viagem toda até ela acabar (+ atraso); observações com mais de 50 min,
+  ou que já eram passado quando foram vistas (acontece no Terminal depois da partida), não contam.
+* **App**: `Backend.live`, `OnlineRepo.live`, `TutViewModel.live` (pergunta de 20 em 20 s pela paragem de entrada da
+  missão desde 30 min antes até entrar, ou pela opção que está à vista no mapa; de 60 em 60 s só pelo que outros
+  viram; só com a app aberta e depois de entrar na classificação). Mostra "📡 Em direto: passa às HH:MM (+N min)" na
+  barra e no cartão da missão, nas opções de viagem e nos próximos autocarros; os autocarros no mapa andam com o
+  atraso (ou no GPS do autocarro, se visto há menos de 75 s) e levam "+N" na etiqueta; "O autocarro não passou" só
+  fica disponível 10 min depois da hora **com o atraso**.
+* **Testado**: 77 testes do `core` (9 novos, com a amostra real das 09:11); `rt_live` chamada com conta temporária
+  (resposta em ~1,5–3,5 s, cache a funcionar, anónimos recusados); `rt_parse` com o HTML real das 09:11.
+  **Não testado**: uma previsão em direto de ponta a ponta (a volta das 11:00 da 799 não emitiu posição: às 11:02–
+  11:20 o motor só deu horas de horário) nem a app num telemóvel.
+* **Por saber**: se as linhas 794/797/798 dão previsão (só a 799 foi vista em direto, às 09:11); quanto dura a sessão
+  do lado deles; a 796 não é coberta (erro nos dados oficiais). Uso alargado precisa de autorização da Barraqueiro
+  Oeste / Card4B.
 
 ## Distribuição em `nelsonma/tut-modo-rota` (feito em 2026-12-04, versão 2.8)
 * Repositório público só de distribuição (ramo `main`): `TUT-Modo-Rota.apk`, `tut_data.json`, `version.json`, README.

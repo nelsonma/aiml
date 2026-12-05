@@ -18,6 +18,7 @@ import pt.tut.core.Backend
 import pt.tut.core.BackendException
 import pt.tut.core.GroupRow
 import pt.tut.core.LeaderRow
+import pt.tut.core.LiveReply
 import pt.tut.core.OnlineSession
 import pt.tut.core.Sync
 import java.time.LocalDate
@@ -103,6 +104,19 @@ object OnlineRepo {
                 if (byGroup) Board(groups = backend.groupLeaderboard(s, period)) else Board(rows = backend.leaderboard(s, period, group))
             }
         }.recoverCatching { throw Exception(if (it is IllegalStateException) it.message else message(it)) }
+    }
+
+    /**
+     * Tempo real (experimental): previsões em direto que o servidor pede ao motor oficial da Barraqueiro.
+     * Só para quem entrou na classificação. Envia apenas o número da linha e a paragem. Nulo se não der (sem rede, etc.).
+     */
+    suspend fun live(ctx: Context, line: String?, stopId: String?): LiveReply? {
+        val store = UserStore.get(ctx)
+        if (!store.online.value.joined) return null
+        return try {
+            val s = mutex.withLock { withContext(Dispatchers.IO) { ensure(store) } } ?: return null
+            withContext(Dispatchers.IO) { backend.live(s, line, stopId) }
+        } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { null }
     }
 
     /** Apaga a conta online (perfil e pontos). As medições de viagem já enviadas ficam sem ligação à conta. */

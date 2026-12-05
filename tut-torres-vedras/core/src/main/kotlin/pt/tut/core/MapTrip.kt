@@ -79,31 +79,42 @@ object MapTrip {
     }
 }
 
-/** Posição prevista de um autocarro, calculada pelo horário (não é GPS). */
+/** Posição prevista de um autocarro: pelo horário, ou corrigida com o atraso visto em direto. */
 data class BusPosition(
     val trip: Trip,
     val lat: Double,
     val lon: Double,
-    /** Próxima paragem e hora prevista. */
+    /** Próxima paragem e hora prevista (já com o atraso, se for conhecido). */
     val nextStopId: String,
     val nextTime: Int,
+    /** Atraso visto em direto nesta volta (nulo = só horário). */
+    val delayMin: Int? = null,
+    /** A posição é o GPS do autocarro (visto há instantes), não uma estimativa. */
+    val gps: Boolean = false,
 )
 
 object BusPositions {
-    /** Autocarros em circulação agora, segundo o horário. [nowSec] = segundos desde a meia-noite. */
-    fun predict(data: TransitData, dayType: DayType, nowSec: Int): List<BusPosition> {
-        val nowMin = nowSec / 60.0
+    /**
+     * Autocarros em circulação agora, segundo o horário. [nowSec] = segundos desde a meia-noite.
+     * Com [live], as voltas com atraso visto em direto são desenhadas onde devem estar com esse atraso
+     * (ou no GPS do autocarro, se foi visto há instantes: [nowEpochSec] = agora em segundos Unix).
+     */
+    fun predict(data: TransitData, dayType: DayType, nowSec: Int, live: LiveDelays = LiveDelays.EMPTY, nowEpochSec: Long = 0): List<BusPosition> {
         val out = mutableListOf<BusPosition>()
         for (t in data.trips) {
             if (t.dayType != dayType) continue
+            val d = live[t.id]
+            val delay = d?.delayMin ?: 0
+            val nowMin = nowSec / 60.0 - delay
             val sts = t.stopTimes
             if (nowMin < sts.first().time || nowMin >= sts.last().time) continue
             var k = 0
             while (k < sts.lastIndex - 1 && sts[k + 1].time <= nowMin) k++
             val a = sts[k]; val b = sts[k + 1]
             val f = if (b.time > a.time) ((nowMin - a.time) / (b.time - a.time)).coerceIn(0.0, 1.0) else 1.0
-            val pos = positionBetween(data, t, k, f) ?: continue
-            out += BusPosition(t, pos.first, pos.second, b.stopId, b.time)
+            val gps = d != null && d.lat != null && d.lon != null && nowEpochSec - d.atSec in 0..RealTime.GPS_FRESH_SEC
+            val pos = (if (gps) d!!.lat!! to d.lon!! else positionBetween(data, t, k, f)) ?: continue
+            out += BusPosition(t, pos.first, pos.second, b.stopId, b.time + delay, d?.delayMin, gps)
         }
         return out
     }

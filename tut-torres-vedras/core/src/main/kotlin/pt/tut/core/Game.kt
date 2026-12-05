@@ -303,11 +303,16 @@ object Game {
         return CheckResult.Ok(s, XP_OCCUPANCY, "Obrigado! +$XP_OCCUPANCY XP")
     }
 
+    /** A partir de que hora se pode dizer "o autocarro não passou": 10 min depois da hora (contando o atraso visto em direto). */
+    fun noShowFrom(m: ActiveMission, liveDelayMin: Int = 0) = m.departure + liveDelayMin.coerceAtLeast(0) + 10
+
     /** "O autocarro não passou": só na paragem, 10 min depois da hora. Termina a missão. */
-    fun noShow(state: GameState, data: TransitData, now: Int, lat: Double?, lon: Double?, accuracyM: Int?, epochSec: Long): CheckResult {
+    fun noShow(state: GameState, data: TransitData, now: Int, lat: Double?, lon: Double?, accuracyM: Int?, epochSec: Long,
+               liveDelayMin: Int = 0): CheckResult {
         val m = state.active ?: return CheckResult.NoMission
         if (m.boardedAt != null) return CheckResult.Late("Já registou que entrou no autocarro.")
-        if (now < m.departure + 10) return CheckResult.Late("Espere até às ${formatTime(m.departure + 10)}: o autocarro pode vir um pouco atrasado.")
+        val from = noShowFrom(m, liveDelayMin)
+        if (now < from) return CheckResult.Late("Espere até às ${formatTime(from)}: o autocarro pode vir um pouco atrasado.")
         val stop = data.stops[m.boardingStopId]
         if (lat == null || lon == null || stop == null) return CheckResult.TooFar(-1)
         val d = Geo.distanceMeters(lat, lon, stop.lat, stop.lon)

@@ -193,6 +193,7 @@ private fun SectionHeader(t: String) {
 fun ActiveMissionCard(m: ActiveMission, d: TransitData, nowMin: Int, vm: TutViewModel) {
     val board = d.stops[m.boardingStopId]?.name ?: m.boardingStopId
     val dest = d.stops[m.alightingStopId]?.name ?: m.alightingStopId
+    val live by vm.live.collectAsStateWithLifecycle()
     Card(
         Modifier.fillMaxWidth().border(2.dp, Neon.Sunset, RoundedCornerShape(16.dp)),
         shape = RoundedCornerShape(16.dp),
@@ -216,6 +217,7 @@ fun ActiveMissionCard(m: ActiveMission, d: TransitData, nowMin: Int, vm: TutView
             Text("Sem botões: a app usa a zona da paragem e a velocidade para saber quando entra e sai. " +
                 "Só conta se o GPS o vir na paragem, no autocarro e no destino.",
                 style = MaterialTheme.typography.bodySmall, color = Neon.Muted, modifier = Modifier.padding(top = 4.dp))
+            missionLiveLabel(m, live)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Neon.Gold, fontWeight = FontWeight.Bold) }
             if (m.boardedAt == null) vm.usualDelayText(m.firstLineId, m.boardingStopId, m.departure).takeIf { it.isNotEmpty() }?.let {
                 Text("📊 Nesta paragem, a esta hora, o autocarro $it.", style = MaterialTheme.typography.bodySmall, color = Neon.Gold)
             }
@@ -224,7 +226,7 @@ fun ActiveMissionCard(m: ActiveMission, d: TransitData, nowMin: Int, vm: TutView
                 Text(missionStatus(d, m), style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
                 TextButton(onClick = vm::cancelMission) { Text("Desistir") }
             }
-            if (m.boardedAt == null && m.checkedIn && nowMin >= m.departure + 10) {
+            if (m.boardedAt == null && m.checkedIn && nowMin >= Game.noShowFrom(m, live[m.firstTripId]?.delayMin ?: 0)) {
                 OutlinedButton(onClick = vm::reportNoShow, modifier = Modifier.padding(top = 4.dp)) {
                     Text("⚠️ O autocarro não passou (+${Game.XP_NO_SHOW} XP)")
                 }
@@ -232,6 +234,10 @@ fun ActiveMissionCard(m: ActiveMission, d: TransitData, nowMin: Int, vm: TutView
         }
     }
 }
+
+/** Tempo real na missão: antes de entrar, a que horas passa; depois, a que horas chega (nulo se não houver previsão em direto). */
+internal fun missionLiveLabel(m: ActiveMission, live: LiveDelays): String? =
+    if (m.boardedAt == null) liveLabel(live[m.firstTripId], m.departure) else liveLabel(live[m.lastTripId], m.arrival, "chega às")
 
 /** Estado atual da missão, em palavras. */
 internal fun missionStatus(d: TransitData, m: ActiveMission): String = when {

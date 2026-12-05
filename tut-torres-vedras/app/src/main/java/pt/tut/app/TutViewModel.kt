@@ -6,6 +6,7 @@ import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -16,6 +17,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import pt.tut.core.*
 import java.time.LocalDateTime
 import java.util.UUID
@@ -89,6 +91,13 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             while (true) { delay(30_000); _now.value = LocalDateTime.now() }
         }
+        // Tempo real: pergunta ao servidor de tempos a tempos (mais vezes quando há um autocarro à espera)
+        viewModelScope.launch {
+            while (true) {
+                val wait = pollLive()
+                withTimeoutOrNull(wait) { liveKick.receive(); delay(1_000) }
+            }
+        }
         // Reaplica as posições de paragens corrigidas pelo utilizador
         viewModelScope.launch {
             store.data.map { it.stopPositions }.distinctUntilChanged().collect { baseData?.let(::setData) }
@@ -128,6 +137,7 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
         assistant = Assistant(d, p)
         suggester = Suggester(d, p)
         _transit.value = d
+        liveKick.trySend(Unit)
     }
 
     /** Importa um ficheiro tut_data.json (por exemplo com os horários oficiais atualizados). */
@@ -201,6 +211,7 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
     fun onForeground(visible: Boolean) {
         inForeground = visible
         restartForegroundUpdates()
+        if (visible) liveKick.trySend(Unit)
     }
 
     private fun restartForegroundUpdates() {
@@ -265,7 +276,52 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
     fun predictedBuses(): List<BusPosition> {
         val d = _transit.value ?: return emptyList()
         val n = LocalDateTime.now()
-        return BusPositions.predict(d, ServiceCalendar.dayType(n.toLocalDate()), n.toLocalTime().toSecondOfDay())
+        return BusPositions.predict(d, ServiceCalendar.dayType(n.toLocalDate()), n.toLocalTime().toSecondOfDay(),
+            _live.value, System.currentTimeMillis() / 1000)
+    }
+
+    // ---- tempo real (experimental, só para quem está na classificação) ----
+    private val _live = MutableStateFlow(LiveDelays.EMPTY)
+    /** Atrasos vistos em direto, por volta do autocarro (vale até ao fim dessa volta). */
+    val live: StateFlow<LiveDelays> = _live.asStateFlow()
+    private var liveObs: List<LiveObs> = emptyList()
+    private val liveKick = Channel<Unit>(Channel.CONFLATED)
+    /** Opção que o utilizador está a ver no mapa: (número da linha, paragem de entrada). */
+    private var liveWatch: Pair<String, String>? = null
+    /** O servidor disse que o tempo real está desligado: não insistir até esta hora (ms). */
+    private var liveOffUntil = 0L
+
+    /** A opção que está a ser vista no mapa (nulo = nenhuma): se o autocarro estiver para passar, pergunta-se por ele. */
+    fun watchLive(j: Journey?) {
+        val d = _transit.value
+        val w = j?.takeIf { it.departure - minutesNow() in -LIVE_AFTER_MIN..LIVE_BEFORE_MIN }
+            ?.let { d?.lines?.get(it.legs.first().trip.lineId)?.shortName?.let { n -> n to it.boardingStopId } }
+        if (w != liveWatch) { liveWatch = w; if (w != null) liveKick.trySend(Unit) }
+    }
+
+    /** Paragem e linha por que vale a pena perguntar agora: a da missão (antes de entrar), senão a da opção que está à vista. */
+    private fun liveTarget(): Pair<String, String>? {
+        val d = _transit.value ?: return null
+        val n = LocalDateTime.now(); val nowMin = n.hour * 60 + n.minute
+        val m = store.game.value.active?.takeIf { !Game.isExpired(it, n.toLocalDate(), nowMin) } ?: return liveWatch
+        if (m.boardedAt != null || m.departure - nowMin !in -LIVE_AFTER_MIN..LIVE_BEFORE_MIN) return null
+        return d.lines[m.firstLineId]?.shortName?.let { it to m.boardingStopId }
+    }
+
+    /** Pede ao servidor (que é quem pergunta à Barraqueiro) e atualiza os atrasos. Devolve quanto esperar até à próxima (ms). */
+    private suspend fun pollLive(): Long {
+        val target = liveTarget()
+        val nowMs = System.currentTimeMillis()
+        if (inForeground && store.online.value.joined && _transit.value != null && nowMs >= liveOffUntil) {
+            OnlineRepo.live(getApplication(), target?.first, target?.second)?.let { r ->
+                if (!r.enabled) liveOffUntil = nowMs + 10 * 60_000
+                liveObs = r.observations
+            }
+        }
+        _transit.value?.let { d ->
+            _live.value = RealTime.delays(d, ServiceCalendar.dayType(java.time.LocalDate.now()), liveObs, System.currentTimeMillis() / 1000)
+        }
+        return if (target != null) 20_000 else 60_000
     }
 
     /** Aviso 2 min antes de sair para uma opção planeada no mapa. */
@@ -391,6 +447,7 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
         _mapJourney.value = j
         TrackingService.start(getApplication(), TrackingService.missionIntervalSec(store.trackingIntervalSec.value))
         _toast.value = "Missão iniciada: ${destName}. O GPS deteta sozinho quando entra e sai do autocarro."
+        liveKick.trySend(Unit)   // vê logo se o autocarro vem atrasado
     }
 
     fun cancelMission() {
@@ -424,8 +481,9 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
         refreshLocation()
         val d = _transit.value ?: return
         val l = _location.value
+        val liveDelay = store.game.value.active?.let { _live.value[it.firstTripId]?.delayMin } ?: 0
         _toast.value = reportResult(Game.noShow(store.game.value, d, minutesNow(), l?.latitude, l?.longitude,
-            l?.accuracy?.toInt(), System.currentTimeMillis() / 1000))
+            l?.accuracy?.toInt(), System.currentTimeMillis() / 1000, liveDelay))
         if (store.game.value.active == null) { TrackingService.stop(getApplication()); SyncWorker.enqueue(getApplication()) }
     }
 
@@ -514,6 +572,10 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
 
     fun newId(): String = UUID.randomUUID().toString()
 }
+
+/** Pergunta-se pelo autocarro em direto desde estes minutos antes da hora até estes minutos depois. */
+private const val LIVE_BEFORE_MIN = 30
+private const val LIVE_AFTER_MIN = 45
 
 fun Intent.toMode(): RoutineMode = when (this) {
     Intent.NEXT -> RoutineMode.NEXT

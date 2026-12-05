@@ -138,6 +138,8 @@ private fun JoinDialog(vm: TutViewModel, nickname0: String, group0: String, firs
                     "O que é enviado: a alcunha, a turma, os pontos e as medições das tuas viagens de autocarro (linha, paragens onde " +
                         "entras e sais, horas a que o autocarro passou em cada paragem e a lotação que indicares). Serve para prever " +
                         "melhor os horários e para mostrar à Câmara como funcionam os TUT.\n" +
+                        "Para saber se o autocarro vem atrasado, a app pergunta ao servidor pela linha e pela paragem (não fica " +
+                        "registado quem perguntou).\n" +
                         "Não é enviado o teu nome, contactos nem por onde andas a pé. Podes apagar a conta quando quiseres.",
                     style = MaterialTheme.typography.bodySmall, color = Neon.Muted, modifier = Modifier.padding(top = 8.dp))
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp)) }

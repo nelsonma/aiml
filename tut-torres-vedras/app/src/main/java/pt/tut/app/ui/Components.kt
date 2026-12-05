@@ -24,6 +24,10 @@ fun parseColor(hex: String): Color = runCatching {
     Color(android.graphics.Color.parseColor(hex))
 }.getOrDefault(Color(0xFF1565C0))
 
+/** "📡 Em direto: 11:15 (+5 min)": hora a que o autocarro deve passar, com o atraso visto em direto nesta volta. */
+fun liveLabel(d: TripDelay?, scheduled: Int, what: String = "passa às"): String? =
+    d?.let { "📡 Em direto: $what ${formatTime(scheduled + it.delayMin)} (${RealTime.delayText(it.delayMin)})" }
+
 @Composable
 fun LineBadge(line: Line?, modifier: Modifier = Modifier) {
     val c = line?.let { parseColor(it.color) } ?: Color.Gray

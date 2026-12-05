@@ -90,6 +90,7 @@ fun MapHome(vm: TutViewModel, data: TransitData, requestLocation: () -> Unit, on
     val user by vm.user.collectAsStateWithLifecycle()
     val now by vm.now.collectAsStateWithLifecycle()
     val game by vm.game.collectAsStateWithLifecycle()
+    val live by vm.live.collectAsStateWithLifecycle()
     val nowMin = now.hour * 60 + now.minute
 
     var satellite by rememberSaveable { mutableStateOf(true) }
@@ -125,9 +126,11 @@ fun MapHome(vm: TutViewModel, data: TransitData, requestLocation: () -> Unit, on
     // opção confirmada com "OK": o painel encolhe para uma barra e o percurso fica no mapa
     var confirmed by remember { mutableStateOf(false) }
     LaunchedEffect(target, arriveBy, dayOffset) { confirmed = false }
+    // tempo real: se o autocarro da opção à vista estiver para passar, pergunta-se por ele (o servidor é que pergunta à Barraqueiro)
+    LaunchedEffect(selected, dayOffset, nowMin) { vm.watchLive(selected?.journey?.takeIf { dayOffset == 0 }) }
 
     // autocarros previstos: atualiza a cada 5 s
-    LaunchedEffect(showBuses, data) {
+    LaunchedEffect(showBuses, data, live) {
         while (showBuses) { buses = vm.predictedBuses(); delay(5_000) }
         buses = emptyList()
     }
@@ -274,7 +277,7 @@ fun MapHome(vm: TutViewModel, data: TransitData, requestLocation: () -> Unit, on
 
             // autocarros (previstos)
             busOverlay.items = if (showBuses) buses.map { b ->
-                BusDraw(b, data.lines[b.trip.lineId]?.shortName ?: "?", parseColor(data.lines[b.trip.lineId]?.color ?: "#888").toArgbInt())
+                BusDraw(b, (data.lines[b.trip.lineId]?.shortName ?: "?") + (b.delayMin?.let { if (it > 0) " +$it" else " 📡" } ?: ""), parseColor(data.lines[b.trip.lineId]?.color ?: "#888").toArgbInt())
             } else emptyList()
             mv.overlays.add(busOverlay)
 
@@ -338,13 +341,13 @@ fun MapHome(vm: TutViewModel, data: TransitData, requestLocation: () -> Unit, on
                 )
                 target != null -> TripPanel(
                     vm, data, target!!, targetName, result, selectedIdx, { selectedIdx = it },
-                    arriveBy, { arriveBy = it }, dayOffset, { dayOffset = it },
+                    arriveBy, { arriveBy = it }, dayOffset, { dayOffset = it }, live,
                     favorite = target!!.stopId in user.favoriteStopIds, hasLocation = hasLoc,
                     requestLocation = requestLocation, nowMin = nowMin,
                     onConfirm = { confirmed = true; follow = true },
                     onClose = { target = null; arriveBy = null; dayOffset = 0; follow = true },
                 )
-                game.active != null && !Game.isExpired(game.active!!, now.toLocalDate(), nowMin) -> MissionBar(vm, data, game.active!!, nowMin)
+                game.active != null && !Game.isExpired(game.active!!, now.toLocalDate(), nowMin) -> MissionBar(vm, data, game.active!!, nowMin, live)
                 journey != null -> Card(Modifier.padding(10.dp).fillMaxWidth()) {
                     val jj = journey!!
                     Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -402,7 +405,7 @@ private fun ChosenBar(data: TransitData, o: TripOption, destName: String, tomorr
 
 /** Missão ativa no mapa: estado detetado pelo GPS. */
 @Composable
-private fun MissionBar(vm: TutViewModel, data: TransitData, m: ActiveMission, nowMin: Int) {
+private fun MissionBar(vm: TutViewModel, data: TransitData, m: ActiveMission, nowMin: Int, live: LiveDelays) {
     Card(Modifier.padding(10.dp).fillMaxWidth().border(2.dp, Neon.Pink, RoundedCornerShape(12.dp))) {
         Column(Modifier.padding(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -412,8 +415,9 @@ private fun MissionBar(vm: TutViewModel, data: TransitData, m: ActiveMission, no
                     style = MaterialTheme.typography.bodySmall, maxLines = 1)
             }
             Text(missionStatus(data, m), style = MaterialTheme.typography.bodySmall, color = Neon.Muted, modifier = Modifier.padding(top = 4.dp))
+            missionLiveLabel(m, live)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Neon.Gold, fontWeight = FontWeight.Bold) }
             OccupancyAsk(m, vm)
-            if (m.boardedAt == null && m.checkedIn && nowMin >= m.departure + 10) {
+            if (m.boardedAt == null && m.checkedIn && nowMin >= Game.noShowFrom(m, live[m.firstTripId]?.delayMin ?: 0)) {
                 OutlinedButton(onClick = vm::reportNoShow, modifier = Modifier.padding(top = 4.dp)) { Text("⚠️ O autocarro não passou") }
             }
         }
@@ -449,8 +453,12 @@ private fun BusCard(data: TransitData, b: BusPosition, nowMin: Int, onClose: () 
             Column(Modifier.weight(1f)) {
                 Text("Próxima paragem: ${data.stops[b.nextStopId]?.name} às ${formatTime(b.nextTime)}" +
                     " (daqui a ${(b.nextTime - nowMin).coerceAtLeast(0)} min)", style = MaterialTheme.typography.bodyMedium)
-                Text("Posição prevista pelo horário, não é GPS: o autocarro pode vir atrasado.",
-                    style = MaterialTheme.typography.labelSmall)
+                val d = b.delayMin
+                Text(when {
+                    d == null -> "Posição prevista pelo horário, não é GPS: o autocarro pode vir atrasado."
+                    b.gps -> "📡 Em direto: ${RealTime.delayText(d)}. Posição do GPS do autocarro, vista há instantes."
+                    else -> "📡 Em direto: ${RealTime.delayText(d)} nesta volta. Posição estimada com esse atraso."
+                }, style = MaterialTheme.typography.labelSmall)
             }
             TextButton(onClick = onClose) { Text("✕") }
         }
@@ -462,7 +470,7 @@ private fun BusCard(data: TransitData, b: BusPosition, nowMin: Int, onClose: () 
 private fun TripPanel(
     vm: TutViewModel, data: TransitData, target: MapTarget, placeName: String?, result: TripResult?,
     selectedIdx: Int, onSelect: (Int) -> Unit,
-    arriveBy: Int?, setArriveBy: (Int?) -> Unit, dayOffset: Int, setDayOffset: (Int) -> Unit,
+    arriveBy: Int?, setArriveBy: (Int?) -> Unit, dayOffset: Int, setDayOffset: (Int) -> Unit, live: LiveDelays,
     favorite: Boolean, hasLocation: Boolean, requestLocation: () -> Unit, nowMin: Int, onConfirm: () -> Unit, onClose: () -> Unit,
 ) {
     var pickTime by remember { mutableStateOf(false) }
@@ -500,7 +508,7 @@ private fun TripPanel(
             }
             result?.message?.let { Text(it, Modifier.padding(vertical = 6.dp), style = MaterialTheme.typography.bodyMedium) }
             result?.options?.forEachIndexed { i, o ->
-                OptionRow(data, o, i == selectedIdx, nowMin.takeIf { dayOffset == 0 }) { onSelect(i) }
+                OptionRow(data, o, i == selectedIdx, nowMin.takeIf { dayOffset == 0 }, live.takeIf { dayOffset == 0 }) { onSelect(i) }
             }
             val routineStop = stop?.id ?: result?.destStopId
             if (routineStop != null && result?.options?.isNotEmpty() == true) {
@@ -524,8 +532,10 @@ private fun TripPanel(
                         Row(Modifier.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text(formatTime(d.time), fontWeight = FontWeight.Bold, modifier = Modifier.width(52.dp))
                             LineBadge(data.lines[d.trip.lineId], Modifier.padding(end = 6.dp))
-                            val usual = vm.usualDelayText(d.trip.lineId, stop.id, d.time).let { if (it.isEmpty()) "" else " · $it" }
-                            Text("→ ${direction(data, d)} · ${d.time - nowMin} min$usual", style = MaterialTheme.typography.bodySmall, maxLines = 1)
+                            val ld = live[d.trip.id]
+                            val usual = ld?.let { " · 📡 ${RealTime.delayText(it.delayMin)}" }
+                                ?: vm.usualDelayText(d.trip.lineId, stop.id, d.time).let { if (it.isEmpty()) "" else " · $it" }
+                            Text("→ ${direction(data, d)} · ${d.time + (ld?.delayMin ?: 0) - nowMin} min$usual", style = MaterialTheme.typography.bodySmall, maxLines = 1)
                         }
                     }
                 }
@@ -547,7 +557,7 @@ private fun TripPanel(
 }
 
 @Composable
-private fun OptionRow(data: TransitData, o: TripOption, selected: Boolean, nowMin: Int?, onClick: () -> Unit) {
+private fun OptionRow(data: TransitData, o: TripOption, selected: Boolean, nowMin: Int?, live: LiveDelays?, onClick: () -> Unit) {
     val shape = RoundedCornerShape(12.dp)
     Column(Modifier.padding(vertical = 3.dp).fillMaxWidth().clip(shape)
         .background(if (selected) Neon.Cyan.copy(alpha = 0.16f) else Color.Transparent)
@@ -572,6 +582,9 @@ private fun OptionRow(data: TransitData, o: TripOption, selected: Boolean, nowMi
             append(" · 🚶 ").append(j.totalWalkMin).append(" min")
         }
         Text(sub, style = MaterialTheme.typography.bodySmall, maxLines = 2)
+        if (j != null) liveLabel(live?.get(j.legs.first().trip.id), j.departure)?.let {
+            Text(it, style = MaterialTheme.typography.labelMedium, color = Neon.Gold, fontWeight = FontWeight.Bold)
+        }
         if (nowMin != null) {
             val wait = o.leaveAt - nowMin
             Text(if (wait <= 0) "Sair já!" else "Sair daqui a $wait min", style = MaterialTheme.typography.labelSmall,

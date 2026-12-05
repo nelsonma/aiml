@@ -51,6 +51,9 @@ data class GroupRow(val rank: Int, val groupCode: String, val students: Int, val
 data class StopDelay(val lineId: String, val stopId: String, val dayType: String, val hour: Int, val buses: Int,
                      val medianSec: Int, val p85Sec: Int)
 
+/** Resposta do tempo real: [enabled] falso = desligado no servidor (não vale a pena insistir). */
+class LiveReply(val enabled: Boolean, val atSec: Long, val observations: List<LiveObs>)
+
 class BackendException(val status: Int, val errorCode: String?, message: String) : Exception(message) {
     /** O projeto ainda não aceita contas anónimas. */
     val anonymousDisabled get() = errorCode == "anonymous_provider_disabled"
@@ -205,6 +208,31 @@ class Backend(
             StopDelay(it.str("line_id") ?: "", it.str("stop_id") ?: "", it.str("day_type") ?: "", it.int("hour"), it.int("buses"),
                 it.int("median_delay_sec"), it.int("p85_delay_sec"))
         }
+
+    /**
+     * Tempo real (experimental): previsões em direto do motor oficial da Barraqueiro, pedidas pela base de dados.
+     * Com [line] (número, ex.: "799") e [stopId], pede essa paragem; devolve sempre o que foi visto há pouco por toda a gente.
+     */
+    fun live(s: OnlineSession, line: String?, stopId: String?): LiveReply {
+        val body = call("POST", "/rest/v1/rpc/rt_live", s.accessToken, buildJsonObject {
+            if (line != null && stopId != null) { put("p_line", line); put("p_stop", stopId) }
+        })
+        val o = runCatching { json.parseToJsonElement(body).jsonObject }.getOrNull() ?: return LiveReply(false, 0, emptyList())
+        val at = (o["at"] as? JsonPrimitive)?.longOrNull ?: 0
+        fun JsonObject.dbl(k: String) = (this[k] as? JsonPrimitive)?.takeIf { it !is JsonNull }?.content?.toDoubleOrNull()
+        fun JsonObject.optInt(k: String) = (this[k] as? JsonPrimitive)?.takeIf { it !is JsonNull }?.let { it.intOrNull ?: it.content.toDoubleOrNull()?.toInt() }
+        fun obs(e: JsonObject, l: String?, st: String?, atSec: Long): LiveObs? {
+            val eta = e.optInt("eta") ?: return null
+            return LiveObs(l ?: return null, st ?: return null, eta, e.optInt("back") ?: return null, e.optInt("next"),
+                e.str("vehicle"), e.dbl("lat"), e.dbl("lon"), atSec)
+        }
+        val out = ArrayList<LiveObs>()
+        (o["recent"] as? JsonArray)?.forEach { e ->
+            (e as? JsonObject)?.let { obs(it, it.str("line"), it.str("stop"), (it["at"] as? JsonPrimitive)?.longOrNull ?: at) }?.let(out::add)
+        }
+        (o["live"] as? JsonArray)?.forEach { e -> (e as? JsonObject)?.let { obs(it, line, stopId, at) }?.let(out::add) }
+        return LiveReply((o["enabled"] as? JsonPrimitive)?.booleanOrNull == true, at, out)
+    }
 
     /** Apaga o perfil, os pontos e os trajetos partilhados; as medições de viagem ficam sem ligação à conta. */
     fun deleteMyData(s: OnlineSession) { call("POST", "/rest/v1/rpc/delete_my_data", s.accessToken, buildJsonObject { }) }

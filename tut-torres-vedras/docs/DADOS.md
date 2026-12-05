@@ -21,6 +21,20 @@ de quem não o tiver. No perfil fica guardado o código usado, para se poder ver
 | Lotação indicada | "só em pé" | Lotação por linha e hora |
 | Precisão do GPS e versão da app | 8 m, 2.6 | Qualidade dos dados |
 
+## Tempo real (experimental, só no piloto)
+
+Para mostrar se o autocarro vem atrasado, a app de quem entrou na classificação pergunta ao servidor pela **linha e
+paragem** da missão (ou da opção que está a ver no mapa, se o autocarro estiver para passar). É o servidor que
+consulta o motor de horários público da Barraqueiro Oeste; os telemóveis nunca falam com a Barraqueiro.
+
+* O pedido leva só o número da linha e a paragem. **Não fica registado quem perguntou** nem a posição do telemóvel.
+* No servidor ficam as previsões vistas (`rt_observations`: linha, paragem, hora prevista, n.º do veículo e posição
+  **do autocarro**) e o registo dos pedidos feitos ao motor oficial (`rt_fetches`), para estudar os atrasos.
+* Pode ser desligado no servidor a qualquer momento (`update public.rt_settings set enabled = false;`); a app passa
+  a mostrar só o horário.
+* É uma consulta a uma página pública, sem acordo formal: para uso alargado é preciso autorização da Barraqueiro
+  Oeste / Card4B (ou um feed oficial).
+
 ## O que nunca é enviado
 
 Nome, data de nascimento, contactos, casa/escola e outros sítios guardados, histórico de consultas, posição fora das
