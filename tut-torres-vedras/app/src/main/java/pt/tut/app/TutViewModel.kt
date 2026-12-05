@@ -81,6 +81,20 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
     private var assistant: Assistant? = null
     private var suggester: Suggester? = null
 
+    // Estado usado pelas corrotinas lançadas no init: tem de ser declarado ANTES dele. As corrotinas do viewModelScope
+    // começam a correr logo dentro do init, e um campo declarado mais abaixo ainda estaria a nulo (a 2.10 não abria por isso).
+    private var inForeground = false
+    // ---- tempo real (experimental, só para quem está na classificação) ----
+    private val _live = MutableStateFlow(LiveDelays.EMPTY)
+    /** Atrasos vistos em direto, por volta do autocarro (vale até ao fim dessa volta). */
+    val live: StateFlow<LiveDelays> = _live.asStateFlow()
+    private var liveObs: List<LiveObs> = emptyList()
+    private val liveKick = Channel<Unit>(Channel.CONFLATED)
+    /** Opção que o utilizador está a ver no mapa: (número da linha, paragem de entrada). */
+    private var liveWatch: Pair<String, String>? = null
+    /** O servidor disse que o tempo real está desligado: não insistir até esta hora (ms). */
+    private var liveOffUntil = 0L
+
     init {
         viewModelScope.launch { loadData(); checkUpdates(silent = true) }
         SyncWorker.enqueue(app)
@@ -94,7 +108,8 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
         // Tempo real: pergunta ao servidor de tempos a tempos (mais vezes quando há um autocarro à espera)
         viewModelScope.launch {
             while (true) {
-                val wait = pollLive()
+                // o tempo real é um extra: um erro aqui nunca pode deitar a app abaixo
+                val wait = try { pollLive() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { 60_000L }
                 withTimeoutOrNull(wait) { liveKick.receive(); delay(1_000) }
             }
         }
@@ -205,7 +220,6 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     // ---- seguimento GPS ----
-    private var inForeground = false
 
     /** Chamado pela Activity em onResume/onPause. */
     fun onForeground(visible: Boolean) {
@@ -280,16 +294,7 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
             _live.value, System.currentTimeMillis() / 1000)
     }
 
-    // ---- tempo real (experimental, só para quem está na classificação) ----
-    private val _live = MutableStateFlow(LiveDelays.EMPTY)
-    /** Atrasos vistos em direto, por volta do autocarro (vale até ao fim dessa volta). */
-    val live: StateFlow<LiveDelays> = _live.asStateFlow()
-    private var liveObs: List<LiveObs> = emptyList()
-    private val liveKick = Channel<Unit>(Channel.CONFLATED)
-    /** Opção que o utilizador está a ver no mapa: (número da linha, paragem de entrada). */
-    private var liveWatch: Pair<String, String>? = null
-    /** O servidor disse que o tempo real está desligado: não insistir até esta hora (ms). */
-    private var liveOffUntil = 0L
+    // ---- tempo real (experimental, só para quem está na classificação): o estado está declarado antes do init ----
 
     /** A opção que está a ser vista no mapa (nulo = nenhuma): se o autocarro estiver para passar, pergunta-se por ele. */
     fun watchLive(j: Journey?) {

@@ -3,7 +3,12 @@
 Atualizado em 2026-12-04, versão **2.9** publicada.
 
 ## Publicado
-* **2.10 (código 18)** em `nelsonma/tut-modo-rota`: tempo real experimental (ver "2.10 — tempo real experimental").
+* **2.10.1 (código 19)** em `nelsonma/tut-modo-rota`: tempo real experimental (ver "2.10 — tempo real experimental").
+  **A 2.10 (código 18) não abria**: a corrotina do tempo real era lançada no `init` do `TutViewModel` e corria logo
+  (Dispatchers.Main.immediate) antes de `liveKick` estar criado (estava declarado mais abaixo) → NullPointerException.
+  Corrigido declarando esse estado antes do `init` e protegendo o ciclo com try/catch. Quem ficou com a 2.10 tem de
+  instalar o APK da 2.10.1 por cima à mão (a app não abre para se atualizar sozinha). Lição: não há teste de arranque
+  da app; nada do que mexe no `init` do ViewModel fica verificado pelos testes do `core`.
 * **2.9 (código 17)** em `nelsonma/tut-modo-rota`: no painel de viagem do mapa (`ui/MapScreen.kt`) há um botão
   **✓ OK** (ou "✓ OK · começar missão") depois de escolher a opção; o título com ✕ e o OK ficam fixos e só o meio
   faz scroll; com OK (sem missão: a pé, amanhã) o painel encolhe para uma barra (`ChosenBar`) com "Outras opções" /
