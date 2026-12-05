@@ -274,17 +274,41 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
     fun requestMapTarget(p: SavedPlace) { _mapJourney.value = null; _mapTargetRequest.value = p }
     fun consumeMapTarget() { _mapTargetRequest.value = null }
 
-    /** Opções para ir da minha posição até uma paragem ou ponto do mapa. [dayOffset] 0 = hoje, 1 = amanhã. */
-    fun planTrip(toLat: Double, toLon: Double, toStopId: String?, arriveBy: Int?, dayOffset: Int): TripResult? {
+    /**
+     * Opções para ir da minha posição até uma paragem ou ponto do mapa. [dayOffset] 0 = hoje, 1 = amanhã.
+     * [departAt]: só sair a partir desta hora ("Sair às…"); nulo = sair agora.
+     */
+    fun planTrip(toLat: Double, toLon: Double, toStopId: String?, arriveBy: Int?, dayOffset: Int, departAt: Int? = null): TripResult? {
         val d = _transit.value ?: return null
         val p = planner ?: return null
         val l = _location.value ?: return null
         _now.value = LocalDateTime.now()
         val date = _now.value.toLocalDate().plusDays(dayOffset.toLong())
-        val notBefore = if (dayOffset == 0) minutesNow() else 0
+        val notBefore = maxOf(if (dayOffset == 0) minutesNow() else 0, departAt ?: 0)
         return MapTrip.plan(d, p, l.latitude, l.longitude, toLat, toLon, toStopId,
             arriveBy, ServiceCalendar.dayType(date), notBefore)
     }
+
+    // ---- ida e volta ----
+    /** Volta guardada (ida e volta): aparece no mapa no dia, para ver as opções de regresso. */
+    val plannedReturn: StateFlow<PlannedReturn?> = store.plannedReturn
+
+    /** Opções para a volta: do destino ([fromLat], [fromLon]) para onde estou agora, a sair a partir das [departAt]. */
+    fun planReturn(fromLat: Double, fromLon: Double, departAt: Int, dayOffset: Int): TripResult? {
+        val d = _transit.value ?: return null
+        val p = planner ?: return null
+        val l = _location.value ?: return null
+        val date = _now.value.toLocalDate().plusDays(dayOffset.toLong())
+        return MapTrip.plan(d, p, fromLat, fromLon, l.latitude, l.longitude, null, null, ServiceCalendar.dayType(date), departAt)
+    }
+
+    /** Guarda a volta: regressar de [destName] ao sítio onde estou agora, a sair a partir das [departAt]. */
+    fun savePlannedReturn(destName: String, departAt: Int, dayOffset: Int) {
+        val l = _location.value ?: return
+        store.setPlannedReturn(PlannedReturn(_now.value.toLocalDate().toEpochDay() + dayOffset, departAt, destName, l.latitude, l.longitude))
+    }
+
+    fun clearPlannedReturn() = store.setPlannedReturn(null)
 
     /** Autocarros em circulação agora, na posição prevista pelo horário. */
     fun predictedBuses(): List<BusPosition> {

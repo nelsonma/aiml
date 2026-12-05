@@ -83,6 +83,13 @@ data class Routine(
     val time: Int? = null,             // minutos desde a meia-noite (ARRIVE_BY / DEPART_AT)
 )
 
+/**
+ * Volta de uma "ida e volta": sair de [fromName] (o destino da ida) a partir das [departAt] do dia [epochDay],
+ * de regresso ao ponto de onde se partiu ([toLat], [toLon]).
+ */
+@Serializable
+data class PlannedReturn(val epochDay: Long, val departAt: Int, val fromName: String, val toLat: Double, val toLon: Double)
+
 @Serializable
 data class StopPosition(val lat: Double, val lon: Double)
 

@@ -37,6 +37,22 @@ class RealTimeTest {
         assertEquals(t.id, b.tripId); assertEquals(9 * 60 + 22, b.scheduled); assertEquals(5, b.delayMin)
     }
 
+    /** Sábado 12:07, linha 797 em Sarge (o autocarro passa lá duas vezes por volta; a lista oficial só tem uma hora, 12:18). */
+    @Test fun officialScheduledTimeGivesTheExactDelay() {
+        val t = trip("797", 720)
+        val withSched = LiveObs("797", "SARGELAREN", 12 * 60 + 21, back = 1, next = 14 * 60 + 18, vehicle = "264", atSec = at(12, 7), sched = 12 * 60 + 18)
+        val a = assertNotNull(RealTime.match(data, sat, withSched))
+        assertEquals(t.id, a.tripId); assertEquals(3, a.delayMin)
+        // sem a hora oficial ainda se acerta na volta (o atraso pode falhar uns minutos)
+        val b = assertNotNull(RealTime.match(data, sat, withSched.copy(sched = null)))
+        assertEquals(t.id, b.tripId); assertTrue(Math.abs(b.delayMin - 3) <= 3, "atraso ${b.delayMin}")
+        // Arena na 797, sem hora oficial: 12:31 previsto, horário 12:28
+        val c = assertNotNull(RealTime.match(data, sat, LiveObs("797", "ARENA", 12 * 60 + 31, back = 1, next = 14 * 60 + 28, atSec = at(12, 7))))
+        assertEquals(t.id, c.tripId); assertEquals(3, c.delayMin)
+        // hora oficial que não bate com nenhuma passagem nossa: ignora
+        assertNull(RealTime.match(data, sat, withSched.copy(sched = 13 * 60)))
+    }
+
     @Test fun lastBusOfTheDayHasNoNextTime() {
         val last = RealTime.passes(data, trip("799", 540).lineId, "ARENA", sat).last()
         val d = assertNotNull(RealTime.match(data, sat, LiveObs("799", "ARENA", last.second + 3, back = 1, next = null, atSec = at(20, 20))))
@@ -103,7 +119,7 @@ class RealTimeTest {
     @Test fun backendParsesTheLiveReply() {
         val reply = """{"enabled":true,"at":1796461860,"mapped":true,"ok":true,
             "live":[{"eta":555,"back":2,"next":670,"vehicle":"264","lat":39.093925,"lon":-9.253149}],"planned":[670,682],
-            "recent":[{"line":"799","stop":"ARENA","eta":555,"back":2,"next":670,"vehicle":"264","lat":39.093925,"lon":-9.253149,"at":1796461800},
+            "recent":[{"line":"799","stop":"ARENA","eta":555,"sched":550,"back":2,"next":670,"vehicle":"264","lat":39.093925,"lon":-9.253149,"at":1796461800},
                       {"line":"799","stop":"HILAR","eta":560,"back":1,"next":null,"vehicle":null,"lat":null,"lon":null,"at":1796461700}]}"""
         var sent: Pair<String, String?>? = null
         val b = Backend("https://x.supabase.co", "key", "2.10") { m, url, _, body -> sent = "$m $url" to body; HttpResult(200, reply) }
@@ -112,7 +128,7 @@ class RealTimeTest {
         assertEquals("POST https://x.supabase.co/rest/v1/rpc/rt_live", sent?.first)
         assertEquals("""{"p_line":"799","p_stop":"ARENA"}""", sent?.second)
         assertTrue(r.enabled); assertEquals(3, r.observations.size)
-        assertEquals(LiveObs("799", "ARENA", 555, 2, 670, "264", 39.093925, -9.253149, 1796461800), r.observations[0])
+        assertEquals(LiveObs("799", "ARENA", 555, 2, 670, "264", 39.093925, -9.253149, 1796461800, sched = 550), r.observations[0])
         assertEquals(LiveObs("799", "HILAR", 560, 1, null, null, null, null, 1796461700), r.observations[1])
         assertEquals(1796461860, r.observations[2].atSec)
         // sem paragem: só pede o que foi visto há pouco; desligado no servidor: lista vazia

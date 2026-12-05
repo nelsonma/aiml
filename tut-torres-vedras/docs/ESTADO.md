@@ -3,6 +3,8 @@
 Atualizado em 2026-12-04, versão **2.9** publicada.
 
 ## Publicado
+* **2.11 (código 20)** em `nelsonma/tut-modo-rota`: **ida e volta** e "Sair às…" (ver "2.11 — ida e volta"); atraso em
+  direto calculado pela hora de horário oficial quando o servidor a conhece.
 * **2.10.1 (código 19)** em `nelsonma/tut-modo-rota`: tempo real experimental (ver "2.10 — tempo real experimental").
   **A 2.10 (código 18) não abria**: a corrotina do tempo real era lançada no `init` do `TutViewModel` e corria logo
   (Dispatchers.Main.immediate) antes de `liveKick` estar criado (estava declarado mais abaixo) → NullPointerException.
@@ -79,6 +81,30 @@ que se vê para estudar os atrasos; **os pedidos saem do Supabase, nunca dos tel
 * **Por saber**: se as linhas 794/797/798 dão previsão (só a 799 foi vista em direto, às 09:11); quanto dura a sessão
   do lado deles; a 796 não é coberta (erro nos dados oficiais). Uso alargado precisa de autorização da Barraqueiro
   Oeste / Card4B.
+
+## 2.11 — ida e volta (feito em 2026-12-05)
+Pedido do utilizador: opção de ida e volta; a volta parte do sítio para onde se vai, regressa ao sítio de onde se
+partiu e as opções são sugeridas pela hora a que se conta voltar (hora de partida).
+* Painel de viagem do mapa (`ui/MapScreen.kt`, `TripPanel`): três modos, **Sair agora / ⏰ Sair às… / ⏰ Chegar às…**
+  (`departAt`; `TutViewModel.planTrip(…, departAt)`). Com uma opção escolhida aparece **↩ Ida e volta**: mostra
+  "Voltar às HH:MM" (por omissão 1 h depois de chegar, ao quarto de hora: `MapTrip.defaultReturn`) e as opções de
+  regresso do destino até à posição atual (`TutViewModel.planReturn`), só para consulta.
+* Com OK (missão, a pé ou amanhã) a volta fica guardada no telemóvel (`PlannedReturn` em `UserStore`, chave
+  `planned_return`: dia, hora, nome do destino, coordenadas do ponto de partida). No dia, sem missão ativa nem painel
+  aberto, o mapa mostra a barra **↩ Volta de X · Sair às HH:MM** (`ReturnBar`) com "Ver opções", que abre o painel para o
+  ponto de partida em modo "Sair às HH:MM" (ou "Sair agora" se a hora já passou). Começar a missão de volta, confirmar
+  a pé ou ✕ apaga a volta guardada. Não há aviso automático à hora da volta (usa-se "🔔 Avisar para sair" no painel).
+* **Tempo real, mais rigor**: o servidor passa a dar `sched` (hora de horário oficial da passagem prevista: a que
+  estava nessa posição da lista, a contar do fim, no último pedido do dia em que ainda era horário; coluna
+  `rt_observations.sched_min`, migração `tut_tempo_real_rpc4`). Atraso = `eta − sched`; sem `sched`, a app usa a
+  posição na lista (pode falhar ~3 min nas paragens onde o autocarro passa duas vezes por volta e a lista oficial só
+  tem uma hora). **Visto em direto em 2026-12-05 às 12:04–12:07: linha 797, veículo 264** (o mesmo da 799 das 09:00:
+  parece haver só alguns autocarros com localização, e mudam de linha), Sarge previsto 12:21 para horário oficial
+  12:18 (+3 min). Para estudar atrasos: `select line, stop_id, eta_min - sched_min from rt_observations where sched_min is not null`.
+* **Testes do ecrã** (`app/src/test/java/pt/tut/app/MapPanelTest.kt`): abre a app, abre o painel, liga a ida e volta,
+  confirma, vê a barra da volta e abre as opções — a ler e a tocar na árvore de semântica do Compose (as regras de
+  teste normais nunca ficam "idle" por causa do mapa). 83 testes no total (`core` + `app`).
+* Não testado num telemóvel por mim.
 
 ## Distribuição em `nelsonma/tut-modo-rota` (feito em 2026-12-04, versão 2.8)
 * Repositório público só de distribuição (ramo `main`): `TUT-Modo-Rota.apk`, `tut_data.json`, `version.json`, README.

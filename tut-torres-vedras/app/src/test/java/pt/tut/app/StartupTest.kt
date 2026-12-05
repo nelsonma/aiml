@@ -71,4 +71,28 @@ class StartupTest {
             sc.onActivity { assertNotNull(it) }
         }
     }
+
+    /** Ida e volta pelo ViewModel: planear a ida para amanhã às 9h, ver as opções de volta e guardar a volta. */
+    @Test fun roundTripIsPlannedAndSaved() {
+        val vm = TutViewModel(app)
+        idle(); Thread.sleep(1500); idle(2)
+        val data = vm.transit.value!!
+        val home = data.stops.getValue("HILAR"); val arena = data.stops.getValue("ARENA")
+        LocationBus.location.value = android.location.Location("test").apply { latitude = home.lat; longitude = home.lon; accuracy = 5f; time = System.currentTimeMillis() }
+        val go = vm.planTrip(arena.lat, arena.lon, "ARENA", null, 1, departAt = 9 * 60)!!
+        val out = go.options.first { !it.isWalk }
+        org.junit.Assert.assertTrue(out.leaveAt >= 9 * 60)
+        val backAt = pt.tut.core.MapTrip.defaultReturn(out.arriveAt)
+        val back = vm.planReturn(arena.lat, arena.lon, backAt, 1)!!
+        org.junit.Assert.assertTrue(back.message, back.options.isNotEmpty() && back.options.all { it.leaveAt >= backAt })
+        vm.savePlannedReturn("Arena Shopping", backAt, 1)
+        val pr = vm.plannedReturn.value!!
+        org.junit.Assert.assertEquals(java.time.LocalDate.now().toEpochDay() + 1, pr.epochDay)
+        org.junit.Assert.assertEquals(backAt, pr.departAt)
+        org.junit.Assert.assertEquals(home.lat, pr.toLat, 1e-9)
+        // fica guardada no telemóvel
+        org.junit.Assert.assertEquals(pr, UserStore.get(app).plannedReturn.value)
+        vm.clearPlannedReturn()
+        org.junit.Assert.assertNull(vm.plannedReturn.value)
+    }
 }

@@ -224,7 +224,7 @@ class Backend(
         fun obs(e: JsonObject, l: String?, st: String?, atSec: Long): LiveObs? {
             val eta = e.optInt("eta") ?: return null
             return LiveObs(l ?: return null, st ?: return null, eta, e.optInt("back") ?: return null, e.optInt("next"),
-                e.str("vehicle"), e.dbl("lat"), e.dbl("lon"), atSec)
+                e.str("vehicle"), e.dbl("lat"), e.dbl("lon"), atSec, e.optInt("sched"))
         }
         val out = ArrayList<LiveObs>()
         (o["recent"] as? JsonArray)?.forEach { e ->

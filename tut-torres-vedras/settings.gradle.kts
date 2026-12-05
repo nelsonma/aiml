@@ -9,8 +9,8 @@ dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         if (System.getenv("CORE_ONLY") == null) google()
-        // espelho do Maven Central mantido pela Google: o original limita os ficheiros grandes (Robolectric)
-        maven("https://maven-central.storage-download.googleapis.com/maven2/") { content { includeGroup("org.robolectric") } }
+        // espelho do Maven Central mantido pela Google, antes do original (que limita os pedidos: devolve 429)
+        maven("https://maven-central.storage-download.googleapis.com/maven2/")
         mavenCentral()
     }
 }

@@ -10,6 +10,7 @@ import pt.tut.core.GameState
 import pt.tut.core.DelayModel
 import pt.tut.core.HistoryEntry
 import pt.tut.core.OnlineSession
+import pt.tut.core.PlannedReturn
 import pt.tut.core.StopDelay
 import pt.tut.core.Profile
 import pt.tut.core.UserData
@@ -84,6 +85,17 @@ class UserStore private constructor(context: Context) {
         prefs.edit().putString(KEY_DELAYS, json.encodeToString(delaySerializer, list)).putLong(KEY_DELAYS_DAY, epochDay).apply()
     }
 
+    private val _plannedReturn = MutableStateFlow(
+        prefs.getString(KEY_RETURN, null)?.let { runCatching { json.decodeFromString(PlannedReturn.serializer(), it) }.getOrNull() }
+    )
+    /** Volta guardada numa "ida e volta" (nulo = nenhuma). */
+    val plannedReturn: StateFlow<PlannedReturn?> = _plannedReturn.asStateFlow()
+
+    fun setPlannedReturn(p: PlannedReturn?) {
+        _plannedReturn.value = p
+        prefs.edit().apply { if (p == null) remove(KEY_RETURN) else putString(KEY_RETURN, json.encodeToString(PlannedReturn.serializer(), p)) }.apply()
+    }
+
     private val _notifications = MutableStateFlow(prefs.getBoolean(KEY_NOTIF, true))
     val notificationsEnabled: StateFlow<Boolean> = _notifications.asStateFlow()
 
@@ -141,6 +153,7 @@ class UserStore private constructor(context: Context) {
         private const val KEY_ONLINE = "online_session"
         private const val KEY_DELAYS = "stop_delays"
         private const val KEY_DELAYS_DAY = "stop_delays_day"
+        private const val KEY_RETURN = "planned_return"
         private const val MAX_HISTORY = 400
 
         @Volatile private var instance: UserStore? = null

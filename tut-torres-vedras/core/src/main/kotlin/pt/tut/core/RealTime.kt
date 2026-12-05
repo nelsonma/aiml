@@ -18,10 +18,12 @@ import java.time.ZoneId
  * @param next hora de horário que vem a seguir na lista oficial (nulo = não há mais hoje)
  * @param back quantas posições antes de [next] está esta previsão (1 = imediatamente antes)
  * @param atSec quando foi vista (segundos Unix)
+ * @param sched hora de horário oficial desta passagem, quando o servidor a conhece (o atraso é [eta] − [sched])
  */
 data class LiveObs(
     val line: String, val stopId: String, val eta: Int, val back: Int, val next: Int?,
     val vehicle: String? = null, val lat: Double? = null, val lon: Double? = null, val atSec: Long = 0,
+    val sched: Int? = null,
 )
 
 /** Atraso em direto de uma viagem (volta): visto na paragem [stopId], onde devia passar às [scheduled] e passa às [eta]. */
@@ -63,7 +65,17 @@ object RealTime {
     fun match(data: TransitData, dayType: DayType, o: LiveObs): TripDelay? {
         val line = data.lines.values.firstOrNull { it.shortName == o.line } ?: return null
         val s = passes(data, line.id, o.stopId, dayType)
-        if (s.isEmpty() || o.back < 1) return null
+        if (s.isEmpty()) return null
+        if (o.sched != null) {
+            // o servidor sabe a hora de horário oficial: a volta é a da nossa passagem mais próxima dessa hora
+            // (nas paragens onde o autocarro passa duas vezes por volta, ambas são da mesma volta)
+            val (trip, scheduled) = s.minByOrNull { Math.abs(it.second - o.sched) } ?: return null
+            val delay = o.eta - o.sched
+            if (Math.abs(scheduled - o.sched) > SCHEDULE_TOLERANCE || delay !in MIN_DELAY..MAX_DELAY) return null
+            return TripDelay(trip.id, delay, o.stopId, scheduled, o.eta, o.vehicle, o.lat, o.lon, o.atSec)
+        }
+        // sem a hora oficial: pela posição na lista (pode falhar uns 3 min onde a lista oficial só tem uma passagem por volta)
+        if (o.back < 1) return null
         val anchor = if (o.next == null) s.size else {
             val i = s.indices.minByOrNull { Math.abs(s[it].second - o.next) } ?: return null
             if (Math.abs(s[i].second - o.next) > SCHEDULE_TOLERANCE) return null

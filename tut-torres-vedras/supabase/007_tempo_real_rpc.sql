@@ -5,8 +5,9 @@
 --
 --   select public.rt_live('799', 'ARENA');   -- pede essa paragem+linha (se não estiver em cache) e devolve também "recent"
 --   select public.rt_live();                 -- só o que foi visto em direto nos últimos 50 min (não faz pedidos fora)
--- Resposta: { enabled, at, mapped, ok, busy, live: [{eta, back, next, vehicle, lat, lon}], planned: [min],
---             recent: [{line, stop, eta, back, next, vehicle, lat, lon, at}] }
+-- Resposta: { enabled, at, mapped, ok, busy, live: [{eta, sched, back, next, tail, vehicle, lat, lon}], planned: [min],
+--             recent: [{line, stop, eta, sched, back, next, vehicle, lat, lon, at}] }
+--   "sched" é a hora de horário oficial dessa passagem (nulo se ainda não foi vista como horário hoje): atraso = eta - sched.
 --   eta/planned/next: minutos desde a meia-noite (hora de Lisboa); "next" é a hora de horário que vem a seguir na lista
 --   oficial e "back" quantas posições antes dela está a previsão: a app usa-os para saber a que passagem corresponde.
 
@@ -14,10 +15,13 @@ create extension if not exists http with schema extensions;
 
 alter table public.rt_observations add column if not exists back int;
 alter table public.rt_observations add column if not exists next_planned int;
+-- hora de horário oficial dessa passagem, quando se sabe (atraso = eta_min - sched_min)
+alter table public.rt_observations add column if not exists sched_min int;
 
 -- Lê a lista de horas devolvida pelo motor oficial (botões <input value="HH:MM">, pela ordem do horário).
 -- Os botões com MarkETA('veículo', lat, lon) são previsões em direto; os outros são horas de horário.
--- "next" é a hora de horário que vem a seguir na lista e "back" quantas posições antes dela está a previsão.
+-- "next" é a hora de horário que vem a seguir na lista e "back" quantas posições antes dela está a previsão;
+-- "tail" é a posição a contar do fim da lista (1 = último autocarro do dia), que identifica a passagem ao longo do dia.
 create or replace function public.rt_parse(p_html text)
 returns jsonb
 language plpgsql immutable
@@ -43,7 +47,7 @@ begin
     else
       v_j := v_i + 1;
       while v_j < v_n and (v_items -> v_j ->> 'live')::boolean loop v_j := v_j + 1; end loop;
-      v_live := v_live || jsonb_build_object('eta', v_it -> 't', 'back', v_j - v_i,
+      v_live := v_live || jsonb_build_object('eta', v_it -> 't', 'back', v_j - v_i, 'tail', v_n - v_i,
                                              'next', case when v_j < v_n then v_items -> v_j -> 't' end,
                                              'vehicle', v_it -> 'vehicle', 'lat', v_it -> 'lat', 'lon', v_it -> 'lon');
     end if;
@@ -128,11 +132,22 @@ begin
           end loop;
           if length(coalesce(v_d, '')) > 1 then
             v_it := rt_parse(split_part(v_d, '||', 1));
-            v_live := v_it -> 'live';
+            -- hora de horário oficial de cada previsão ("sched"): a que estava nessa posição da lista (a contar do fim)
+            -- no último pedido de hoje em que essa passagem ainda aparecia como horário. Atraso = eta - sched.
+            select coalesce(jsonb_agg(l || jsonb_build_object('sched', (
+                     select case when f.planned[array_length(f.planned, 1) - (l ->> 'tail')::int + 1] between (l ->> 'eta')::int - 60 and (l ->> 'eta')::int + 5
+                                 then f.planned[array_length(f.planned, 1) - (l ->> 'tail')::int + 1] end
+                     from rt_fetches f
+                     where f.line = p_line and f.off_stop_id = m.off_stop_id and f.ok
+                       and f.at > clock_timestamp() - interval '20 hours'
+                       and (f.at at time zone 'Europe/Lisbon')::date = (clock_timestamp() at time zone 'Europe/Lisbon')::date
+                       and array_length(f.planned, 1) >= (l ->> 'tail')::int
+                     order by f.at desc limit 1)) order by ord), '[]'::jsonb)
+              into v_live from jsonb_array_elements(v_it -> 'live') with ordinality as t(l, ord);
             select coalesce(array_agg(x::int), '{}') into v_planned from jsonb_array_elements_text(v_it -> 'planned') x;
-            insert into rt_observations(line, stop_id, off_stop_id, eta_min, vehicle, lat, lon, back, next_planned)
+            insert into rt_observations(line, stop_id, off_stop_id, eta_min, vehicle, lat, lon, back, next_planned, sched_min)
               select p_line, p_stop, m.off_stop_id, (l ->> 'eta')::int, l ->> 'vehicle', (l ->> 'lat')::float8, (l ->> 'lon')::float8,
-                     (l ->> 'back')::int, (l ->> 'next')::int
+                     (l ->> 'back')::int, (l ->> 'next')::int, (l ->> 'sched')::int
               from jsonb_array_elements(v_live) l;
           end if;
           insert into rt_cache(key, fetched_at, payload)
@@ -151,7 +166,7 @@ begin
 
   -- o que foi visto em direto há pouco (a observação mais recente de cada passagem: linha, paragem, veículo e posição no horário)
   v_out := v_out || jsonb_build_object('recent', coalesce((
-    select jsonb_agg(jsonb_build_object('line', o.line, 'stop', o.stop_id, 'eta', o.eta_min, 'back', o.back, 'next', o.next_planned,
+    select jsonb_agg(jsonb_build_object('line', o.line, 'stop', o.stop_id, 'eta', o.eta_min, 'back', o.back, 'next', o.next_planned, 'sched', o.sched_min,
                                         'vehicle', o.vehicle, 'lat', o.lat, 'lon', o.lon, 'at', extract(epoch from o.observed_at)::bigint))
     from (select distinct on (line, stop_id, vehicle, next_planned, back) * from rt_observations
           where observed_at > clock_timestamp() - interval '50 minutes'

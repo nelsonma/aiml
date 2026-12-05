@@ -204,4 +204,24 @@ class MapTripTest {
         val term = data.stops.getValue("TERM")
         assertTrue(Geo.distanceMeters(term.lat, term.lon, early[0].lat, early[0].lon) < 300)
     }
+
+    /** Ida e volta: Hilarião → Arena de manhã e, para a volta, do Arena para o Hilarião a partir da hora indicada. */
+    @Test fun roundTripSuggestsTheWayBackAfterTheChosenTime() {
+        val home = data.stops.getValue("HILAR"); val arena = data.stops.getValue("ARENA")
+        val go = MapTrip.plan(data, planner, home.lat, home.lon, arena.lat, arena.lon, "ARENA", null, DayType.WEEKDAY, 9 * 60)
+        val out = go.options.first { !it.isWalk }
+        val backAt = MapTrip.defaultReturn(out.arriveAt)
+        assertTrue(backAt >= out.arriveAt + 60 && backAt % 15 == 0 && backAt < out.arriveAt + 76)
+        assertEquals(23 * 60 + 45, MapTrip.defaultReturn(23 * 60 + 30))
+        // a volta: do Arena para o ponto de partida (um ponto qualquer, não uma paragem), a sair a partir de backAt
+        val back = MapTrip.plan(data, planner, arena.lat, arena.lon, home.lat, home.lon, null, null, DayType.WEEKDAY, backAt)
+        assertTrue(back.options.isNotEmpty(), back.message)
+        assertTrue(back.options.all { it.leaveAt >= backAt })
+        val j = assertNotNull(back.options.first { !it.isWalk }.journey)
+        assertTrue(Geo.distanceMeters(arena.lat, arena.lon, data.stops.getValue(j.boardingStopId).lat, data.stops.getValue(j.boardingStopId).lon) < 400)
+        assertTrue(Geo.distanceMeters(home.lat, home.lon, data.stops.getValue(j.alightingStopId).lat, data.stops.getValue(j.alightingStopId).lon) < 800)
+        // "Sair às 15:00": nada antes dessa hora
+        val later = MapTrip.plan(data, planner, home.lat, home.lon, arena.lat, arena.lon, "ARENA", null, DayType.WEEKDAY, 15 * 60)
+        assertTrue(later.options.isNotEmpty() && later.options.all { it.leaveAt >= 15 * 60 })
+    }
 }

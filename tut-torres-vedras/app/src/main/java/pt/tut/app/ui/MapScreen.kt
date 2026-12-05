@@ -12,6 +12,7 @@ import android.view.MotionEvent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -99,6 +100,13 @@ fun MapHome(vm: TutViewModel, data: TransitData, requestLocation: () -> Unit, on
     var target by remember { mutableStateOf<MapTarget?>(null) }
     var targetName by remember { mutableStateOf<String?>(null) }
     var arriveBy by remember { mutableStateOf<Int?>(null) }
+    var departAt by remember { mutableStateOf<Int?>(null) }
+    // ida e volta: hora a que conta voltar (nulo = sugerida) e se o painel aberto é o da volta guardada
+    var roundTrip by remember { mutableStateOf(false) }
+    var returnAt by remember { mutableStateOf<Int?>(null) }
+    val plannedReturn by vm.plannedReturn.collectAsStateWithLifecycle()
+    // o painel aberto é o da volta guardada (destino = ponto de onde se partiu)
+    val openedReturn = plannedReturn?.let { pr -> target?.let { it.stopId == null && it.lat == pr.toLat && it.lon == pr.toLon } } == true
     var dayOffset by remember { mutableIntStateOf(0) }
     var selectedIdx by remember { mutableIntStateOf(0) }
     var busInfo by remember { mutableStateOf<BusPosition?>(null) }
@@ -116,16 +124,26 @@ fun MapHome(vm: TutViewModel, data: TransitData, requestLocation: () -> Unit, on
     }
     // ao começar uma missão, fecha o painel para mostrar a barra da missão
     val activeKey = game.active?.let { it.firstTripId + it.departure }
-    LaunchedEffect(activeKey) { if (activeKey != null) { target = null; arriveBy = null; dayOffset = 0 } }
+    fun closePanel() { target = null; arriveBy = null; departAt = null; dayOffset = 0; roundTrip = false; returnAt = null; follow = true }
+    LaunchedEffect(activeKey) {
+        if (activeKey != null) { if (openedReturn) vm.clearPlannedReturn(); closePanel() }
+    }
+    LaunchedEffect(target) { roundTrip = false; returnAt = null }
     val hasLoc = loc != null
-    val result: TripResult? = remember(target, arriveBy, dayOffset, hasLoc, data) {
-        target?.let { t -> vm.planTrip(t.lat, t.lon, t.stopId, arriveBy, dayOffset) }
+    val result: TripResult? = remember(target, arriveBy, departAt, dayOffset, hasLoc, data) {
+        target?.let { t -> vm.planTrip(t.lat, t.lon, t.stopId, arriveBy, dayOffset, departAt) }
     }
     LaunchedEffect(result) { selectedIdx = 0 }
     val selected = result?.options?.getOrNull(selectedIdx)
     // opção confirmada com "OK": o painel encolhe para uma barra e o percurso fica no mapa
     var confirmed by remember { mutableStateOf(false) }
-    LaunchedEffect(target, arriveBy, dayOffset) { confirmed = false }
+    LaunchedEffect(target, arriveBy, departAt, dayOffset) { confirmed = false }
+    // ida e volta: opções para regressar do destino ao sítio onde estou, a sair à hora indicada
+    val returnTime = returnAt ?: selected?.let { MapTrip.defaultReturn(it.arriveAt) }
+    val returnResult: TripResult? = remember(target, roundTrip, returnTime, dayOffset, hasLoc, data) {
+        val t = target
+        if (roundTrip && t != null && returnTime != null) vm.planReturn(t.lat, t.lon, returnTime, dayOffset) else null
+    }
     // tempo real: se o autocarro da opção à vista estiver para passar, pergunta-se por ele (o servidor é que pergunta à Barraqueiro)
     LaunchedEffect(selected, dayOffset, nowMin) { vm.watchLive(selected?.journey?.takeIf { dayOffset == 0 }) }
 
@@ -337,17 +355,31 @@ fun MapHome(vm: TutViewModel, data: TransitData, requestLocation: () -> Unit, on
                     destName = targetName ?: target!!.stopId?.let { data.stops[it]?.name } ?: result?.destStopId?.let { data.stops[it]?.name } ?: "destino",
                     tomorrow = dayOffset == 1,
                     onChange = { confirmed = false },
-                    onClose = { target = null; arriveBy = null; dayOffset = 0; follow = true },
+                    onClose = { closePanel() },
                 )
                 target != null -> TripPanel(
                     vm, data, target!!, targetName, result, selectedIdx, { selectedIdx = it },
                     arriveBy, { arriveBy = it }, dayOffset, { dayOffset = it }, live,
+                    departAt = departAt, setDepartAt = { departAt = it },
+                    roundTrip = roundTrip.takeIf { !openedReturn }, setRoundTrip = { roundTrip = it },
+                    returnTime = returnTime, setReturnAt = { returnAt = it }, returnResult = returnResult,
                     favorite = target!!.stopId in user.favoriteStopIds, hasLocation = hasLoc,
                     requestLocation = requestLocation, nowMin = nowMin,
-                    onConfirm = { confirmed = true; follow = true },
-                    onClose = { target = null; arriveBy = null; dayOffset = 0; follow = true },
+                    onConfirm = { if (openedReturn) vm.clearPlannedReturn(); confirmed = true; follow = true },
+                    onClose = { closePanel() },
                 )
                 game.active != null && !Game.isExpired(game.active!!, now.toLocalDate(), nowMin) -> MissionBar(vm, data, game.active!!, nowMin, live)
+                plannedReturn?.takeIf { it.epochDay == now.toLocalDate().toEpochDay() } != null -> ReturnBar(
+                    plannedReturn!!, nowMin,
+                    onOpen = {
+                        val pr = plannedReturn!!
+                        vm.showOnMap(null)
+                        target = MapTarget(pr.toLat, pr.toLon, null); targetName = "Volta"
+                        arriveBy = null; dayOffset = 0; departAt = pr.departAt.takeIf { it > nowMin }
+                        busInfo = null
+                    },
+                    onDismiss = { vm.clearPlannedReturn() },
+                )
                 journey != null -> Card(Modifier.padding(10.dp).fillMaxWidth()) {
                     val jj = journey!!
                     Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -404,6 +436,23 @@ private fun ChosenBar(data: TransitData, o: TripOption, destName: String, tomorr
 }
 
 /** Missão ativa no mapa: estado detetado pelo GPS. */
+/** Volta guardada numa ida e volta: lembra a hora e abre as opções de regresso. */
+@Composable
+private fun ReturnBar(pr: PlannedReturn, nowMin: Int, onOpen: () -> Unit, onDismiss: () -> Unit) {
+    Card(Modifier.padding(10.dp).fillMaxWidth().border(2.dp, Neon.Cyan, RoundedCornerShape(12.dp)), colors = glassCard()) {
+        Row(Modifier.padding(start = 12.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("↩ Volta de ${pr.fromName}", fontWeight = FontWeight.Bold, maxLines = 1)
+                val wait = pr.departAt - nowMin
+                Text(if (wait > 0) "Sair às ${formatTime(pr.departAt)} (daqui a ${if (wait >= 60) "${wait / 60} h ${wait % 60} min" else "$wait min"})"
+                    else "Era para sair às ${formatTime(pr.departAt)}: veja os próximos autocarros.", style = MaterialTheme.typography.bodySmall)
+            }
+            TextButton(onClick = onOpen) { Text("Ver opções") }
+            TextButton(onClick = onDismiss) { Text("✕") }
+        }
+    }
+}
+
 @Composable
 private fun MissionBar(vm: TutViewModel, data: TransitData, m: ActiveMission, nowMin: Int, live: LiveDelays) {
     Card(Modifier.padding(10.dp).fillMaxWidth().border(2.dp, Neon.Pink, RoundedCornerShape(12.dp))) {
@@ -471,9 +520,12 @@ private fun TripPanel(
     vm: TutViewModel, data: TransitData, target: MapTarget, placeName: String?, result: TripResult?,
     selectedIdx: Int, onSelect: (Int) -> Unit,
     arriveBy: Int?, setArriveBy: (Int?) -> Unit, dayOffset: Int, setDayOffset: (Int) -> Unit, live: LiveDelays,
+    departAt: Int?, setDepartAt: (Int?) -> Unit,
+    /** Ida e volta: nulo = não oferecer (é o painel da própria volta). */
+    roundTrip: Boolean?, setRoundTrip: (Boolean) -> Unit, returnTime: Int?, setReturnAt: (Int) -> Unit, returnResult: TripResult?,
     favorite: Boolean, hasLocation: Boolean, requestLocation: () -> Unit, nowMin: Int, onConfirm: () -> Unit, onClose: () -> Unit,
 ) {
-    var pickTime by remember { mutableStateOf(false) }
+    var pickTime by remember { mutableStateOf(Pick.NONE) }
     var showDeps by remember(target) { mutableStateOf(false) }
     val start = LocalStartMission.current
     val stop = target.stopId?.let { data.stops[it] }
@@ -493,12 +545,14 @@ private fun TripPanel(
             }
             val sel = result?.options?.getOrNull(selectedIdx)
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                FilterChip(selected = arriveBy == null, onClick = { setArriveBy(null); setDayOffset(0) }, label = { Text("Sair agora") })
-                FilterChip(selected = arriveBy != null, onClick = { pickTime = true },
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                FilterChip(selected = arriveBy == null && departAt == null, onClick = { setArriveBy(null); setDepartAt(null); setDayOffset(0) }, label = { Text("Sair agora") })
+                FilterChip(selected = departAt != null && arriveBy == null, onClick = { pickTime = Pick.DEPART },
+                    label = { Text(departAt?.takeIf { arriveBy == null }?.let { "Sair às ${formatTime(it)}" } ?: "⏰ Sair às…") })
+                FilterChip(selected = arriveBy != null, onClick = { pickTime = Pick.ARRIVE },
                     label = { Text(arriveBy?.let { "Chegar às ${formatTime(it)}" } ?: "⏰ Chegar às…") })
             }
-            if (arriveBy != null) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (arriveBy != null || departAt != null) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 FilterChip(selected = dayOffset == 0, onClick = { setDayOffset(0) }, label = { Text("Hoje") })
                 FilterChip(selected = dayOffset == 1, onClick = { setDayOffset(1) }, label = { Text("Amanhã") })
             }
@@ -510,8 +564,29 @@ private fun TripPanel(
             result?.options?.forEachIndexed { i, o ->
                 OptionRow(data, o, i == selectedIdx, nowMin.takeIf { dayOffset == 0 }, live.takeIf { dayOffset == 0 }) { onSelect(i) }
             }
+            // ida e volta: a que horas conta voltar e as opções para regressar daqui ao sítio onde está agora
+            val returnOk = sel != null && returnTime != null && returnTime > sel.arriveAt
+            if (roundTrip != null && sel != null) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    FilterChip(selected = roundTrip, onClick = { setRoundTrip(!roundTrip) }, label = { Text("↩ Ida e volta") })
+                    if (roundTrip && returnTime != null)
+                        FilterChip(selected = true, onClick = { pickTime = Pick.RETURN }, label = { Text("Voltar às ${formatTime(returnTime)}") })
+                }
+                if (roundTrip && returnTime != null) {
+                    if (!returnOk) Text("A hora da volta tem de ser depois de chegar (${formatTime(sel.arriveAt)}).",
+                        style = MaterialTheme.typography.bodySmall, color = Neon.Pink)
+                    else {
+                        Text("Volta: sair de $destName a partir das ${formatTime(returnTime)}", style = MaterialTheme.typography.labelLarge,
+                            color = Neon.Cyan, modifier = Modifier.padding(top = 2.dp))
+                        returnResult?.message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                        returnResult?.options?.forEach { o -> OptionRow(data, o, false, null, null, null) }
+                        Text("Com OK a volta fica guardada: no dia, o mapa mostra “↩ Volta” para ver os autocarros de regresso.",
+                            style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.7f))
+                    }
+                }
+            }
             val routineStop = stop?.id ?: result?.destStopId
-            if (routineStop != null && result?.options?.isNotEmpty() == true) {
+            if (routineStop != null && roundTrip != null && result?.options?.isNotEmpty() == true) {
                 TextButton(onClick = {
                     vm.saveRoutine(Routine(
                         id = java.util.UUID.randomUUID().toString(),
@@ -544,25 +619,38 @@ private fun TripPanel(
             // confirmar a opção escolhida: de autocarro hoje começa a missão; a pé (ou para amanhã) fixa o percurso no mapa
             if (sel != null) {
                 val j = sel.journey
+                val returnOk = roundTrip == true && returnTime != null && returnTime > sel.arriveAt
+                val saveReturn = { if (returnOk) vm.savePlannedReturn(destName, returnTime!!, dayOffset) }
                 if (j != null && start != null && dayOffset == 0)
-                    Button(onClick = { start(j, destName, arriveBy) }, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) { Text("✓ OK · começar missão") }
-                else Button(onClick = onConfirm, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) { Text("✓ OK") }
+                    Button(onClick = { saveReturn(); start(j, destName, arriveBy) }, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) { Text("✓ OK · começar missão") }
+                else Button(onClick = { saveReturn(); onConfirm() }, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) { Text("✓ OK") }
                 if (dayOffset == 1 || sel.leaveAt - 2 > nowMin) OutlinedButton(onClick = { vm.remindTrip(sel, destName, dayOffset) }) { Text("🔔 Avisar para sair") }
             }
         }
     }
-    if (pickTime) TimePickerDialog(arriveBy ?: ((nowMin + 60) / 15 * 15).coerceAtMost(23 * 60 + 45),
-        onPick = { setArriveBy(it); if (dayOffset == 0 && it <= nowMin) setDayOffset(1); pickTime = false },
-        onDismiss = { pickTime = false })
+    val soon = ((nowMin + 60) / 15 * 15).coerceAtMost(23 * 60 + 45)
+    when (pickTime) {
+        Pick.ARRIVE -> TimePickerDialog(arriveBy ?: soon,
+            onPick = { setArriveBy(it); setDepartAt(null); if (dayOffset == 0 && it <= nowMin) setDayOffset(1); pickTime = Pick.NONE },
+            onDismiss = { pickTime = Pick.NONE })
+        Pick.DEPART -> TimePickerDialog(departAt ?: soon,
+            onPick = { setDepartAt(it); setArriveBy(null); if (dayOffset == 0 && it <= nowMin) setDayOffset(1); pickTime = Pick.NONE },
+            onDismiss = { pickTime = Pick.NONE })
+        Pick.RETURN -> TimePickerDialog(returnTime ?: soon, onPick = { setReturnAt(it); pickTime = Pick.NONE }, onDismiss = { pickTime = Pick.NONE })
+        Pick.NONE -> {}
+    }
 }
 
+/** Que hora está a ser escolhida no painel. */
+private enum class Pick { NONE, ARRIVE, DEPART, RETURN }
+
 @Composable
-private fun OptionRow(data: TransitData, o: TripOption, selected: Boolean, nowMin: Int?, live: LiveDelays?, onClick: () -> Unit) {
+private fun OptionRow(data: TransitData, o: TripOption, selected: Boolean, nowMin: Int?, live: LiveDelays?, onClick: (() -> Unit)?) {
     val shape = RoundedCornerShape(12.dp)
     Column(Modifier.padding(vertical = 3.dp).fillMaxWidth().clip(shape)
         .background(if (selected) Neon.Cyan.copy(alpha = 0.16f) else Color.Transparent)
         .border(if (selected) 2.dp else 1.dp, if (selected) Neon.Cyan else Color.White.copy(alpha = 0.15f), shape)
-        .clickable(onClick = onClick).padding(10.dp)) {
+        .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             val j = o.journey
             if (j == null) Text("🚶 A pé", fontWeight = FontWeight.Bold, modifier = Modifier.padding(end = 8.dp))

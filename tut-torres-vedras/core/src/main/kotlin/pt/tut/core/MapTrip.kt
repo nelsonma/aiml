@@ -27,6 +27,9 @@ object MapTrip {
     /** Ir a pé só é proposto até aqui. */
     const val MAX_WALK_MIN = 45
 
+    /** Hora sugerida para a volta: uma hora depois de chegar, arredondada ao quarto de hora seguinte (no máximo 23:45). */
+    fun defaultReturn(arriveAt: Int): Int = ((arriveAt + 60 + 14) / 15 * 15).coerceAtMost(23 * 60 + 45)
+
     /**
      * @param toStopId paragem tocada (ou nulo para um ponto qualquer: usa as paragens mais próximas)
      * @param arriveBy hora a que quer chegar; nulo = sair agora (as 3 que chegam mais cedo)
