@@ -48,6 +48,18 @@ Atualizado em 2026-12-04, versão **2.9** publicada.
   com o mesmo nome), Sarge – Quinta Vale d'Amor (368 m), Arneiros (280 m), Rua António Leal D'Ascenção (145 m).
   Nada foi alterado nos dados da app.
 
+## Tempo real: amostragem automática e primeira descoberta (5/12/2026)
+
+* O servidor passou a recolher sozinho o tempo real (pg_cron, `rt_sample_tick`, ver `supabase/008_tempo_real_amostra.sql`
+  e `docs/DADOS.md`), até 19/12/2026, para perceber que autocarros aparecem em direto, quando, e quanto atrasam.
+* **Descoberta (797, veículo 264, sábado 12:29–12:33):** o motor oficial perdeu o autocarro (posição parada em Jardins
+  de Arenes durante minutos) e passou a mostrar a **hora atual** como previsão em todas as paragens, até nas já
+  passadas. Antes disso (12:04–12:07) a posição e as previsões batiam certo (2 a 4 min de atraso).
+  Por isso: o servidor já não dá à app previsões iguais à hora atual (ficam só em `rt_observations`, para estudo),
+  e a app também as ignora (a partir da próxima versão; a 2.11 fica protegida pelo servidor).
+* A posição GPS comparada com o horário parece ser melhor medida do atraso do que a previsão oficial — a confirmar
+  com os dados da amostragem.
+
 ## 2.10 — tempo real experimental (feito em 2026-12-05)
 Pedido do utilizador: durante o piloto, quando alguém cria uma missão para agora, saber logo o atraso; aplicar o
 atraso ao resto dessa volta do autocarro (a volta seguinte volta ao horário, porque acerta no Terminal); guardar o

@@ -57,7 +57,8 @@ end $$;
 
 revoke all on function public.rt_parse(text) from public, anon, authenticated;
 
-create or replace function public.rt_live(p_line text default null, p_stop text default null)
+-- O trabalho todo (sem verificar quem chama): só para uso interno — rt_live (a app) e rt_sample (amostragem, ver 008).
+create or replace function public.rt_live_core(p_line text default null, p_stop text default null)
 returns jsonb
 language plpgsql security definer
 set search_path = public, extensions
@@ -81,10 +82,9 @@ declare
   v_it      jsonb;
   v_live    jsonb := '[]'::jsonb;
   v_planned int[] := '{}';
+  v_seen    int := 0;
+  v_nowmin  int;
 begin
-  if auth.uid() is null or not exists (select 1 from profiles where id = auth.uid()) then
-    raise exception 'Só para quem entrou na classificação' using errcode = 'TUT02';
-  end if;
   select * into st from rt_settings where id = 1;
   v_out := jsonb_build_object('enabled', coalesce(st.enabled, false), 'at', extract(epoch from clock_timestamp())::bigint,
                               'live', '[]'::jsonb, 'planned', '[]'::jsonb, 'recent', '[]'::jsonb);
@@ -149,16 +149,24 @@ begin
               select p_line, p_stop, m.off_stop_id, (l ->> 'eta')::int, l ->> 'vehicle', (l ->> 'lat')::float8, (l ->> 'lon')::float8,
                      (l ->> 'back')::int, (l ->> 'next')::int, (l ->> 'sched')::int
               from jsonb_array_elements(v_live) l;
+            v_seen := jsonb_array_length(v_live);
+            -- Uma "previsão" igual à hora atual (ou anterior) não é previsão: quando o motor oficial perde o autocarro
+            -- de vista, mostra a hora atual em todas as paragens, até nas que ele já passou. Fica guardada em
+            -- rt_observations (para estudo), mas não é dada à app.
+            v_nowmin := extract(hour from clock_timestamp() at time zone 'Europe/Lisbon')::int * 60
+                      + extract(minute from clock_timestamp() at time zone 'Europe/Lisbon')::int;
+            select coalesce(jsonb_agg(l order by ord), '[]'::jsonb) into v_live
+              from jsonb_array_elements(v_live) with ordinality as t(l, ord) where (l ->> 'eta')::int > v_nowmin;
           end if;
           insert into rt_cache(key, fetched_at, payload)
             values (v_key, clock_timestamp(), jsonb_build_object('live', v_live, 'planned', to_jsonb(v_planned)))
             on conflict (key) do update set fetched_at = excluded.fetched_at, payload = excluded.payload;
         exception when others then
-          v_ok := false; v_live := '[]'::jsonb; v_planned := '{}';
+          v_ok := false; v_live := '[]'::jsonb; v_planned := '{}'; v_seen := 0;
           raise warning 'rt_live % %: %', p_line, p_stop, sqlerrm;
         end;
         insert into rt_fetches(line, stop_id, off_stop_id, ok, live, planned)
-          values (p_line, p_stop, m.off_stop_id, v_ok, jsonb_array_length(v_live), v_planned);
+          values (p_line, p_stop, m.off_stop_id, v_ok, v_seen, v_planned);  -- "live" conta tudo o que o motor marcou em direto
         v_out := v_out || jsonb_build_object('mapped', true, 'ok', v_ok, 'live', v_live, 'planned', to_jsonb(v_planned));
       end if;
     end if;
@@ -170,8 +178,26 @@ begin
                                         'vehicle', o.vehicle, 'lat', o.lat, 'lon', o.lon, 'at', extract(epoch from o.observed_at)::bigint))
     from (select distinct on (line, stop_id, vehicle, next_planned, back) * from rt_observations
           where observed_at > clock_timestamp() - interval '50 minutes'
+            and eta_min > extract(hour from observed_at at time zone 'Europe/Lisbon')::int * 60
+                        + extract(minute from observed_at at time zone 'Europe/Lisbon')::int
           order by line, stop_id, vehicle, next_planned, back, observed_at desc limit 80) o), '[]'::jsonb));
   return v_out;
+end $$;
+
+revoke all on function public.rt_live_core(text, text) from public, anon, authenticated;
+
+-- O que a app chama: só para quem entrou na classificação.
+create or replace function public.rt_live(p_line text default null, p_stop text default null)
+returns jsonb
+language plpgsql security definer
+set search_path = public, extensions
+set statement_timeout = '30s'
+as $$
+begin
+  if auth.uid() is null or not exists (select 1 from profiles where id = auth.uid()) then
+    raise exception 'Só para quem entrou na classificação' using errcode = 'TUT02';
+  end if;
+  return rt_live_core(p_line, p_stop);
 end $$;
 
 revoke all on function public.rt_live(text, text) from public, anon;

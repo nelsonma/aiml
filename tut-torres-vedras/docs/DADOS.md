@@ -30,6 +30,11 @@ consulta o motor de horários público da Barraqueiro Oeste; os telemóveis nunc
 * O pedido leva só o número da linha e a paragem. **Não fica registado quem perguntou** nem a posição do telemóvel.
 * No servidor ficam as previsões vistas (`rt_observations`: linha, paragem, hora prevista, n.º do veículo e posição
   **do autocarro**) e o registo dos pedidos feitos ao motor oficial (`rt_fetches`), para estudar os atrasos.
+* **Amostragem automática (até 19/12/2026):** para perceber quando é que os autocarros aparecem em direto e quanto
+  atrasam, o servidor pergunta sozinho por uma paragem de cada linha (794 ESMT, 797 Arena, 798 ESGON, 799 Graça):
+  de 10 em 10 minutos quando há uma passagem prevista, e de 3 em 3 minutos enquanto houver um autocarro em direto
+  (no máximo 80 pedidos por hora, normalmente 10 a 30). Para parar: `update public.rt_settings set sample_until = null;`
+* Uma "previsão" igual à hora atual não é dada à app: o motor oficial mostra a hora atual quando perde o autocarro.
 * Pode ser desligado no servidor a qualquer momento (`update public.rt_settings set enabled = false;`); a app passa
   a mostrar só o horário.
 * É uma consulta a uma página pública, sem acordo formal: para uso alargado é preciso autorização da Barraqueiro

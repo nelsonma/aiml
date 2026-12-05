@@ -53,6 +53,18 @@ class RealTimeTest {
         assertNull(RealTime.match(data, sat, withSched.copy(sched = 13 * 60)))
     }
 
+    /** Sábado 12:29–12:33, linha 797: o motor oficial perdeu o autocarro e passou a dizer "agora" em todas as paragens. */
+    @Test fun predictionEqualToNowIsNotAPrediction() {
+        val frozen = listOf(
+            LiveObs("797", "ARENA", 12 * 60 + 29, back = 1, next = 14 * 60 + 28, vehicle = "264", lat = 39.09978, lon = -9.24976, atSec = at(12, 29)),
+            LiveObs("797", "ARENA", 12 * 60 + 32, back = 1, next = 14 * 60 + 28, vehicle = "264", lat = 39.09978, lon = -9.24976, atSec = at(12, 33)),
+        )
+        assertEquals(0, RealTime.delays(data, sat, frozen, at(12, 33)).size)
+        // uma previsão a sério (vista às 12:07: passa no Arena às 12:31) continua a valer
+        val real = LiveObs("797", "ARENA", 12 * 60 + 31, back = 1, next = 14 * 60 + 28, vehicle = "264", atSec = at(12, 7))
+        assertEquals(3, RealTime.delays(data, sat, frozen + real, at(12, 20))[trip("797", 720).id]?.delayMin)
+    }
+
     @Test fun lastBusOfTheDayHasNoNextTime() {
         val last = RealTime.passes(data, trip("799", 540).lineId, "ARENA", sat).last()
         val d = assertNotNull(RealTime.match(data, sat, LiveObs("799", "ARENA", last.second + 3, back = 1, next = null, atSec = at(20, 20))))

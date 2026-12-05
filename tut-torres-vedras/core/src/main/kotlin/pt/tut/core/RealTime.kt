@@ -89,7 +89,7 @@ object RealTime {
 
     /**
      * Atrasos em vigor: para cada viagem, a observação mais recente. Ficam de fora as observações antigas,
-     * as que já eram passado quando foram vistas e as viagens que entretanto acabaram (a volta seguinte volta ao horário).
+     * as que diziam "passa agora" (ou antes) quando foram vistas e as viagens que entretanto acabaram (a volta seguinte volta ao horário).
      * @param nowSec agora (segundos Unix)
      */
     fun delays(data: TransitData, dayType: DayType, obs: List<LiveObs>, nowSec: Long): LiveDelays {
@@ -98,7 +98,9 @@ object RealTime {
         val best = HashMap<String, TripDelay>()
         for (o in obs) {
             if (nowSec - o.atSec > MAX_AGE_SEC || o.atSec > nowSec + 120) continue
-            if (o.eta < minuteOfDay(o.atSec) - 1) continue
+            // "passa agora" não é previsão: quando o motor oficial perde o autocarro de vista, mostra a hora atual
+            // em todas as paragens, até nas que ele já passou (visto no sábado 5/12 às 12:30 na linha 797)
+            if (o.eta <= minuteOfDay(o.atSec)) continue
             val d = match(data, dayType, o) ?: continue
             val end = tripEnd.getOrPut(d.tripId) { data.trips.first { it.id == d.tripId }.stopTimes.last().time }
             if (nowMin > end + d.delayMin + 2) continue
