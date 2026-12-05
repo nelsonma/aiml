@@ -1,6 +1,64 @@
 # Estado do projeto (para retomar o trabalho)
 
-Atualizado em 2026-12-04, versão **2.9** publicada.
+Atualizado em 2026-12-05 (fim da sessão), versão **2.13 (código 22)** publicada.
+
+## Fecho da sessão de 2026-12-05 — ler primeiro
+
+**O que ficou feito hoje** (tudo publicado e com commit; nada a meio):
+| Versão | O quê |
+|---|---|
+| 2.10 / 2.10.1 | Tempo real experimental (a 2.10 não abria; corrigida na 2.10.1; teste de arranque obrigatório) |
+| 2.11 | Ida e volta, modo "Sair às…", atraso pela hora de horário oficial (`sched`) |
+| 2.12 | Autocarros parados entre voltas visíveis no Terminal ("797 · sai 14:00"); confirmado num ecrã real pelo utilizador ("está OK") |
+| 2.13 | Folga de 3 min na hora de sair (`BOARD_MARGIN_MIN`, provisória) |
+
+**O que está a correr sozinho no servidor (Supabase):**
+* Tarefa pg_cron `tut-rt-amostra` (um tique por minuto, 05–21 h UTC; função `rt_sample_tick`): amostragem do tempo
+  real, uma paragem por linha (794 ESMT, 797 ARENA, 798 ESGON, 799 GRACA). Acaba sozinha em **2026-12-19**
+  (`rt_settings.sample_until`). Parar já: `update public.rt_settings set sample_until = null;`
+  Desligar o tempo real todo (app incluída): `update public.rt_settings set enabled = false;`
+* Tarefa `tut-rt-limpeza` (03:30): limpa o histórico do cron com mais de 2 dias.
+* Estado às 14:48 de 5/12: 132 tiques, todos bem; 37 pedidos ao motor oficial desde as 12:36, nenhum falhado.
+
+**Análises agendadas (disparam nesta mesma sessão do Claude; se a sessão for arquivada podem não chegar):**
+* 5/12 às 21:55 — resumo do 1.º dia; 9/12 às 21:55 — padrão dos dias úteis; 19/12 às 22:00 — relatório final e
+  pergunta se é para prolongar/retirar a amostragem e que folga usar.
+* O que cada uma deve responder: que veículos aparecem em direto e em que linhas/voltas; quando aparece e desaparece
+  o "em direto"; episódios de posição congelada / previsão = "agora"; atraso medido pela posição GPS contra o horário
+  versus a previsão oficial; **quanto adiantam** (pior caso, percentil 5, por linha e zona da volta) → valor da folga.
+* Se for preciso refazer noutra sessão: ler `rt_fetches` e `rt_observations` (só SELECT) e comparar cada posição com
+  a paragem mais próxima do percurso em `app/src/main/assets/tut_data.json` (hora de horário aí vs. `observed_at`).
+
+**O que se viu no sábado 5/12 (primeiros dados, poucos):**
+| Volta | Veículo | O que aconteceu |
+|---|---|---|
+| 799 das 09:00 | 264 | +5 min no Arena (amostra manual das 09:11) |
+| 799 das 11:00 | — | sem localização (só horas de horário) |
+| 797 das 12:00 | 264 | 2–4 min atrasado à saída; às 12:29 a posição congelou em Jardins de Arenes e as previsões passaram a "agora" em todas as paragens, até a volta sair da lista às 12:40 |
+| 799 das 13:00 | 264 | parado ~3 min no Matadouro; +9 min no Hilarião, +13 em Salinas; posição congelada desde as 13:31 até sair da lista (~13:42) |
+| 797 das 14:00 | 343 | saiu 2–3 min atrasado, em Sarge ia **3–4 min adiantado**; previsão Arena 14:25–14:28 (horário 14:28), coerente com o GPS; uma leitura isolada "agora" às 14:18 |
+* Há pelo menos dois veículos com localizador (264 e 343) e mudam de linha entre voltas (264: 799 → 797 → 799).
+* A previsão "agora" não é previsão: o servidor não a dá à app (fica só em `rt_observations`) e a app ignora-a.
+* Por saber: se o congelamento (duas vezes, ~30 min depois da partida) é do aparelho do 264 ou do sistema; se a
+  794 e a 798 alguma vez aparecem em direto; quanto adiantam nos dias úteis. A amostragem só vê o autocarro até ele
+  passar a paragem amostrada (fica sem dados dos últimos ~10 min de cada volta).
+
+**Decisões do utilizador hoje:**
+* Tempo real: pedidos saem do Supabase, nunca dos telemóveis; serve para o piloto e para medir atrasos.
+* "Nada pior do que mandar uma pessoa para a paragem e o autocarro já ter passado": a folga tem de sair das medições.
+* Antecipar a hora de sair quando o tempo real mostra o autocarro adiantado: **fica para depois** (ver "Depois").
+* Pontos/XP: não é prioridade enquanto se testa. Não é preciso atualizar a app por causa do filtro do servidor.
+* Tratar o utilizador por **tu** (em português); os textos da app continuam formais ("Saia às…").
+
+**Perguntas em aberto (sem resposta; não mexer sem perguntar):** manter "Feito por Cernio Labs" no README da
+distribuição; trocar a chave que assina o APK; quando tornar o `aiml` privado; autorização formal da Barraqueiro
+Oeste / Card4B para o tempo real (necessária antes de alargar para lá do piloto); painel para a Câmara.
+
+**Para retomar numa sessão nova:** repositórios `nelsonma/aiml` (ramo `claude/torres-vedras-transport-app-hkxf9y`,
+pasta `tut-torres-vedras`) e `nelsonma/tut-modo-rota` (ramo `main`, só distribuição; precisa de `add_repo` com
+`access: push`). Testes: `CORE_ONLY=1 ./gradlew -q :core:test` (82) e `./gradlew -q :app:testDebugUnitTest` (4).
+Publicar: ver "Distribuição". Servidor: conector Supabase (`mcp__Supabase__*`), projeto `mvovfrnsyusavxezpfbo`.
+A conta de teste temporária "teste-rt" foi apagada; não há contas de teste no servidor.
 
 ## Publicado
 * **2.13 (código 22)** em `nelsonma/tut-modo-rota`: **folga de 3 min na hora de sair** (`BOARD_MARGIN_MIN` em
@@ -66,7 +124,7 @@ Atualizado em 2026-12-04, versão **2.9** publicada.
   de Arenes durante minutos) e passou a mostrar a **hora atual** como previsão em todas as paragens, até nas já
   passadas. Antes disso (12:04–12:07) a posição e as previsões batiam certo (2 a 4 min de atraso).
   Por isso: o servidor já não dá à app previsões iguais à hora atual (ficam só em `rt_observations`, para estudo),
-  e a app também as ignora (a partir da próxima versão; a 2.11 fica protegida pelo servidor).
+  e a app também as ignora (desde a 2.12; a 2.11 fica protegida pelo servidor).
 * A posição GPS comparada com o horário parece ser melhor medida do atraso do que a previsão oficial — a confirmar
   com os dados da amostragem.
 
@@ -100,8 +158,8 @@ que se vê para estudar os atrasos; **os pedidos saem do Supabase, nunca dos tel
   (resposta em ~1,5–3,5 s, cache a funcionar, anónimos recusados); `rt_parse` com o HTML real das 09:11.
   **Não testado**: uma previsão em direto de ponta a ponta (a volta das 11:00 da 799 não emitiu posição: às 11:02–
   11:20 o motor só deu horas de horário) nem a app num telemóvel.
-* **Por saber**: se as linhas 794/797/798 dão previsão (só a 799 foi vista em direto, às 09:11); quanto dura a sessão
-  do lado deles; a 796 não é coberta (erro nos dados oficiais). Uso alargado precisa de autorização da Barraqueiro
+* **Por saber** (atualizado no fim do dia, ver "Fecho da sessão"): a 797 e a 799 dão previsão; a 794 e a 798 ainda
+  não foram vistas em direto; a 796 não é coberta (erro nos dados oficiais). Uso alargado precisa de autorização da Barraqueiro
   Oeste / Card4B.
 
 ## 2.11 — ida e volta (feito em 2026-12-05)
@@ -148,7 +206,12 @@ partiu e as opções são sugeridas pela hora a que se conta voltar (hora de par
   (é pública por desenho; **nunca** usar a service_role na app).
 * Migrações aplicadas: `tut_modo_rota_schema` (`supabase/001_schema.sql`), `tut_decision_data`
   (`supabase/002_dados_decisao.sql`), `tut_admin_previsao` (`supabase/003_admin_previsao.sql`), `tut_delete_account`
-  (`004`) e `tut_convite` (`005`). pg_cron: `tut-anonymize-old-rides` às 03:17 e `tut-clean-orphan-accounts` às 03:27.
+  (`004`), `tut_convite` (`005`), `tut_tempo_real` (`006`), `tut_tempo_real_rpc`…`rpc4` (`007`) e
+  `tut_tempo_real_amostra` + `tut_tempo_real_amostra2` (`007` + `008`). Os ficheiros `007` e `008` têm o estado final.
+  pg_cron: `tut-anonymize-old-rides` às 03:17, `tut-clean-orphan-accounts` às 03:27, `tut-rt-amostra` (cada minuto,
+  05–21 h UTC) e `tut-rt-limpeza` às 03:30.
+* Funções do tempo real: `rt_live(linha, paragem)` é a que a app chama (só quem tem perfil); `rt_live_core` faz o
+  trabalho e é interna, tal como `rt_sample` / `rt_sample_tick` (amostragem) e `rt_parse`.
 * **Convite (2.7):** `public.invite_codes` (só o dono vê) + gatilho `profiles_invite`: criar perfil exige código ativo
   (erro `TUT01`); sem perfil não há medições (chaves estrangeiras). Há 1 código ativo, dado ao utilizador no chat —
   **não o escrever no repositório**. Trocar: inserir um novo e pôr `active = false` no antigo.
