@@ -20,7 +20,7 @@ sed -i "s/^tutVersionCode=.*/tutVersionCode=$code/" gradle.properties
 if [ -n "${2:-}" ]; then sed -i "s/^tutVersionName=.*/tutVersionName=$2/" gradle.properties; fi
 name=$(grep '^tutVersionName=' gradle.properties | cut -d= -f2)
 
-./gradlew -q :core:test :app:assembleDebug
+./gradlew -q :core:test :app:testDebugUnitTest :app:assembleDebug
 mkdir -p "$OUT"
 cp app/build/outputs/apk/debug/app-debug.apk "$OUT/TUT-Modo-Rota.apk"
 cp app/src/main/assets/tut_data.json "$OUT/tut_data.json"
