@@ -13,6 +13,26 @@ Atualizado em 2026-12-04, versão **2.9** publicada.
   (`AppUpdater.kt`).
 * Publicar: ver "Distribuição" abaixo (já não é em `dist/`).
 
+## Tempo real e dados oficiais da Barraqueiro Oeste (investigado em 2026-12-05)
+
+* **PAROU (parou.pt)** não tem GPS próprio: o servidor deles (`/api/transit/veiculos`) agrega os feeds abertos dos
+  operadores (ex.: Carris Metropolitana, GTFS-RT). Para os TUT só tem horário ("Programado"), num feed feito à mão
+  com paragens do OSM, como o nosso.
+* **GTFS da Barraqueiro Oeste: não existe publicado.** Nada no site deles nem no Ponto de Acesso Nacional do IMT
+  (`nap-portugal.imt-ip.pt`, 87 conjuntos de dados, nenhum da Barraqueiro Oeste / Torres Vedras / Oeste).
+* **Motor de horários oficial** (Card4B): `https://myinfo.4cloud.pt/IP/MotorBusca/BarraqueiroOeste/`. A página traz
+  889 paragens (código, nome, coordenadas, linhas) e as 5 linhas TUT (chaves `56086|GOING` 794, `56088` 796,
+  `56090` 797, `56092` 798, `56094` 799). Tem "Próximos Horários" com "Autocarro no momento": método
+  `Search.aspx/GetNextSchedules(pageUniqueId, origin, destination, lineKey)`, atualizado de 15 em 15 s, que devolve
+  código e lat/lon do veículo. **Por confirmar de dia se as linhas TUT têm posição** (de noite devolve `null`).
+  Não é API pública: usar na app só com autorização da Barraqueiro/Card4B (argumento para a Câmara: os dados existem).
+* **Comparação das nossas 95 paragens com as oficiais** (mais próxima de qualquer linha): mediana 14 m; 66 a ≤ 30 m,
+  11 entre 30 e 60 m, 6 entre 60 e 120 m, 12 a > 120 m. Das 12, 8 são da 796 (Horta Nova, São Vicente ×3, Choupal
+  EN9, Forte, Paúl–Chagas, Paúl–Gavedra): no motor oficial a 796 tem a lista de paragens da 794 (erro deles), por
+  isso não há oficial para comparar. As outras 4 a verificar no terreno: Av. Liberdade Junto Seat (360 m da oficial
+  com o mesmo nome), Sarge – Quinta Vale d'Amor (368 m), Arneiros (280 m), Rua António Leal D'Ascenção (145 m).
+  Nada foi alterado nos dados da app.
+
 ## Distribuição em `nelsonma/tut-modo-rota` (feito em 2026-12-04, versão 2.8)
 * Repositório público só de distribuição (ramo `main`): `TUT-Modo-Rota.apk`, `tut_data.json`, `version.json`, README.
   A app (desde a 2.8) procura atualizações em `https://raw.githubusercontent.com/nelsonma/tut-modo-rota/main`.
