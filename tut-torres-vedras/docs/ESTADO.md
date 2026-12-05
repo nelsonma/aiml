@@ -24,7 +24,11 @@ Atualizado em 2026-12-04, versão **2.9** publicada.
   889 paragens (código, nome, coordenadas, linhas) e as 5 linhas TUT (chaves `56086|GOING` 794, `56088` 796,
   `56090` 797, `56092` 798, `56094` 799). Tem "Próximos Horários" com "Autocarro no momento": método
   `Search.aspx/GetNextSchedules(pageUniqueId, origin, destination, lineKey)`, atualizado de 15 em 15 s, que devolve
-  código e lat/lon do veículo. **Por confirmar de dia se as linhas TUT têm posição** (de noite devolve `null`).
+  código e lat/lon do veículo. **Confirmado em 2026-12-05 às 09:11 (sábado): a 799 veio com posição em direto**
+  (veículo "264", `MarkETA(this,'264',39.093925,-9.253149)`, botões `btnStoptimeETA`) e horas previstas em vez das
+  do horário (Arena Shopping 09:15/09:27 em vez de 09:10/09:22). Sem autocarro a caminho só vêm horas programadas
+  (botões desativados); de noite devolve `null`. Parâmetros usados: `origin` = id da zona do `ddlOrigin`
+  (4384 Torres Vedras/Terminal, 24654 Arena Shopping), `destination` "0", `lineKey` como acima.
   Não é API pública: usar na app só com autorização da Barraqueiro/Card4B (argumento para a Câmara: os dados existem).
 * **Comparação das nossas 95 paragens com as oficiais** (mais próxima de qualquer linha): mediana 14 m; 66 a ≤ 30 m,
   11 entre 30 e 60 m, 6 entre 60 e 120 m, 12 a > 120 m. Das 12, 8 são da 796 (Horta Nova, São Vicente ×3, Choupal
