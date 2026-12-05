@@ -94,6 +94,8 @@ data class BusPosition(
     val delayMin: Int? = null,
     /** A posição é o GPS do autocarro (visto há instantes), não uma estimativa. */
     val gps: Boolean = false,
+    /** Parado à espera da próxima partida: [trip] é a volta que vai fazer, [nextStopId]/[nextTime] de onde e quando sai. */
+    val waiting: Boolean = false,
 )
 
 object BusPositions {
@@ -120,6 +122,38 @@ object BusPositions {
             out += BusPosition(t, pos.first, pos.second, b.stopId, b.time + delay, d?.delayMin, gps)
         }
         return out
+    }
+
+    /** Antes da primeira volta do dia, o autocarro aparece à espera a partir destes minutos antes da partida. */
+    const val FIRST_WAIT_MIN = 15
+
+    /**
+     * Autocarros parados entre voltas, à espera da próxima partida (no sítio de onde ela sai, normalmente o Terminal).
+     * Cada volta é feita pelo autocarro da mesma linha que ficou livre há mais tempo; se nenhum estiver livre, por
+     * mais um autocarro. É uma suposição pelo horário: entre voltas o autocarro pode ir fazer outra linha.
+     */
+    fun waiting(data: TransitData, dayType: DayType, nowSec: Int, live: LiveDelays = LiveDelays.EMPTY): List<BusPosition> {
+        val nowMin = nowSec / 60.0
+        val out = mutableListOf<BusPosition>()
+        val byLine = data.trips.filter { it.dayType == dayType && it.stopTimes.size >= 2 }.groupBy { it.lineId }
+        for (trips in byLine.values) {
+            val lastOfBus = ArrayList<Trip>()   // a última volta de cada autocarro desta linha
+            for (t in trips.sortedBy { it.stopTimes.first().time }) {
+                val start = t.stopTimes.first().time
+                val i = lastOfBus.indices.filter { lastOfBus[it].stopTimes.last().time <= start }
+                    .minByOrNull { lastOfBus[it].stopTimes.last().time }
+                val prev = i?.let { lastOfBus[it] }
+                if (i != null) lastOfBus[i] = t else lastOfBus += t
+                if (start <= nowMin) continue
+                // espera desde que acabou a volta anterior (com o atraso visto em direto, se houver)
+                val since = if (prev != null) prev.stopTimes.last().time + (live[prev.id]?.delayMin ?: 0) else start - FIRST_WAIT_MIN
+                if (nowMin < since) continue
+                val first = t.stopTimes.first()
+                val stop = data.stops[first.stopId] ?: continue
+                out += BusPosition(t, stop.lat, stop.lon, first.stopId, start, waiting = true)
+            }
+        }
+        return out.sortedWith(compareBy({ it.nextTime }, { it.trip.lineId }))
     }
 
     /** Ponto a fração [f] do caminho entre a paragem [k] e a seguinte, pelas ruas quando há traçado. */

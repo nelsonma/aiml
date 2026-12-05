@@ -310,12 +310,14 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
 
     fun clearPlannedReturn() = store.setPlannedReturn(null)
 
-    /** Autocarros em circulação agora, na posição prevista pelo horário. */
+    /** Autocarros em circulação agora, na posição prevista pelo horário, e os que estão parados à espera da próxima partida. */
     fun predictedBuses(): List<BusPosition> {
         val d = _transit.value ?: return emptyList()
         val n = LocalDateTime.now()
-        return BusPositions.predict(d, ServiceCalendar.dayType(n.toLocalDate()), n.toLocalTime().toSecondOfDay(),
-            _live.value, System.currentTimeMillis() / 1000)
+        val day = ServiceCalendar.dayType(n.toLocalDate())
+        val sec = n.toLocalTime().toSecondOfDay()
+        return BusPositions.predict(d, day, sec, _live.value, System.currentTimeMillis() / 1000) +
+            BusPositions.waiting(d, day, sec, _live.value)
     }
 
     // ---- tempo real (experimental, só para quem está na classificação): o estado está declarado antes do init ----

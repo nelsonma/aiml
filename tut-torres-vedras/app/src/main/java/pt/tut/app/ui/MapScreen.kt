@@ -295,7 +295,14 @@ fun MapHome(vm: TutViewModel, data: TransitData, requestLocation: () -> Unit, on
 
             // autocarros (previstos)
             busOverlay.items = if (showBuses) buses.map { b ->
-                BusDraw(b, (data.lines[b.trip.lineId]?.shortName ?: "?") + (b.delayMin?.let { if (it > 0) " +$it" else " 📡" } ?: ""), parseColor(data.lines[b.trip.lineId]?.color ?: "#888").toArgbInt())
+                val short = data.lines[b.trip.lineId]?.shortName ?: "?"
+                val color = parseColor(data.lines[b.trip.lineId]?.color ?: "#888").toArgbInt()
+                if (b.waiting) {
+                    // parados à espera no mesmo sítio (o Terminal): em coluna, por ordem de partida, para se lerem todos
+                    val slot = buses.count { it.waiting && it.nextStopId == b.nextStopId &&
+                        (it.nextTime < b.nextTime || (it.nextTime == b.nextTime && it.trip.lineId < b.trip.lineId)) }
+                    BusDraw(b, "$short · sai ${formatTime(b.nextTime)}", color, slot + 1)
+                } else BusDraw(b, short + (b.delayMin?.let { if (it > 0) " +$it" else " 📡" } ?: ""), color)
             } else emptyList()
             mv.overlays.add(busOverlay)
 
@@ -500,10 +507,13 @@ private fun BusCard(data: TransitData, b: BusPosition, nowMin: Int, onClose: () 
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             LineBadge(data.lines[b.trip.lineId], Modifier.padding(end = 8.dp))
             Column(Modifier.weight(1f)) {
-                Text("Próxima paragem: ${data.stops[b.nextStopId]?.name} às ${formatTime(b.nextTime)}" +
+                Text((if (b.waiting) "Parado. Sai de ${data.stops[b.nextStopId]?.name} às ${formatTime(b.nextTime)}"
+                      else "Próxima paragem: ${data.stops[b.nextStopId]?.name} às ${formatTime(b.nextTime)}") +
                     " (daqui a ${(b.nextTime - nowMin).coerceAtLeast(0)} min)", style = MaterialTheme.typography.bodyMedium)
                 val d = b.delayMin
                 Text(when {
+                    b.waiting -> "Pelo horário, não é GPS: entre voltas o autocarro espera aqui, mas pode ir fazer outra linha."
+
                     d == null -> "Posição prevista pelo horário, não é GPS: o autocarro pode vir atrasado."
                     b.gps -> "📡 Em direto: ${RealTime.delayText(d)}. Posição do GPS do autocarro, vista há instantes."
                     else -> "📡 Em direto: ${RealTime.delayText(d)} nesta volta. Posição estimada com esse atraso."
@@ -801,9 +811,13 @@ private class StopsOverlay(private val density: Float) : Overlay() {
     }
 }
 
-private data class BusDraw(val bus: BusPosition, val label: String, val color: Int)
+/** [slot] > 0: autocarro parado; fica desenhado [slot] etiquetas acima do ponto, para vários no mesmo sítio não se taparem. */
+private data class BusDraw(val bus: BusPosition, val label: String, val color: Int, val slot: Int = 0)
 
-/** Autocarros na posição prevista: etiqueta com o número da linha e a cor da linha. */
+/**
+ * Autocarros na posição prevista: etiqueta com o número da linha e a cor da linha.
+ * Os que estão parados à espera da próxima partida têm fundo branco e o contorno da cor da linha.
+ */
 private class BusOverlay(private val density: Float) : Overlay() {
     var items: List<BusDraw> = emptyList()
     var onTap: (BusPosition) -> Unit = {}
@@ -815,19 +829,28 @@ private class BusOverlay(private val density: Float) : Overlay() {
         color = android.graphics.Color.WHITE; typeface = Typeface.DEFAULT_BOLD; textSize = 12f * density; textAlign = Paint.Align.CENTER
     }
 
+    private val h get() = 22f * density
+
+    /** Ponto do ecrã onde fica a etiqueta (os parados sobem [BusDraw.slot] etiquetas acima do sítio onde estão). */
+    private fun place(d: BusDraw, mv: MapView) {
+        mv.projection.toPixels(GeoPoint(d.bus.lat, d.bus.lon), pt)
+        pt.y -= (d.slot * (h + 3f * density)).toInt()
+    }
+
     override fun draw(c: Canvas, mv: MapView, shadow: Boolean) {
         if (shadow) return
         for (d in items) {
-            mv.projection.toPixels(GeoPoint(d.bus.lat, d.bus.lon), pt)
+            place(d, mv)
             val label = "🚌${d.label}"
             val w = text.measureText(label) + 12f * density
-            val h = 22f * density
             box.set(pt.x - w / 2, pt.y - h / 2, pt.x + w / 2, pt.y + h / 2)
-            fill.color = d.color
+            val parked = d.bus.waiting
+            fill.color = if (parked) android.graphics.Color.WHITE else d.color
             fill.setShadowLayer(4f * density, 0f, 1f * density, 0x99000000.toInt())
+            border.color = if (parked) d.color else android.graphics.Color.WHITE
             c.drawRoundRect(box, h / 2, h / 2, fill)
             c.drawRoundRect(box, h / 2, h / 2, border)
-            text.color = if (luminance(d.color) > 0.6) android.graphics.Color.BLACK else android.graphics.Color.WHITE
+            text.color = if (parked || luminance(d.color) > 0.6) android.graphics.Color.BLACK else android.graphics.Color.WHITE
             c.drawText(label, pt.x.toFloat(), pt.y + text.textSize * 0.36f, text)
         }
     }
@@ -836,7 +859,7 @@ private class BusOverlay(private val density: Float) : Overlay() {
         var best: BusDraw? = null
         var bestD = 28f * density
         for (d in items) {
-            mv.projection.toPixels(GeoPoint(d.bus.lat, d.bus.lon), pt)
+            place(d, mv)
             val dist = hypot(pt.x - e.x, pt.y - e.y)
             if (dist < bestD) { bestD = dist; best = d }
         }

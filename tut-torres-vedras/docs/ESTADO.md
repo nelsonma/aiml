@@ -3,6 +3,10 @@
 Atualizado em 2026-12-04, versão **2.9** publicada.
 
 ## Publicado
+* **2.12 (código 21)** em `nelsonma/tut-modo-rota`: autocarros parados entre voltas ficam à vista no mapa, no sítio de
+  onde vão sair (o Terminal), com fundo branco e "797 · sai 14:00"; vários no mesmo sítio ficam em coluna.
+  É pelo horário (`BusPositions.waiting`): cada volta é atribuída ao autocarro da linha que ficou livre há mais tempo.
+  A app ignora previsões "passa agora" (ver "Tempo real: amostragem automática").
 * **2.11 (código 20)** em `nelsonma/tut-modo-rota`: **ida e volta** e "Sair às…" (ver "2.11 — ida e volta"); atraso em
   direto calculado pela hora de horário oficial quando o servidor a conhece.
 * **2.10.1 (código 19)** em `nelsonma/tut-modo-rota`: tempo real experimental (ver "2.10 — tempo real experimental").

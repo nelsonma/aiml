@@ -65,6 +65,28 @@ class RealTimeTest {
         assertEquals(3, RealTime.delays(data, sat, frozen + real, at(12, 20))[trip("797", 720).id]?.delayMin)
     }
 
+    /** Entre voltas o autocarro fica à vista, parado no Terminal, com a hora a que volta a sair. */
+    @Test fun busWaitsAtTheTerminalBetweenRounds() {
+        fun waiting(day: DayType, h: Int, m: Int, live: LiveDelays = LiveDelays.EMPTY) =
+            BusPositions.waiting(data, day, (h * 60 + m) * 60, live).associate { data.lines[it.trip.lineId]!!.shortName to it }
+        // sábado 13:02: a 797 e a 798 acabaram a volta das 12:00 e só voltam a sair às 14:00 e às 15:00
+        val w = waiting(sat, 13, 2)
+        assertEquals(14 * 60, w["797"]?.nextTime); assertEquals(15 * 60, w["798"]?.nextTime)
+        assertTrue(w.values.all { it.waiting && it.nextStopId == "TERM" })
+        // a 799, a 794 e a 796 saíram às 13:00: andam na rua, não estão paradas
+        assertEquals(setOf("797", "798"), w.keys)
+        assertEquals(setOf("794", "796", "799"), BusPositions.predict(data, sat, (13 * 60 + 2) * 60).map { data.lines[it.trip.lineId]!!.shortName }.toSet())
+        // com 5 min de atraso visto em direto, o autocarro das 12:00 só fica parado às 12:45
+        val late = LiveDelays(mapOf(trip("797", 720).id to TripDelay(trip("797", 720).id, 5, "ARENA", 748, 753, "264", null, null, at(12, 20))))
+        assertNull(waiting(sat, 12, 42, late)["797"]); assertNotNull(waiting(sat, 12, 42)["797"]); assertNotNull(waiting(sat, 12, 46, late)["797"])
+        // dia útil, 799 de meia em meia hora com dois autocarros: às 12:35 andam os dois, às 12:45 um espera pelas 13:00
+        assertNull(waiting(DayType.WEEKDAY, 12, 35)["799"])
+        assertEquals(13 * 60, waiting(DayType.WEEKDAY, 12, 45)["799"]?.nextTime)
+        // antes da primeira volta só aparece 15 min antes; depois da última não há nada à espera
+        assertNull(waiting(sat, 6, 30)["799"]); assertEquals(7 * 60, waiting(sat, 6, 50)["799"]?.nextTime)
+        assertTrue(waiting(sat, 21, 0).isEmpty())
+    }
+
     @Test fun lastBusOfTheDayHasNoNextTime() {
         val last = RealTime.passes(data, trip("799", 540).lineId, "ARENA", sat).last()
         val d = assertNotNull(RealTime.match(data, sat, LiveObs("799", "ARENA", last.second + 3, back = 1, next = null, atSec = at(20, 20))))
