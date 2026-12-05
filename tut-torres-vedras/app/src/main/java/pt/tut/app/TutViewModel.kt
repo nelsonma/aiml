@@ -284,9 +284,10 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
         val l = _location.value ?: return null
         _now.value = LocalDateTime.now()
         val date = _now.value.toLocalDate().plusDays(dayOffset.toLong())
-        val notBefore = maxOf(if (dayOffset == 0) minutesNow() else 0, departAt ?: 0)
+        val nowMin = if (dayOffset == 0) minutesNow() else 0
+        val notBefore = maxOf(nowMin, departAt ?: 0)
         return MapTrip.plan(d, p, l.latitude, l.longitude, toLat, toLon, toStopId,
-            arriveBy, ServiceCalendar.dayType(date), notBefore)
+            arriveBy, ServiceCalendar.dayType(date), notBefore, planned = dayOffset != 0 || notBefore > nowMin)
     }
 
     // ---- ida e volta ----
@@ -299,7 +300,7 @@ class TutViewModel(app: Application) : AndroidViewModel(app) {
         val p = planner ?: return null
         val l = _location.value ?: return null
         val date = _now.value.toLocalDate().plusDays(dayOffset.toLong())
-        return MapTrip.plan(d, p, fromLat, fromLon, l.latitude, l.longitude, null, null, ServiceCalendar.dayType(date), departAt)
+        return MapTrip.plan(d, p, fromLat, fromLon, l.latitude, l.longitude, null, null, ServiceCalendar.dayType(date), departAt, planned = true)
     }
 
     /** Guarda a volta: regressar de [destName] ao sítio onde estou agora, a sair a partir das [departAt]. */

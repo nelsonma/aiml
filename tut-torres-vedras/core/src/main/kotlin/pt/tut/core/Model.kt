@@ -34,8 +34,16 @@ data class Leg(
 )
 
 /**
+ * Folga para chegar à paragem antes da hora de horário: o autocarro pode passar adiantado (visto no sábado 5/12/2026:
+ * a 797 ia 3 a 4 min adiantada a meio da volta) e nada é pior do que mandar alguém para a paragem com o autocarro já
+ * passado. Valor PROVISÓRIO: é para acertar com as medições (amostragem do tempo real e viagens registadas).
+ */
+const val BOARD_MARGIN_MIN = 3
+
+/**
  * Uma viagem completa: caminhar até à paragem, uma ou mais [legs] e caminhar até ao destino.
- * [leaveAt] é a hora a que é preciso sair (do sítio atual) e [arriveAt] a hora de chegada ao destino final.
+ * [leaveAt] é a hora a que se deve sair (do sítio atual) para chegar à paragem com [BOARD_MARGIN_MIN] de folga,
+ * [lastLeave] a hora limite (sem folga nenhuma) e [arriveAt] a hora de chegada ao destino final.
  */
 data class Journey(
     val legs: List<Leg>,
@@ -49,7 +57,8 @@ data class Journey(
     val alightingStopId get() = legs.last().toStopId
     val departure get() = legs.first().departure
     val arrival get() = legs.last().arrival
-    val leaveAt get() = departure - walkToStopMin
+    val lastLeave get() = departure - walkToStopMin
+    val leaveAt get() = lastLeave - BOARD_MARGIN_MIN
     val arriveAt get() = arrival + walkFromStopMin
     val transfers get() = legs.size - 1
 }

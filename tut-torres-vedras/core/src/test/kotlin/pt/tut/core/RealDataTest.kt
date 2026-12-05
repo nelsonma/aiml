@@ -136,7 +136,7 @@ class CatchTest {
     @Test fun shortWalk() {
         val p = CatchPlanner.plan(data, planner, term.lat, term.lon, "GNR", 10 * 60 + 15, 10 * 60, DayType.WEEKDAY)
         assertEquals(CatchPlan.Kind.WALK, p.kind)
-        assertEquals(10 * 60 + 15 - p.walkMin - 1, p.leaveBy)
+        assertEquals(10 * 60 + 15 - p.walkMin - CatchPlanner.MARGIN_MIN, p.leaveBy)
         println(p.summary)
     }
 
@@ -166,6 +166,26 @@ class MapTripTest {
         assertEquals(3, r.options.size, r.message)
         assertEquals(r.options.sortedBy { it.arriveAt }, r.options)
         assertTrue(r.options.all { it.leaveAt >= 7 * 60 })
+    }
+
+    /** O autocarro pode passar adiantado: a hora de sair conta com uns minutos de folga na paragem. */
+    @Test fun leaveTimeKeepsAMarginBecauseTheBusMayBeEarly() {
+        fun plan(now: Int, planned: Boolean = false) =
+            MapTrip.plan(data, planner, chagas.lat, chagas.lon, 0.0, 0.0, "ESMT", null, DayType.WEEKDAY, now, planned = planned).options
+        val j = plan(7 * 60).firstNotNullOf { it.journey }
+        assertEquals(3, BOARD_MARGIN_MIN)
+        assertEquals(j.departure - j.walkToStopMin, j.lastLeave)
+        assertEquals(j.lastLeave - BOARD_MARGIN_MIN, j.leaveAt)
+        // à justa (já dentro da folga): se é para sair agora ainda aparece, com a hora de sair = agora ("Sair já!")
+        val tight = j.lastLeave - 1
+        val same = { o: TripOption -> o.journey?.legs?.first()?.trip?.id == j.legs.first().trip.id && o.journey?.boardingStopId == j.boardingStopId }
+        assertEquals(tight, plan(tight).first(same).leaveAt)
+        // se é uma hora combinada para mais tarde ("Sair às…", a volta), só servem as opções com a folga inteira
+        val later = plan(tight, planned = true)
+        assertTrue(later.none(same))
+        assertTrue(later.isNotEmpty() && later.all { o -> o.journey?.let { it.leaveAt >= tight } ?: true })
+        // depois do limite já não aparece
+        assertTrue(plan(j.lastLeave + 1).none(same))
     }
 
     @Test fun tappedPointUsesNearestStops() {

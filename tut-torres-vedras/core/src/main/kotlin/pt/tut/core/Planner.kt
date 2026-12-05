@@ -67,13 +67,16 @@ class Planner(
             .let(::distinctByDeparture)
             .take(count)
 
-    /** "Quero sair às [time]" / "quando passa o próximo": as [count] próximas alternativas. */
+    /**
+     * "Quero sair às [time]" / "quando passa o próximo": as [count] próximas alternativas.
+     * Conta tudo o que ainda se consegue apanhar saindo às [time] (mesmo à justa, sem a folga).
+     */
     fun departAfter(
         origins: List<StopAccess>, destinations: List<StopAccess>,
         dayType: DayType, time: Int, count: Int = 3,
     ): List<Journey> =
         allJourneys(origins, destinations, dayType)
-            .filter { it.leaveAt >= time }
+            .filter { it.lastLeave >= time }
             .sortedWith(compareBy<Journey> { it.arriveAt }.thenByDescending { it.leaveAt }.thenBy { it.transfers })
             .let(::distinctByDeparture)
             .sortedBy { it.leaveAt }

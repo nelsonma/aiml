@@ -182,7 +182,7 @@ class Assistant(private val data: TransitData, private val planner: Planner = Pl
                 val deadline = time ?: now
                 // Só opções a que ainda se chega a tempo (sair a partir de agora)
                 val all = planner.arriveBy(origins, dests, dayType, deadline, count = 20)
-                val js = all.filter { it.leaveAt >= now }.take(3)
+                val js = all.filter { it.lastLeave >= now }.take(3)
                 if (js.isEmpty() && all.isNotEmpty() && deadline > now)
                     Answer("Já não dá para chegar a $destName às ${formatTime(deadline)} de autocarro. O último que servia saía às ${formatTime(all.first().leaveAt)}.", emptyList(), q)
                 else if (js.isEmpty() && deadline <= now)
@@ -193,7 +193,8 @@ class Assistant(private val data: TransitData, private val planner: Planner = Pl
                     val alt = js.drop(1).joinToString(" ou ") { "${formatTime(it.departure)} (${stopName(it.boardingStopId)})" }
                     Answer(
                         "Para estar em $destName às ${formatTime(deadline)}, esteja na paragem ${stopName(j.boardingStopId)} às " +
-                            "${formatTime(j.departure)} (sair às ${formatTime(j.leaveAt)}, chega às ${formatTime(j.arriveAt)})." +
+                            "${formatTime(j.departure)} (${if (j.leaveAt <= now) "sair já" else "sair às " + formatTime(j.leaveAt)}, " +
+                            "chega às ${formatTime(j.arriveAt)})." +
                             if (alt.isNotEmpty()) " Alternativas mais cedo: $alt." else "",
                         js, q,
                     )

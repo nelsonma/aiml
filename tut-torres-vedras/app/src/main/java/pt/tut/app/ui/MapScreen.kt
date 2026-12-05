@@ -678,6 +678,7 @@ private fun OptionRow(data: TransitData, o: TripOption, selected: Boolean, nowMi
             append("Apanhar em ").append(data.stops[j.boardingStopId]?.name).append(" às ").append(formatTime(j.departure))
             if (j.transfers > 0) append(" · mudar em ").append(data.stops[j.legs[1].fromStopId]?.name)
             append(" · 🚶 ").append(j.totalWalkMin).append(" min")
+            append(" · folga ").append(BOARD_MARGIN_MIN).append(" min")
         }
         Text(sub, style = MaterialTheme.typography.bodySmall, maxLines = 2)
         if (j != null) liveLabel(live?.get(j.legs.first().trip.id), j.departure)?.let {

@@ -20,8 +20,8 @@ data class CatchPlan(
 object CatchPlanner {
     /** Já está na paragem abaixo desta distância. */
     const val AT_STOP_M = 80.0
-    /** Minutos de folga para chegar antes do autocarro. */
-    const val MARGIN_MIN = 1
+    /** Minutos de folga para chegar antes do autocarro (o autocarro pode passar adiantado). */
+    const val MARGIN_MIN = BOARD_MARGIN_MIN
     /** Até aqui ir a pé é sempre preferido a apanhar outro autocarro. */
     const val ALWAYS_WALK_MIN = 12
     /** Acima disto, havendo autocarro, não se propõe ir a pé. */

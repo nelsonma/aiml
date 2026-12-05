@@ -80,14 +80,14 @@ fun JourneyCard(j: Journey, data: TransitData, index: Int, now: Int, destName: S
                 style = MaterialTheme.typography.titleMedium,
             )
             val wait = j.leaveAt - now
-            if (wait in 0..180) {
+            if (j.lastLeave >= now && wait <= 180) {
                 Text(
-                    if (wait == 0) "Saia já!" else "Saia daqui a $wait min (às ${formatTime(j.leaveAt)})",
+                    if (wait <= 0) "Saia já!" else "Saia daqui a $wait min (às ${formatTime(j.leaveAt)})",
                     color = if (wait <= 5) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.tertiary,
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
-            if (j.walkToStopMin > 0) WalkRow("${j.walkToStopMin} min a pé até à paragem")
+            if (j.walkToStopMin > 0) WalkRow("${j.walkToStopMin} min a pé até à paragem (+$BOARD_MARGIN_MIN min de folga: o autocarro pode vir adiantado)")
             j.legs.forEachIndexed { i, leg ->
                 if (i > 0) {
                     val walk = j.transferWalkMin.getOrNull(i - 1) ?: 0
@@ -113,7 +113,7 @@ fun JourneyCard(j: Journey, data: TransitData, index: Int, now: Int, destName: S
             val start = LocalStartMission.current
             val showMap = LocalShowOnMap.current
             Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (start != null && j.leaveAt >= now - 1) {
+                if (start != null && j.lastLeave >= now - 1) {
                     FilledTonalButton(onClick = { start(j, destName ?: name(j.alightingStopId), deadline) }) { Text("▶ Começar missão") }
                     Spacer(Modifier.width(8.dp))
                 }

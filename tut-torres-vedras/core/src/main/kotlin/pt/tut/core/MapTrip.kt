@@ -35,11 +35,13 @@ object MapTrip {
      * @param arriveBy hora a que quer chegar; nulo = sair agora (as 3 que chegam mais cedo)
      * @param now minutos desde a meia-noite do dia do planeamento a partir dos quais se pode sair
      *            (a hora atual se for hoje, 0 se for outro dia)
+     * @param planned [now] é uma hora combinada para mais tarde ("Sair às…", a volta, amanhã): só servem as opções a
+     *            que se chega com a folga [BOARD_MARGIN_MIN]. Se for mesmo agora, também aparecem as que estão à justa.
      */
     fun plan(
         data: TransitData, planner: Planner,
         fromLat: Double, fromLon: Double, toLat: Double, toLon: Double, toStopId: String?,
-        arriveBy: Int?, dayType: DayType, now: Int, count: Int = 3,
+        arriveBy: Int?, dayType: DayType, now: Int, count: Int = 3, planned: Boolean = false,
     ): TripResult {
         val dest = toStopId?.let { data.stops[it] }
         val (tLat, tLon) = dest?.let { it.lat to it.lon } ?: (toLat to toLon)
@@ -50,13 +52,15 @@ object MapTrip {
         if (directWalk <= 3) return TripResult(emptyList(), "Já está aí: fica a $directWalk min a pé.", destStopId)
 
         val origins = planner.accessFromPoint(fromLat, fromLon)
+        val inTime = { j: Journey -> (if (planned) j.leaveAt else j.lastLeave) >= now }
         val bus: List<TripOption> = if (arriveBy == null) {
             planner.departAfter(origins, destStops, dayType, now, count = 12)
-                .map { TripOption(it, null, it.leaveAt, it.arriveAt) }
+                .filter(inTime)
+                .map { TripOption(it, null, maxOf(it.leaveAt, now), it.arriveAt) }
         } else {
             planner.arriveBy(origins, destStops, dayType, arriveBy, count = 12)
-                .filter { it.leaveAt >= now }
-                .map { TripOption(it, null, it.leaveAt, it.arriveAt) }
+                .filter(inTime)
+                .map { TripOption(it, null, maxOf(it.leaveAt, now), it.arriveAt) }
         }
         val walk = directWalk.takeIf { it <= MAX_WALK_MIN }?.let { w ->
             if (arriveBy == null) TripOption(null, w, now, now + w)

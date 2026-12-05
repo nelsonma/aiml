@@ -44,7 +44,7 @@ class SuggestionWidget : AppWidgetProvider() {
                 views.setTextViewText(R.id.widget_main, "${formatTime(j.departure)} · ${data.stops[j.boardingStopId]?.name ?: ""}")
                 val wait = j.leaveAt - nowMin
                 views.setTextViewText(R.id.widget_sub,
-                    (if (wait in 0..90) "Sair daqui a $wait min" else "Sair às ${formatTime(j.leaveAt)}") +
+                    (if (wait <= 0) "Sair já" else if (wait <= 90) "Sair daqui a $wait min" else "Sair às ${formatTime(j.leaveAt)}") +
                         " · chega ${formatTime(j.arriveAt)}" + if (j.transfers > 0) " · 1 mudança" else "")
             } else {
                 // Sem sugestão: próxima partida da primeira paragem favorita

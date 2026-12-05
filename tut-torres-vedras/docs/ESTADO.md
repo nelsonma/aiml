@@ -3,6 +3,12 @@
 Atualizado em 2026-12-04, versão **2.9** publicada.
 
 ## Publicado
+* **2.13 (código 22)** em `nelsonma/tut-modo-rota`: **folga de 3 min na hora de sair** (`BOARD_MARGIN_MIN` em
+  `Model.kt`), porque o autocarro pode passar adiantado (a 797 das 14:00 de 5/12 ia 3 a 4 min adiantada em Sarge) e
+  antes a app mandava sair à hora exata (zero folga). `Journey.leaveAt` = hora recomendada (com folga),
+  `Journey.lastLeave` = limite. Para sair agora ainda aparecem as opções à justa ("Sair já!"); para horas combinadas
+  ("Sair às…", volta, amanhã) só as que têm a folga inteira (`MapTrip.plan(planned = true)`).
+  **O valor 3 é provisório**: é para acertar com as medições (quanto adiantam, por linha/paragem), ver amostragem.
 * **2.12 (código 21)** em `nelsonma/tut-modo-rota`: autocarros parados entre voltas ficam à vista no mapa, no sítio de
   onde vão sair (o Terminal), com fundo branco e "797 · sai 14:00"; vários no mesmo sítio ficam em coluna.
   É pelo horário (`BusPositions.waiting`): cada volta é atribuída ao autocarro da linha que ficou livre há mais tempo.
