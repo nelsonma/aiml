@@ -185,6 +185,9 @@ partiu e as opções são sugeridas pela hora a que se conta voltar (hora de par
 * Servidor MCP próprio: não pedido; o conector Supabase já faz esse papel.
 
 ## Depois
+* **Antecipar a hora de sair com o tempo real** (adiado a pedido, 5/12/2026): se o tempo real mostrar o autocarro
+  mais adiantado do que a folga (`BOARD_MARGIN_MIN`), a app hoje só diz "N min adiantado"; falta puxar a hora de
+  sair (e o aviso) para mais cedo.
 * Estatística "o autocarro parou / não parou" por paragem (a partir do tempo parado em `stop_passes`).
 * Posição em tempo real partilhada por quem vai no autocarro (substitui a posição prevista).
 * Partilha de trajetos por código/QR (`shared_paths` já existe no servidor).
